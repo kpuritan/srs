@@ -1,0 +1,629 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Southwestern Reformed Seminary | 사우스웨스턴 리폼드 신학대학원</title>
+  <meta name="description" content="사우스웨스턴 리폼드 신학대학원 (SRS) - 16-17세기 종교개혁과 청교도들의 역사적 개혁신학을 계승하여 전 세계 선교지와 교회를 섬길 충성된 사역자를 양성합니다.">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- =========================================================================
+       1. Top Utility Bar (Covenant Style: Student Portal, Library, Multi-Lang)
+       ========================================================================= -->
+  <aside class="top-bar">
+    <div class="top-bar-inner">
+      <div class="top-notice">
+        <span class="top-notice-badge">SRS ADMISSIONS</span>
+        <span data-i18n="top_notice">사우스웨스턴 리폼드 신학대학원 신입생 및 편입생 모집 중</span>
+      </div>
+
+      <div class="top-links">
+        <a href="#portal" class="top-link portal-highlight open-login-modal">
+          <i class="fa-solid fa-lock"></i>
+          <span data-i18n="top_portal">학생 포털</span>
+        </a>
+        <a href="#library" class="top-link">
+          <i class="fa-solid fa-book-bible"></i>
+          <span data-i18n="top_library">도서관</span>
+        </a>
+        <a href="#calendar" class="top-link">
+          <i class="fa-regular fa-calendar-days"></i>
+          <span data-i18n="top_calendar">학사 일정</span>
+        </a>
+        <a href="#give" class="top-link">
+          <i class="fa-solid fa-hand-holding-heart"></i>
+          <span data-i18n="top_giving">후원하기</span>
+        </a>
+
+        <!-- 4-Language Selector (KO / EN / JA / ES) -->
+        <div class="lang-switcher" aria-label="Language Selector">
+          <button class="lang-btn active" data-lang="ko" title="한국어">KR</button>
+          <button class="lang-btn" data-lang="en" title="English">EN</button>
+          <button class="lang-btn" data-lang="ja" title="日本語">JP</button>
+          <button class="lang-btn" data-lang="es" title="Español">ES</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       2. Main Navigation Header (Covenant Inset Style)
+       ========================================================================= -->
+  <header class="main-header">
+    <div class="header-inner">
+      <a href="index.html" class="logo-container" aria-label="SRS Home">
+        <img src="images/logo.svg" alt="Southwestern Reformed Seminary Logo">
+      </a>
+
+      <nav class="main-nav" id="mainNav">
+        <div class="nav-item">
+          <a href="#about" class="nav-link">
+            <span data-i18n="nav_about">학교 소개</span>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>
+          </a>
+          <div class="dropdown-menu">
+            <a href="#about" class="dropdown-item" data-i18n="nav_about_overview">학교 개요 및 이념</a>
+            <a href="#president" class="dropdown-item" data-i18n="nav_about_president">총장 인사말</a>
+            <a href="#faculty" class="dropdown-item" data-i18n="nav_about_faculty">교수진 소개</a>
+            <a href="#faith" class="dropdown-item" data-i18n="nav_about_faith">신앙고백</a>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <a href="#academics" class="nav-link">
+            <span data-i18n="nav_academics">학위 과정</span>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>
+          </a>
+          <div class="dropdown-menu">
+            <a href="#mdiv" class="dropdown-item" data-i18n="nav_academics_mdiv">목회학 석사 (M.Div.)</a>
+            <a href="#thm" class="dropdown-item" data-i18n="nav_academics_thm">신학 석사 (Th.M.)</a>
+            <a href="#dmin" class="dropdown-item" data-i18n="nav_academics_dmin">목회학 박사 (D.Min.)</a>
+            <a href="#thd" class="dropdown-item" data-i18n="nav_academics_thd">신학 박사 (Th.D. / Ph.D.)</a>
+            <a href="#cert" class="dropdown-item" data-i18n="nav_academics_cert">청교도·선교 수료과정</a>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <a href="#admissions" class="nav-link">
+            <span data-i18n="nav_admissions">입학 안내</span>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>
+          </a>
+          <div class="dropdown-menu">
+            <a href="#admissions" class="dropdown-item" data-i18n="nav_admissions_guide">입학 전형 및 절차</a>
+            <a href="#tuition" class="dropdown-item" data-i18n="nav_admissions_tuition">등록금 및 장학제도</a>
+            <a href="#faq" class="dropdown-item" data-i18n="nav_admissions_faq">자주 묻는 질문</a>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <a href="#mission" class="nav-link">
+            <span data-i18n="nav_mission">선교 & 청교도</span>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>
+          </a>
+          <div class="dropdown-menu">
+            <a href="#puritan" class="dropdown-item" data-i18n="nav_mission_puritan">청교도 신학 연구</a>
+            <a href="#global-field" class="dropdown-item" data-i18n="nav_mission_global">글로벌 선교 현장</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-outline open-login-modal" id="headerLoginBtn">
+          <i class="fa-solid fa-user-graduate"></i>
+          <span data-i18n="nav_login_btn">학생 로그인</span>
+        </button>
+        <a href="#admissions" class="btn btn-primary">
+          <span data-i18n="nav_apply_btn">입학 지원</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </a>
+        <button class="mobile-menu-toggle" id="mobileToggle" aria-label="Toggle Navigation">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       3. Main Hero Banner (Acts 16:9-10 Macedonian Call Graphic + Quick Portal)
+       ========================================================================= -->
+  <section class="hero-section" id="hero">
+    <div class="hero-bg-wrapper">
+      <img src="images/hero-macedonia.jpg" alt="Acts 16 Macedonian Call - Apostle Paul Night Vision" class="hero-bg-img">
+    </div>
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content-container">
+      <!-- Left Column: Theological Vision & Call -->
+      <div class="hero-text-col">
+        <div class="hero-badge-box">
+          <i class="fa-solid fa-compass"></i>
+          <span data-i18n="hero_badge">사도행전 16:9-10 · 마케도니아인의 부름</span>
+        </div>
+
+        <p class="hero-verse" data-i18n="hero_verse">
+          “밤에 환상이 바울에게 보이니 마게도냐 사람 하나가 서서 그에게 청하여 이르되 마게도냐로 건너와서 우리를 도우라 하거늘”
+        </p>
+
+        <h1 class="hero-title" data-i18n="hero_title">
+          열방을 향한 개혁주의 복음의 통로,<br>참된 목회자와 선교사를 세웁니다
+        </h1>
+
+        <p class="hero-desc" data-i18n="hero_desc">
+          사우스웨스턴 리폼드 신학대학원(SRS)은 16-17세기 종교개혁과 청교도들의 역사적 성경 신학을 계승하여, 전 세계 선교지와 교회를 섬길 충성된 사역자를 양성합니다.
+        </p>
+
+        <div class="hero-btn-group">
+          <a href="#admissions" class="btn btn-primary" style="padding: 0.85rem 1.75rem; font-size: 1rem;">
+            <span data-i18n="hero_apply_cta">2026학년도 입학 지원하기</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+          <a href="#academics" class="btn btn-gold-outline" style="padding: 0.85rem 1.75rem; font-size: 1rem;">
+            <span data-i18n="hero_program_cta">학위 프로그램 보기</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Column: Student Portal / Quick Access Card (Clean & Easy to Use) -->
+      <div class="hero-portal-card" id="studentPortalWidget">
+        <div class="portal-card-header">
+          <div class="portal-icon-wrap">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <div>
+            <h3 class="portal-card-title" data-i18n="quick_title">학생 및 교직원 빠른 접속</h3>
+            <p class="portal-card-desc">SRS Online Campus & LMS Hub</p>
+          </div>
+        </div>
+
+        <div class="quick-links-grid">
+          <div class="quick-link-item open-login-modal">
+            <div class="quick-item-icon">
+              <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+            <div>
+              <div class="quick-item-title" data-i18n="quick_lms">LMS 온라인 강의실</div>
+              <div class="quick-item-sub" data-i18n="quick_lms_desc">실시간 화상강의 및 녹화수업 수강</div>
+            </div>
+          </div>
+
+          <div class="quick-link-item open-login-modal">
+            <div class="quick-item-icon">
+              <i class="fa-solid fa-id-card-clip"></i>
+            </div>
+            <div>
+              <div class="quick-item-title" data-i18n="quick_records">학사정보 시스템</div>
+              <div class="quick-item-sub" data-i18n="quick_records_desc">수강신청, 성적조회, 등록관리</div>
+            </div>
+          </div>
+
+          <div class="quick-link-item open-login-modal">
+            <div class="quick-item-icon">
+              <i class="fa-solid fa-book-bookmark"></i>
+            </div>
+            <div>
+              <div class="quick-item-title" data-i18n="quick_library">디지털 전자도서관</div>
+              <div class="quick-item-sub" data-i18n="quick_library_desc">개혁주의 신학 저널 및 청교도 원전</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary portal-login-trigger open-login-modal">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span data-i18n="hero_student_quick">학생 빠른 로그인</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       4. Identity & Four Pillars (Why SRS - Covenant Seminary Style)
+       ========================================================================= -->
+  <section class="section-wrapper" id="about">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="pillars_tag">OUR IDENTITY & MISSION</span>
+        <h2 class="section-title" data-i18n="pillars_title">SRS가 지향하는 4대 신학 교육 비전</h2>
+        <p class="section-subtitle" data-i18n="pillars_subtitle">
+          타협 없는 정통 개혁신학과 뜨거운 선교 열정으로 시대를 깨우는 영적 지도자를 준비합니다.
+        </p>
+      </div>
+
+      <div class="pillars-grid">
+        <div class="pillar-card">
+          <div class="pillar-icon-box">
+            <i class="fa-solid fa-cross"></i>
+          </div>
+          <h3 class="pillar-title" data-i18n="pillar1_title">역사적 개혁주의 & 청교도 신학</h3>
+          <p class="pillar-desc" data-i18n="pillar1_desc">
+            웨스트민스터 신앙고백과 존 오웬 등 청교도 거장들의 성경적 교리와 경건을 학문과 삶 속에 온전히 회복합니다.
+          </p>
+        </div>
+
+        <div class="pillar-card">
+          <div class="pillar-icon-box">
+            <i class="fa-solid fa-earth-americas"></i>
+          </div>
+          <h3 class="pillar-title" data-i18n="pillar2_title">선교 현장 중심의 실천 훈련</h3>
+          <p class="pillar-desc" data-i18n="pillar2_desc">
+            단순한 이론에 머물지 않고 사도행전적 선교 사명을 품고 타문화권과 미전도 종족을 복음화하는 선교사를 세웁니다.
+          </p>
+        </div>
+
+        <div class="pillar-card">
+          <div class="pillar-icon-box">
+            <i class="fa-solid fa-laptop-code"></i>
+          </div>
+          <h3 class="pillar-title" data-i18n="pillar3_title">하이브리드(Hybrid) 글로벌 교육</h3>
+          <p class="pillar-desc" data-i18n="pillar3_desc">
+            최첨단 온라인 원격 교육과 현장 집중 세미나를 융합하여 선교지 및 사역 현장에서도 중단 없이 수학할 수 있습니다.
+          </p>
+        </div>
+
+        <div class="pillar-card">
+          <div class="pillar-icon-box">
+            <i class="fa-solid fa-language"></i>
+          </div>
+          <h3 class="pillar-title" data-i18n="pillar4_title">다국어 글로벌 사역 네트워크</h3>
+          <p class="pillar-desc" data-i18n="pillar4_desc">
+            한국어, 영어, 스페인어, 일본어 등 다국어 지원 과정을 통해 전 세계 디아스포라와 현지 지도자들을 훈련합니다.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       5. Academic Programs (Covenant Grid Card Style)
+       ========================================================================= -->
+  <section class="section-wrapper programs-section" id="academics">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="academic_tag">DEGREE PROGRAMS</span>
+        <h2 class="section-title" data-i18n="academic_title">미래 사역을 위한 전문 학위 과정</h2>
+        <p class="section-subtitle" data-i18n="academic_desc">
+          성경 원어 연구, 교의학, 역사신학, 선교학을 아우르는 깊이 있는 커리큘럼
+        </p>
+      </div>
+
+      <div class="programs-grid">
+        <!-- Program 1: M.Div. -->
+        <div class="program-card" id="mdiv">
+          <div class="program-card-header">
+            <div class="program-level">Master Degree</div>
+            <h3 class="program-name" data-i18n="prog_mdiv_title">목회학 석사 (M.Div.)</h3>
+            <div class="program-duration" data-i18n="prog_mdiv_sub">Master of Divinity · 3년 과정</div>
+          </div>
+          <div class="program-card-body">
+            <p class="program-desc" data-i18n="prog_mdiv_desc">
+              목회자, 선교사, 사역자를 위한 필수 종합 학위로 성경 원어 강해, 청교도 설교학, 조직신학, 목회상담을 깊이 있게 훈련합니다.
+            </p>
+            <div class="program-card-footer">
+              <a href="#admissions" class="program-link">
+                <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
+                <i class="fa-solid fa-angle-right"></i>
+              </a>
+              <a href="#admissions" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-i18n="program_apply_btn">지원하기</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Program 2: Th.M. -->
+        <div class="program-card" id="thm">
+          <div class="program-card-header">
+            <div class="program-level">Advanced Master</div>
+            <h3 class="program-name" data-i18n="prog_thm_title">신학 석사 (Th.M.)</h3>
+            <div class="program-duration" data-i18n="prog_thm_sub">Master of Theology · 2년 과정</div>
+          </div>
+          <div class="program-card-body">
+            <p class="program-desc" data-i18n="prog_thm_desc">
+              M.Div. 소지자를 위한 고급 학술 학위로 조직신학, 역사신학, 청교도 신학 전공 심화 연구 및 논문 지도를 제공합니다.
+            </p>
+            <div class="program-card-footer">
+              <a href="#admissions" class="program-link">
+                <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
+                <i class="fa-solid fa-angle-right"></i>
+              </a>
+              <a href="#admissions" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-i18n="program_apply_btn">지원하기</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Program 3: D.Min. -->
+        <div class="program-card" id="dmin">
+          <div class="program-card-header">
+            <div class="program-level">Professional Doctorate</div>
+            <h3 class="program-name" data-i18n="prog_dmin_title">목회학 박사 (D.Min.)</h3>
+            <div class="program-duration" data-i18n="prog_dmin_sub">Doctor of Ministry · 3년 과정 (집중 모듈)</div>
+          </div>
+          <div class="program-card-body">
+            <p class="program-desc" data-i18n="prog_dmin_desc">
+              현장 목회자와 선교사를 위한 실천적 전문 박사 과정으로 목회 현장의 과제를 개혁주의 신학으로 재조명하고 갱신을 이끕니다.
+            </p>
+            <div class="program-card-footer">
+              <a href="#admissions" class="program-link">
+                <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
+                <i class="fa-solid fa-angle-right"></i>
+              </a>
+              <a href="#admissions" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-i18n="program_apply_btn">지원하기</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Program 4: Th.D. / Ph.D. -->
+        <div class="program-card" id="thd">
+          <div class="program-card-header">
+            <div class="program-level">Terminal Doctorate</div>
+            <h3 class="program-name" data-i18n="prog_thd_title">신학 박사 (Th.D. / Ph.D.)</h3>
+            <div class="program-duration" data-i18n="prog_thd_sub">Doctor of Theology · 3-4년 과정</div>
+          </div>
+          <div class="program-card-body">
+            <p class="program-desc" data-i18n="prog_thd_desc">
+              신학 교수 및 전문 학자 양성을 위한 최고위 학위로 개혁교의학 및 청교도 신학 분야의 독창적이고 학술적인 연구를 진행합니다.
+            </p>
+            <div class="program-card-footer">
+              <a href="#admissions" class="program-link">
+                <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
+                <i class="fa-solid fa-angle-right"></i>
+              </a>
+              <a href="#admissions" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-i18n="program_apply_btn">지원하기</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Program 5: Certificate -->
+        <div class="program-card" id="cert">
+          <div class="program-card-header">
+            <div class="program-level">Certificate Program</div>
+            <h3 class="program-name" data-i18n="prog_cert_title">청교도 신학 지도자 과정</h3>
+            <div class="program-duration" data-i18n="prog_cert_sub">Puritan & Mission Certificate</div>
+          </div>
+          <div class="program-card-body">
+            <p class="program-desc" data-i18n="prog_cert_desc">
+              평신도 지도자, 직분자, 단기 선교사를 위한 압축 실용 과정으로 청교도 신앙의 정수와 전도 훈련을 제공합니다.
+            </p>
+            <div class="program-card-footer">
+              <a href="#admissions" class="program-link">
+                <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
+                <i class="fa-solid fa-angle-right"></i>
+              </a>
+              <a href="#admissions" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-i18n="program_apply_btn">지원하기</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hybrid Learning Highlight Box -->
+        <div class="program-card" style="background: linear-gradient(135deg, var(--deep-blue), var(--primary-navy)); color: #FFFFFF; border-color: rgba(197, 160, 89, 0.4);">
+          <div class="program-card-header" style="background: transparent; border-bottom: 1px solid rgba(255,255,255,0.1);">
+            <div class="program-level" style="color: var(--gold-light);">Global Hybrid Model</div>
+            <h3 class="program-name" style="color: #FFFFFF;">온·오프라인 하이브리드</h3>
+            <div class="program-duration" style="color: #CBD5E1;">Wherever God Calls You</div>
+          </div>
+          <div class="program-card-body">
+            <p class="program-desc" style="color: #E2E8F0;">
+              사역지와 선교 현장을 떠나지 않고도 고품질 실시간 강의, 교수진과의 밀착 멘토링, 집중 현장 세미나를 통해 학위를 취득할 수 있습니다.
+            </p>
+            <div class="program-card-footer" style="border-color: rgba(255,255,255,0.15);">
+              <a href="#admissions" class="btn btn-primary" style="width: 100%; padding: 0.65rem;" data-i18n="cta_btn_inquire">
+                입학 상담 및 브로슈어 신청
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       6. President's Welcome & Theological Heritage
+       ========================================================================= -->
+  <section class="section-wrapper president-section" id="president">
+    <div class="container">
+      <div class="president-grid">
+        <div class="president-image-wrapper">
+          <img src="images/library.jpg" alt="SRS Theological Library and Study" class="president-img">
+          <div class="president-caption-badge">
+            <div class="president-caption-name" data-i18n="pres_name">김홍만 총장 (Dr. Hong-Man Kim)</div>
+            <div class="president-caption-role" data-i18n="pres_title_sub">사우스웨스턴 리폼드 신학대학원 총장 · 한국청교도연구소 소장</div>
+          </div>
+        </div>
+
+        <div class="president-content-col">
+          <span class="section-tag" data-i18n="pres_tag">PRESIDENT'S MESSAGE</span>
+          <h2 class="president-quote" data-i18n="pres_title">
+            “오직 성경으로, 열방을 살리는 참된 목회자 양성”
+          </h2>
+          <div class="president-body">
+            <p data-i18n="pres_body1">
+              오늘날 교회와 선교지는 성경의 권위와 역사적 개혁신앙의 본질을 회복할 영적 지도자를 간절히 기다리고 있습니다.
+            </p>
+            <p data-i18n="pres_body2">
+              사우스웨스턴 리폼드 신학대학원(SRS)은 사도행전 16장의 ‘마케도니아인의 부름’에 응답하여, 전 세계 곳곳에서 복음을 갈망하는 영혼들에게 참된 복음의 빛을 전할 선교 중심의 신학교육을 펼치고 있습니다.
+            </p>
+            <p data-i18n="pres_body3">
+              종교개혁자들과 청교도들의 성경 중심적 가르침과 거룩한 경건, 그리고 시공간을 초월하는 온라인 하이브리드 학습 시스템을 통해 여러분의 사역을 든든히 세워가십시오.
+            </p>
+          </div>
+          <div style="margin-top: 1.75rem;">
+            <a href="#mission" class="btn btn-outline">
+              <i class="fa-solid fa-book-open"></i>
+              <span data-i18n="pres_btn">총장 칼럼 & 저서 보기</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       7. Statistics Banner
+       ========================================================================= -->
+  <section class="stats-banner">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-number">100%</div>
+          <div class="stat-label" data-i18n="stat_tradition">정통 개혁주의 신학 노선</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">25+</div>
+          <div class="stat-label" data-i18n="stat_countries">선교 파송 및 협력 국가</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">4개국어</div>
+          <div class="stat-label">한국어 · EN · 日本語 · Español</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">Hybrid</div>
+          <div class="stat-label" data-i18n="stat_online">하이브리드 & 온라인 접근성</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       8. Admissions Call To Action Banner
+       ========================================================================= -->
+  <section class="admissions-cta-section" id="admissions">
+    <div class="container">
+      <div class="cta-content">
+        <h2 class="cta-title" data-i18n="cta_title">하나님의 부르심에 지금 응답하십시오</h2>
+        <p class="cta-desc" data-i18n="cta_desc">
+          언제 어디서나 수학할 수 있는 유연한 온·오프라인 하이브리드 시스템. 사우스웨스턴 리폼드 신학대학원에서 시작하십시오.
+        </p>
+        <div class="cta-btn-group">
+          <a href="mailto:admissions@srs.education" class="btn btn-primary" style="padding: 0.85rem 1.75rem;">
+            <i class="fa-solid fa-file-pen"></i>
+            <span data-i18n="cta_btn_apply">온라인 입학원서 접수</span>
+          </a>
+          <a href="mailto:info@srs.education" class="btn btn-gold-outline" style="padding: 0.85rem 1.75rem;">
+            <i class="fa-solid fa-envelope"></i>
+            <span data-i18n="cta_btn_inquire">입학 상담 및 브로슈어 신청</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       9. Main Footer (Covenant Style: Address, Contact, Links)
+       ========================================================================= -->
+  <footer class="main-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Col 1: About & Logo -->
+        <div>
+          <div class="footer-logo-wrap">
+            <img src="images/logo.svg" alt="Southwestern Reformed Seminary" style="filter: brightness(0) invert(1);">
+          </div>
+          <p class="footer-desc" data-i18n="foot_desc">
+            사우스웨스턴 리폼드 신학대학원은 정통 개혁신학과 청교도 신앙을 바탕으로 전 세계 선교지와 교회를 섬길 신실한 사역자를 양성하는 고등신학교육기관입니다.
+          </p>
+          <div style="display: flex; gap: 1rem; font-size: 1.25rem;">
+            <a href="#" style="color: var(--gold-light);"><i class="fa-brands fa-facebook"></i></a>
+            <a href="#" style="color: var(--gold-light);"><i class="fa-brands fa-youtube"></i></a>
+            <a href="#" style="color: var(--gold-light);"><i class="fa-brands fa-instagram"></i></a>
+          </div>
+        </div>
+
+        <!-- Col 2: Quick Links -->
+        <div>
+          <h4 class="footer-heading" data-i18n="foot_links_title">빠른 링크</h4>
+          <ul class="footer-links-list">
+            <li><a href="#about" data-i18n="nav_about_overview">학교 개요 및 이념</a></li>
+            <li><a href="#academics" data-i18n="nav_academics">학위 과정 안내</a></li>
+            <li><a href="#president" data-i18n="nav_about_president">총장 인사말</a></li>
+            <li><a href="#admissions" data-i18n="nav_admissions_guide">입학 지원 안내</a></li>
+            <li><a href="#" class="open-login-modal" data-i18n="top_portal">학생 포털 (LMS)</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 3: Contact & Campus -->
+        <div>
+          <h4 class="footer-heading" data-i18n="foot_contact_title">학교 위치 및 문의</h4>
+          <div class="footer-contact-item">
+            <i class="fa-solid fa-location-dot footer-contact-icon"></i>
+            <div>
+              <div data-i18n="foot_address_main">본부: 1670 W 12th Place, Los Angeles, CA 90015</div>
+              <div data-i18n="foot_address_campus" style="font-size: 0.85rem; color: #94A3B8; margin-top: 2px;">캠퍼스: 1938 S. Western Ave, Los Angeles, CA 90010</div>
+            </div>
+          </div>
+          <div class="footer-contact-item">
+            <i class="fa-solid fa-phone footer-contact-icon"></i>
+            <span data-i18n="foot_phone">전화: (213) 381-0081 / (213) 500-1234</span>
+          </div>
+          <div class="footer-contact-item">
+            <i class="fa-solid fa-envelope footer-contact-icon"></i>
+            <span data-i18n="foot_email">이메일: admissions@srs.education | info@srs.education</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div data-i18n="foot_rights">© 2026 Southwestern Reformed Seminary. All rights reserved. Soli Deo Gloria.</div>
+        <div>
+          <a href="#" style="color: #94A3B8; margin-right: 1rem;">Privacy Policy</a>
+          <a href="#" style="color: #94A3B8;">Terms of Use</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       10. Student Login Modal (Clean, Modern, One-Click Access)
+       ========================================================================= -->
+  <div class="modal-overlay" id="studentLoginModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <button class="modal-close-btn" id="closeModalBtn" aria-label="Close Modal">&times;</button>
+        <h3 class="modal-title" data-i18n="modal_title">SRS 학생 포털 로그인</h3>
+        <p class="modal-sub" data-i18n="modal_sub">수강 신청, 온라인 강의실(LMS), 성적 및 전자도서관 접속</p>
+      </div>
+
+      <div class="modal-body">
+        <form id="studentLoginForm">
+          <div class="form-group">
+            <label for="studentId" class="form-label" data-i18n="modal_id_label">학번 또는 학교 이메일</label>
+            <input type="text" id="studentId" class="form-input" placeholder="student@srs.education 또는 학번" data-i18n-placeholder="modal_id_placeholder" required>
+          </div>
+
+          <div class="form-group">
+            <label for="studentPw" class="form-label" data-i18n="modal_pw_label">비밀번호</label>
+            <input type="password" id="studentPw" class="form-input" placeholder="비밀번호를 입력하세요" data-i18n-placeholder="modal_pw_placeholder" required>
+          </div>
+
+          <div class="form-meta">
+            <label class="form-checkbox-label">
+              <input type="checkbox" id="rememberMe">
+              <span data-i18n="modal_remember">로그인 상태 유지</span>
+            </label>
+            <a href="#" class="form-forgot-link" data-i18n="modal_forgot">비밀번호 찾기</a>
+          </div>
+
+          <button type="submit" class="btn btn-primary modal-btn-submit">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            <span data-i18n="modal_submit">학생 포털 로그인</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <span data-i18n="modal_help">로그인 문의: admin@srs.education | 학생지원처</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/i18n.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

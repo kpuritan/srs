@@ -1,0 +1,43 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 90" width="100%" height="100%">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E5C378"/>
+      <stop offset="50%" stop-color="#C5A059"/>
+      <stop offset="100%" stop-color="#997530"/>
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#132B4F"/>
+      <stop offset="100%" stop-color="#09182E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Shield Emblem -->
+  <g transform="translate(10, 5)">
+    <!-- Shield Outline -->
+    <path d="M 40 4 Q 68 4 72 26 Q 74 58 40 76 Q 6 58 8 26 Q 12 4 40 4 Z" fill="url(#shieldGrad)" stroke="url(#goldGrad)" stroke-width="2.5" />
+    <path d="M 40 9 Q 63 9 66 28 Q 68 53 40 69 Q 12 53 14 28 Q 17 9 40 9 Z" fill="none" stroke="rgba(229,195,120,0.4)" stroke-width="1" stroke-dasharray="2 2"/>
+    
+    <!-- Open Bible -->
+    <path d="M 23 44 C 30 40 37 42 40 45 C 43 42 50 40 57 44 L 57 53 C 50 49 43 51 40 54 C 37 51 30 49 23 53 Z" fill="#FDFBF7" stroke="#997530" stroke-width="1" />
+    <line x1="40" y1="45" x2="40" y2="54" stroke="#997530" stroke-width="1"/>
+    
+    <!-- Cross -->
+    <path d="M 38 18 L 42 18 L 42 27 L 50 27 L 50 31 L 42 31 L 42 43 L 38 43 L 38 31 L 30 31 L 30 27 L 38 27 Z" fill="url(#goldGrad)" filter="drop-shadow(0px 1px 2px rgba(0,0,0,0.5))"/>
+    
+    <!-- Rays of Light -->
+    <line x1="40" y1="13" x2="40" y2="16" stroke="url(#goldGrad)" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="48" y1="16" x2="46" y2="19" stroke="url(#goldGrad)" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="32" y1="16" x2="34" y2="19" stroke="url(#goldGrad)" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Typography -->
+  <text x="100" y="38" font-family="'Cinzel', 'Playfair Display', 'Georgia', serif" font-size="20" font-weight="700" fill="#0F2C59" letter-spacing="1.2">
+    SOUTHWESTERN
+  </text>
+  <text x="100" y="59" font-family="'Cinzel', 'Playfair Display', 'Georgia', serif" font-size="16" font-weight="600" fill="#C5A059" letter-spacing="2.8">
+    REFORMED SEMINARY
+  </text>
+  <text x="101" y="74" font-family="'Inter', sans-serif" font-size="9" font-weight="600" fill="#64748B" letter-spacing="1.8">
+    BIBLICAL · REFORMED · MISSIONAL · LOS ANGELES
+  </text>
+</svg>
