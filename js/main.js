@@ -98,6 +98,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const lmsRoleBadge = document.getElementById('lmsRoleBadge');
   const lmsMessage = document.getElementById('lmsMessage');
   const lmsCategoryFilter = document.getElementById('lmsCategoryFilter');
+  const lmsClassroomLayout = document.getElementById('lmsClassroomLayout');
+  const lmsMindmapView = document.getElementById('lmsMindmapView');
+  const lmsMindmapBranches = document.getElementById('lmsMindmapBranches');
+  const toggleLmsMindmapBtn = document.getElementById('toggleLmsMindmapBtn');
   const lmsCourseList = document.getElementById('lmsCourseList');
   const lmsActiveCourseTitle = document.getElementById('lmsActiveCourseTitle');
   const lmsActiveCourseDesc = document.getElementById('lmsActiveCourseDesc');
@@ -114,6 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeCategory = 'ALL';
   let activeCourseId = null;
   let activeLectureId = null;
+  let isMindmapOpen = false;
 
   // Elements: Header & Portal Status
   const topPortalLink = document.getElementById('topPortalLink');
@@ -419,6 +424,82 @@ document.addEventListener('DOMContentLoaded', () => {
     renderLmsPlayer();
   }
 
+  function setMindmapMode(open) {
+    isMindmapOpen = Boolean(open);
+    if (lmsMindmapView) lmsMindmapView.classList.toggle('hidden', !isMindmapOpen);
+    if (lmsClassroomLayout) lmsClassroomLayout.classList.toggle('hidden', isMindmapOpen);
+    if (toggleLmsMindmapBtn) {
+      const span = toggleLmsMindmapBtn.querySelector('span');
+      if (span) span.textContent = isMindmapOpen ? t('lms_classroom_btn') : t('lms_mindmap_btn');
+    }
+    if (isMindmapOpen) {
+      renderLmsMindmap();
+    }
+  }
+
+  function renderLmsMindmap() {
+    if (!lmsMindmapBranches) return;
+    lmsMindmapBranches.innerHTML = '';
+
+    const grouped = new Map();
+    lmsCourses.forEach((course) => {
+      const cat = (course.category || '기타').trim();
+      if (!grouped.has(cat)) grouped.set(cat, []);
+      grouped.get(cat).push(course);
+    });
+
+    grouped.forEach((courses, cat) => {
+      const branch = document.createElement('div');
+      branch.className = 'lms-mindmap-branch';
+
+      const header = document.createElement('div');
+      header.className = 'lms-mindmap-branch-title';
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = cat;
+      const countSpan = document.createElement('span');
+      countSpan.className = 'lms-mindmap-count';
+      countSpan.textContent = `${courses.length}`;
+      header.appendChild(titleSpan);
+      header.appendChild(countSpan);
+      branch.appendChild(header);
+
+      const nodesWrap = document.createElement('div');
+      nodesWrap.className = 'lms-mindmap-nodes';
+
+      courses.forEach((course) => {
+        const lecCount = lmsLectures.filter((l) => l.course_id === course.id).length;
+        const node = document.createElement('button');
+        node.type = 'button';
+        node.className = `lms-mindmap-node${course.id === activeCourseId ? ' active' : ''}`;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = course.title;
+        node.appendChild(nameSpan);
+
+        if (lecCount > 0) {
+          const badge = document.createElement('span');
+          badge.className = 'lms-mindmap-lec-badge';
+          badge.textContent = `${lecCount}`;
+          node.appendChild(badge);
+        }
+
+        node.addEventListener('click', () => {
+          activeCategory = cat;
+          activeCourseId = course.id;
+          activeLectureId = null;
+          setMindmapMode(false);
+          renderLmsCategories();
+          renderLmsCourses();
+        });
+
+        nodesWrap.appendChild(node);
+      });
+
+      branch.appendChild(nodesWrap);
+      lmsMindmapBranches.appendChild(branch);
+    });
+  }
+
   function renderLmsCategories() {
     if (!lmsCategoryFilter) return;
     lmsCategoryFilter.innerHTML = '';
@@ -541,6 +622,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderLmsCategories();
     renderLmsCourses();
+    if (isMindmapOpen) renderLmsMindmap();
   }
 
   async function deleteLmsCourse(courseId) {
@@ -849,6 +931,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (closeLmsModalBtn) closeLmsModalBtn.addEventListener('click', closeLmsModal);
+  if (toggleLmsMindmapBtn) {
+    toggleLmsMindmapBtn.addEventListener('click', () => {
+      setMindmapMode(!isMindmapOpen);
+    });
+  }
   if (lmsModal) {
     lmsModal.addEventListener('click', (e) => {
       if (e.target === lmsModal) closeLmsModal();
