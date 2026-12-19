@@ -1142,6 +1142,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function buildInlinePdfSrc(url) {
     if (!url) return '';
+    // Use the companion HTML study guide for local docs/*.pdf so MacBook Safari & touch devices scroll smoothly
+    if (/^docs\/.+\.pdf$/i.test(url.trim())) {
+      return url.trim().replace(/\.pdf$/i, '.html');
+    }
     return url.includes('#') ? url : `${url}#navpanes=0&view=FitH`;
   }
 

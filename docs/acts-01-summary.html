@@ -449,6 +449,23 @@
     .page-break {
       page-break-before: always;
     }
+
+    @media screen {
+      html, body {
+        background: #FFFFFF;
+      }
+      body {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 18px 20px 32px 20px;
+      }
+      .page-break {
+        page-break-before: auto;
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px dashed #CBD5E1;
+      }
+    }
   </style>
 </head>
 <body>

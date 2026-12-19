@@ -1770,7 +1770,8 @@ img {
   min-height: 0;
   border: none;
   display: block;
-  background: #334155;
+  background: #FFFFFF;
+  -webkit-overflow-scrolling: touch;
 }
 
 @media (max-width: 1024px) {
@@ -1952,16 +1953,18 @@ img {
 .lms-main {
   background: linear-gradient(180deg, #09172A 0%, #102542 100%);
   color: #FFFFFF;
-  padding: 1.5rem 1.85rem;
+  padding: 1rem 1.45rem;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   min-height: 0;
 }
 
 .lms-course-banner {
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.65rem;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -1990,7 +1993,7 @@ img {
 
 .lms-course-banner h4 {
   font-family: var(--font-serif);
-  font-size: 1.45rem;
+  font-size: 1.32rem;
   color: #FFFFFF;
   line-height: 1.3;
   margin-bottom: 0.2rem;
@@ -2003,7 +2006,9 @@ img {
 
 .lms-player-wrap {
   position: relative;
-  width: 100%;
+  width: min(100%, calc((92vh - 300px) * 16 / 9));
+  max-width: 100%;
+  margin: 0 auto;
   aspect-ratio: 16 / 9;
   background: #040B14;
   border-radius: 10px;
@@ -2011,6 +2016,10 @@ img {
   border: 1px solid rgba(197, 160, 89, 0.38);
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52);
   flex-shrink: 0;
+}
+
+#lmsClassroomModal.lms-fullscreen-mode .lms-player-wrap {
+  width: min(100%, calc((100vh - 255px) * 16 / 9));
 }
 
 .lms-player-wrap iframe {
@@ -2039,7 +2048,7 @@ img {
 }
 
 .lms-now-playing-bar {
-  margin-top: 1rem;
+  margin-top: 0.72rem;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 10px;
@@ -2062,12 +2071,41 @@ img {
 }
 
 .lms-now-playing-row {
-  padding: 0.82rem 1.05rem;
+  padding: 0.68rem 0.95rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.85rem;
   flex-wrap: wrap;
+}
+
+/* Short-height laptop screens (MacBook 13-14", etc.) */
+@media (max-height: 780px) {
+  #lmsClassroomModal .modal-header {
+    padding: 0.7rem 1.25rem;
+  }
+  .lms-main {
+    padding: 0.72rem 1.15rem;
+  }
+  .lms-course-banner {
+    margin-bottom: 0.45rem;
+  }
+  .lms-course-banner h4 {
+    font-size: 1.18rem;
+  }
+  .lms-player-wrap {
+    width: min(100%, calc((92vh - 265px) * 16 / 9));
+  }
+  #lmsClassroomModal.lms-fullscreen-mode .lms-player-wrap {
+    width: min(100%, calc((100vh - 225px) * 16 / 9));
+  }
+  .lms-now-playing-bar {
+    margin-top: 0.55rem;
+  }
+  .lms-now-playing-row {
+    padding: 0.55rem 0.85rem;
+    gap: 0.55rem;
+  }
 }
 
 .lms-now-playing-info {
