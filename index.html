@@ -137,6 +137,11 @@
           <span data-i18n="nav_apply_btn">입학 지원</span>
           <i class="fa-solid fa-arrow-right"></i>
         </a>
+        <button type="button" class="btn btn-admin-portal hidden" id="headerAdminPortalBtn" data-min-role="faculty">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span data-i18n="admin_portal_btn">교수 · 관리자 포털</span>
+          <span class="admin-pending-dot hidden" id="headerPendingCount">0</span>
+        </button>
         <button class="mobile-menu-toggle" id="mobileToggle" aria-label="Toggle Navigation">
           <i class="fa-solid fa-bars"></i>
         </button>
@@ -238,19 +243,6 @@
             </div>
             <span class="portal-lock-badge locked" aria-hidden="true">
               <i class="fa-solid fa-lock"></i>
-            </span>
-          </div>
-
-          <div class="quick-link-item hidden" data-portal-action="admin" data-min-role="faculty" role="button" tabindex="0">
-            <div class="quick-item-icon">
-              <i class="fa-solid fa-shield-halved"></i>
-            </div>
-            <div class="quick-item-content">
-              <div class="quick-item-title" data-i18n="quick_admin">교수 · 관리자 전용 포털</div>
-              <div class="quick-item-sub" data-i18n="quick_admin_desc">강의 개설, 학생 명단 및 학사 관리</div>
-            </div>
-            <span class="portal-lock-badge unlocked" aria-hidden="true">
-              <i class="fa-solid fa-arrow-up-right-from-square"></i>
             </span>
           </div>
         </div>
@@ -1136,6 +1128,180 @@
                 <tbody id="acadAdminUsersBody"></tbody>
               </table>
             </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       14. Dedicated Faculty & Admin Dashboard Modal
+       ========================================================================= -->
+  <div class="modal-overlay" id="adminPortalModal" role="dialog" aria-modal="true" aria-labelledby="adminDashTitle">
+    <div class="modal-card modal-card-wide admin-modal-card">
+      <div class="modal-header admin-modal-header">
+        <button class="modal-close-btn" id="closeAdminModalBtn" type="button" aria-label="Close Modal">&times;</button>
+        <div class="portal-modal-title-row">
+          <span class="portal-modal-icon admin-modal-icon"><i class="fa-solid fa-shield-halved"></i></span>
+          <div>
+            <h3 class="modal-title" id="adminDashTitle" data-i18n="admin_dash_title">교수 · 관리자 전용 대시보드</h3>
+            <p class="modal-sub" data-i18n="admin_dash_sub">학생 승인 · 강의 등록 · 공지 작성 · 성적 관리 통합 센터</p>
+          </div>
+          <span class="role-badge role-admin lms-header-role" id="adminDashRoleBadge"></span>
+        </div>
+      </div>
+
+      <!-- KPI Overview Cards -->
+      <div class="admin-kpi-grid">
+        <button type="button" class="admin-kpi-card" id="adminKpiPendingCard">
+          <span class="admin-kpi-label" data-i18n="admin_kpi_pending">승인 대기 학생</span>
+          <strong class="admin-kpi-value" id="adminKpiPending">0</strong>
+        </button>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label" data-i18n="admin_kpi_users">전체 회원</span>
+          <strong class="admin-kpi-value" id="adminKpiUsers">0</strong>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label" data-i18n="admin_kpi_courses">개설 과목</span>
+          <strong class="admin-kpi-value" id="adminKpiCourses">0</strong>
+        </div>
+        <div class="admin-kpi-card">
+          <span class="admin-kpi-label" data-i18n="admin_kpi_lectures">등록 강의 영상</span>
+          <strong class="admin-kpi-value" id="adminKpiLectures">0</strong>
+        </div>
+      </div>
+
+      <!-- 4 Admin Tabs -->
+      <nav class="acad-tabs admin-tabs" role="tablist" aria-label="Admin Dashboard Tabs">
+        <button type="button" class="acad-tab admin-tab active" data-admin-tab="users" role="tab" aria-selected="true">
+          <i class="fa-solid fa-user-check"></i>
+          <span data-i18n="admin_tab_users">학생 승인 · 학적</span>
+        </button>
+        <button type="button" class="acad-tab admin-tab" data-admin-tab="lms" role="tab" aria-selected="false">
+          <i class="fa-solid fa-video"></i>
+          <span data-i18n="admin_tab_lms">과목 · 강의 관리</span>
+        </button>
+        <button type="button" class="acad-tab admin-tab" data-admin-tab="posts" role="tab" aria-selected="false">
+          <i class="fa-solid fa-bullhorn"></i>
+          <span data-i18n="admin_tab_posts">공지 · 일정 · 자료실</span>
+        </button>
+        <button type="button" class="acad-tab admin-tab" data-admin-tab="grades" role="tab" aria-selected="false">
+          <i class="fa-solid fa-award"></i>
+          <span data-i18n="admin_tab_grades">성적 · 논문 관리</span>
+        </button>
+      </nav>
+
+      <div class="modal-body acad-modal-body admin-modal-body">
+        <div class="auth-alert hidden" id="adminMessage" role="alert"></div>
+
+        <!-- Tab 1: Student Approval & Records -->
+        <section class="admin-tab-panel" id="adminTab-users">
+          <div class="admin-filter-bar">
+            <div class="acad-sub-pills" id="adminUserFilterPills">
+              <button type="button" class="lms-cat-pill active" data-user-filter="all" data-i18n="lms_cat_all">전체</button>
+              <button type="button" class="lms-cat-pill" data-user-filter="pending" data-i18n="admin_filter_pending">승인 대기</button>
+              <button type="button" class="lms-cat-pill" data-user-filter="approved" data-i18n="admin_filter_approved">승인 완료</button>
+            </div>
+            <input type="search" id="adminUserSearch" class="form-input admin-search-input" placeholder="이름, 이메일 또는 학번 검색..." data-i18n-placeholder="admin_search_user_ph">
+          </div>
+          <p class="admin-readonly-note hidden" id="adminFacultyReadonlyNote" data-i18n="admin_faculty_readonly">
+            교수진 계정은 조회 전용입니다. 회원 승인 및 권한 변경은 관리자 계정에서 가능합니다.
+          </p>
+          <div class="acad-table-wrap">
+            <table class="acad-table acad-admin-table">
+              <thead>
+                <tr>
+                  <th data-i18n="acad_col_student">학생 / 이메일</th>
+                  <th data-i18n="acad_col_approval">승인 상태</th>
+                  <th data-i18n="acad_col_role">권한</th>
+                  <th data-i18n="acad_col_student_id">학번</th>
+                  <th data-i18n="acad_col_program">과정</th>
+                  <th data-i18n="acad_col_acad_status">학적</th>
+                  <th data-i18n="acad_col_action">관리</th>
+                </tr>
+              </thead>
+              <tbody id="adminDashUsersBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Tab 2: Courses & Bunny Lectures Management -->
+        <section class="admin-tab-panel hidden" id="adminTab-lms">
+          <div class="acad-toolbar">
+            <h4 class="acad-section-title" data-i18n="admin_tab_lms">과목 · 강의 관리</h4>
+            <button type="button" class="btn btn-outline lms-mini-btn" id="adminOpenLmsBtn">
+              <i class="fa-solid fa-diagram-project"></i>
+              <span data-i18n="admin_open_lms_btn">LMS 강의실 · 마인드맵 열기</span>
+            </button>
+          </div>
+          <div class="admin-two-col">
+            <form id="adminCourseForm" class="admin-panel-card">
+              <h5 data-i18n="admin_new_course_title">새 과목 폴더 만들기</h5>
+              <input type="text" id="adminCourseCategory" class="form-input" list="lmsCategorySuggestions" placeholder="분류 (예: 조직신학, 청교도신학)" data-i18n-placeholder="lms_folder_cat_ph" required>
+              <input type="text" id="adminCourseTitle" class="form-input" placeholder="과목명 (예: [ST526] 종말론)" data-i18n-placeholder="lms_folder_name_ph" required>
+              <input type="text" id="adminCourseDesc" class="form-input" placeholder="간단 설명 (선택)" data-i18n-placeholder="lms_folder_desc_ph">
+              <button type="submit" class="btn btn-primary lms-mini-btn" style="width: 100%;" data-i18n="lms_create_folder_submit">폴더 만들기</button>
+            </form>
+
+            <form id="adminLectureForm" class="admin-panel-card">
+              <h5 data-i18n="admin_new_lecture_title">Bunny 강의 영상 바로 등록</h5>
+              <select id="adminLectureCourseSelect" class="form-input" required></select>
+              <input type="text" id="adminLectureTitle" class="form-input" placeholder="강의 제목 (예: 1강. 성경의 영감)" data-i18n-placeholder="lms_lecture_title_ph" required>
+              <input type="text" id="adminLectureUrl" class="form-input" placeholder="Bunny Embed 주소 또는 <iframe> 코드 붙여넣기" data-i18n-placeholder="lms_lecture_url_ph" required>
+              <button type="submit" class="btn btn-primary lms-mini-btn" style="width: 100%;" data-i18n="lms_create_lecture_submit">강의 등록하기</button>
+            </form>
+          </div>
+
+          <div class="admin-list-section">
+            <h5 class="admin-list-heading" data-i18n="admin_recent_lectures">최근 등록된 강의 영상</h5>
+            <div class="admin-mini-list" id="adminRecentLectures"></div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Notices, Calendar & Resources -->
+        <section class="admin-tab-panel hidden" id="adminTab-posts">
+          <div class="admin-two-col">
+            <form id="adminPostForm" class="admin-panel-card">
+              <h5 data-i18n="admin_new_post_title">공지 · 일정 · 자료실 작성</h5>
+              <select id="adminPostBoard" class="form-input">
+                <option value="notice" data-i18n="acad_tab_notice">공지사항</option>
+                <option value="calendar" data-i18n="acad_tab_calendar">학사일정</option>
+                <option value="resource" data-i18n="acad_board_resource">학사자료실</option>
+              </select>
+              <input type="text" id="adminPostDate" class="form-input hidden" placeholder="날짜 또는 기간 (예: 2026-09-07)" data-i18n-placeholder="acad_calendar_date_ph">
+              <input type="text" id="adminPostTitle" class="form-input" placeholder="제목을 입력하세요" data-i18n-placeholder="acad_post_title_ph" required>
+              <textarea id="adminPostContent" class="form-input acad-textarea" rows="3" placeholder="내용을 입력하세요" data-i18n-placeholder="acad_post_content_ph" required></textarea>
+              <input type="url" id="adminPostUrl" class="form-input" placeholder="첨부/참고 링크 (선택, https://...)" data-i18n-placeholder="acad_post_url_ph">
+              <button type="submit" class="btn btn-primary lms-mini-btn" style="width: 100%;" data-i18n="acad_save_btn">저장</button>
+            </form>
+
+            <div class="admin-panel-card">
+              <h5 data-i18n="admin_recent_posts">최근 등록된 공지 · 일정 · 자료실</h5>
+              <div class="admin-mini-list" id="adminRecentPosts"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Grades & Thesis Management -->
+        <section class="admin-tab-panel hidden" id="adminTab-grades">
+          <div class="admin-filter-bar">
+            <h4 class="acad-section-title" data-i18n="admin_tab_grades">성적 · 논문 관리</h4>
+            <input type="search" id="adminGradeSearch" class="form-input admin-search-input" placeholder="학생 이름, 이메일 또는 과목 검색..." data-i18n-placeholder="admin_search_grade_ph">
+          </div>
+          <div class="acad-table-wrap">
+            <table class="acad-table acad-admin-table">
+              <thead>
+                <tr>
+                  <th data-i18n="acad_col_student">학생 / 이메일</th>
+                  <th data-i18n="acad_col_course">과목명</th>
+                  <th data-i18n="acad_col_term">학기</th>
+                  <th data-i18n="acad_col_grade">성적</th>
+                  <th data-i18n="acad_col_note">논문 / 비고</th>
+                  <th data-i18n="acad_col_action">관리</th>
+                </tr>
+              </thead>
+              <tbody id="adminDashGradesBody"></tbody>
+            </table>
           </div>
         </section>
       </div>

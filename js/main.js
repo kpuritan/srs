@@ -176,6 +176,50 @@ document.addEventListener('DOMContentLoaded', () => {
   let myAcadProfile = null;
   let lastAcadNotice = null;
 
+  // Elements: Dedicated Faculty & Admin Dashboard Modal
+  const headerAdminPortalBtn = document.getElementById('headerAdminPortalBtn');
+  const headerPendingCount = document.getElementById('headerPendingCount');
+  const adminModal = document.getElementById('adminPortalModal');
+  const closeAdminModalBtn = document.getElementById('closeAdminModalBtn');
+  const adminDashRoleBadge = document.getElementById('adminDashRoleBadge');
+  const adminMessage = document.getElementById('adminMessage');
+  const adminKpiPendingCard = document.getElementById('adminKpiPendingCard');
+  const adminKpiPending = document.getElementById('adminKpiPending');
+  const adminKpiUsers = document.getElementById('adminKpiUsers');
+  const adminKpiCourses = document.getElementById('adminKpiCourses');
+  const adminKpiLectures = document.getElementById('adminKpiLectures');
+  const adminTabBtns = document.querySelectorAll('.admin-tab[data-admin-tab]');
+  const adminTabPanels = {
+    users: document.getElementById('adminTab-users'),
+    lms: document.getElementById('adminTab-lms'),
+    posts: document.getElementById('adminTab-posts'),
+    grades: document.getElementById('adminTab-grades')
+  };
+  const adminUserFilterPills = document.querySelectorAll('#adminUserFilterPills [data-user-filter]');
+  const adminUserSearch = document.getElementById('adminUserSearch');
+  const adminFacultyReadonlyNote = document.getElementById('adminFacultyReadonlyNote');
+  const adminDashUsersBody = document.getElementById('adminDashUsersBody');
+  const adminOpenLmsBtn = document.getElementById('adminOpenLmsBtn');
+  const adminCourseForm = document.getElementById('adminCourseForm');
+  const adminLectureForm = document.getElementById('adminLectureForm');
+  const adminLectureCourseSelect = document.getElementById('adminLectureCourseSelect');
+  const adminRecentLectures = document.getElementById('adminRecentLectures');
+  const adminPostForm = document.getElementById('adminPostForm');
+  const adminPostBoard = document.getElementById('adminPostBoard');
+  const adminPostDate = document.getElementById('adminPostDate');
+  const adminRecentPosts = document.getElementById('adminRecentPosts');
+  const adminGradeSearch = document.getElementById('adminGradeSearch');
+  const adminDashGradesBody = document.getElementById('adminDashGradesBody');
+
+  let activeAdminTab = 'users';
+  let adminUserFilter = 'all';
+  let adminProfiles = [];
+  let adminCourses = [];
+  let adminLectures = [];
+  let adminPosts = [];
+  let adminEnrollments = [];
+  let lastAdminNotice = null;
+
   // Elements: Header & Portal Status
   const topPortalLink = document.getElementById('topPortalLink');
   const topPortalIcon = document.getElementById('topPortalIcon');
@@ -264,7 +308,8 @@ document.addEventListener('DOMContentLoaded', () => {
       (loginModal && loginModal.classList.contains('active')) ||
       (portalModal && portalModal.classList.contains('active')) ||
       (lmsModal && lmsModal.classList.contains('active')) ||
-      (acadModal && acadModal.classList.contains('active'));
+      (acadModal && acadModal.classList.contains('active')) ||
+      (adminModal && adminModal.classList.contains('active'));
     document.body.style.overflow = anyOpen ? 'hidden' : '';
   }
 
@@ -370,7 +415,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     if (action === 'admin') {
-      openAcademicModal('record');
+      openAdminModal('users');
       return;
     }
     if (!portalModal || !PORTAL_META[action]) return;
@@ -1439,6 +1484,533 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
+  // Dedicated Faculty & Admin Dashboard Modal
+  // =========================================================================
+  function showAdminMessage(message, type = 'info', i18nKey = null) {
+    if (!adminMessage) return;
+    if (!message) {
+      adminMessage.classList.add('hidden');
+      adminMessage.textContent = '';
+      adminMessage.classList.remove('success', 'error', 'info');
+      lastAdminNotice = null;
+      return;
+    }
+    adminMessage.textContent = message;
+    adminMessage.classList.remove('hidden', 'success', 'error', 'info');
+    adminMessage.classList.add(type);
+    lastAdminNotice = { text: message, key: i18nKey, type };
+  }
+
+  function setHeaderPendingBadge(count) {
+    const num = Number(count) || 0;
+    if (headerPendingCount) {
+      headerPendingCount.textContent = String(num);
+      headerPendingCount.classList.toggle('hidden', num <= 0 || !isLmsManager());
+    }
+    if (adminKpiPendingCard) {
+      adminKpiPendingCard.classList.toggle('admin-kpi-alert', num > 0);
+    }
+  }
+
+  async function refreshPendingBadge() {
+    if (!supabaseClient || !isLmsManager()) {
+      setHeaderPendingBadge(0);
+      return;
+    }
+    try {
+      const { count, error } = await supabaseClient
+        .from('profiles')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'pending');
+      if (!error && typeof count === 'number') {
+        setHeaderPendingBadge(count);
+      }
+    } catch (_) {
+      setHeaderPendingBadge(0);
+    }
+  }
+
+  function switchAdminTab(tabName) {
+    activeAdminTab = adminTabPanels[tabName] ? tabName : 'users';
+    Object.entries(adminTabPanels).forEach(([name, panel]) => {
+      if (panel) panel.classList.toggle('hidden', name !== activeAdminTab);
+    });
+    adminTabBtns.forEach((btn) => {
+      const active = btn.getAttribute('data-admin-tab') === activeAdminTab;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
+
+  function updateAdminKpis() {
+    const pendingCount = adminProfiles.filter((p) => (p.status || 'pending') === 'pending').length;
+    if (adminKpiPending) adminKpiPending.textContent = String(pendingCount);
+    if (adminKpiUsers) adminKpiUsers.textContent = String(adminProfiles.length);
+    if (adminKpiCourses) adminKpiCourses.textContent = String(adminCourses.length);
+    if (adminKpiLectures) adminKpiLectures.textContent = String(adminLectures.length);
+    setHeaderPendingBadge(pendingCount);
+  }
+
+  function renderAdminUsers() {
+    if (!adminDashUsersBody) return;
+    adminDashUsersBody.innerHTML = '';
+
+    const canEdit = isAcadAdmin();
+    if (adminFacultyReadonlyNote) {
+      adminFacultyReadonlyNote.classList.toggle('hidden', canEdit);
+    }
+
+    const q = (adminUserSearch ? adminUserSearch.value : '').trim().toLowerCase();
+    const filtered = adminProfiles.filter((prof) => {
+      const st = prof.status || 'pending';
+      if (adminUserFilter === 'pending' && st !== 'pending') return false;
+      if (adminUserFilter === 'approved' && st !== 'approved') return false;
+      if (!q) return true;
+      return (
+        String(prof.full_name || '').toLowerCase().includes(q) ||
+        String(prof.email || '').toLowerCase().includes(q) ||
+        String(prof.student_id || '').toLowerCase().includes(q)
+      );
+    });
+
+    if (filtered.length === 0) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 7;
+      td.className = 'acad-empty-cell';
+      td.textContent = t('acad_empty_users');
+      tr.appendChild(td);
+      adminDashUsersBody.appendChild(tr);
+      return;
+    }
+
+    filtered.forEach((prof) => {
+      const tr = document.createElement('tr');
+
+      const tdUser = document.createElement('td');
+      const uWrap = document.createElement('div');
+      uWrap.className = 'acad-user-cell';
+      const uName = document.createElement('strong');
+      uName.textContent = prof.full_name || '-';
+      const uEmail = document.createElement('span');
+      uEmail.textContent = prof.email || prof.id;
+      uWrap.append(uName, uEmail);
+      tdUser.appendChild(uWrap);
+
+      const tdApproval = document.createElement('td');
+      const statusSel = document.createElement('select');
+      statusSel.className = 'form-input';
+      ['pending', 'approved', 'rejected'].forEach((st) => {
+        const opt = document.createElement('option');
+        opt.value = st;
+        opt.textContent =
+          st === 'approved' ? 'approved (승인)' : st === 'rejected' ? 'rejected (보류)' : 'pending (대기)';
+        statusSel.appendChild(opt);
+      });
+      statusSel.value = prof.status || 'pending';
+      statusSel.disabled = !canEdit;
+      tdApproval.appendChild(statusSel);
+
+      const tdRole = document.createElement('td');
+      const roleSel = document.createElement('select');
+      roleSel.className = 'form-input';
+      ['student', 'faculty', 'admin'].forEach((r) => {
+        const opt = document.createElement('option');
+        opt.value = r;
+        opt.textContent = getRoleLabel(r);
+        roleSel.appendChild(opt);
+      });
+      roleSel.value = prof.role || 'student';
+      roleSel.disabled = !canEdit;
+      tdRole.appendChild(roleSel);
+
+      const tdStuId = document.createElement('td');
+      const stuIdInput = document.createElement('input');
+      stuIdInput.type = 'text';
+      stuIdInput.className = 'form-input';
+      stuIdInput.value = prof.student_id || '';
+      stuIdInput.placeholder = '2026-001';
+      stuIdInput.disabled = !canEdit;
+      tdStuId.appendChild(stuIdInput);
+
+      const tdProg = document.createElement('td');
+      const progSel = document.createElement('select');
+      progSel.className = 'form-input';
+      PROGRAM_OPTIONS.forEach((pg) => {
+        const opt = document.createElement('option');
+        opt.value = pg;
+        opt.textContent = pg;
+        progSel.appendChild(opt);
+      });
+      progSel.value = PROGRAM_OPTIONS.includes(prof.program) ? prof.program : 'M.Div.';
+      progSel.disabled = !canEdit;
+      tdProg.appendChild(progSel);
+
+      const tdAcadStatus = document.createElement('td');
+      const acadStSel = document.createElement('select');
+      acadStSel.className = 'form-input';
+      ACAD_STATUS_OPTIONS.forEach((as) => {
+        const opt = document.createElement('option');
+        opt.value = as;
+        opt.textContent = as;
+        acadStSel.appendChild(opt);
+      });
+      acadStSel.value = ACAD_STATUS_OPTIONS.includes(prof.academic_status) ? prof.academic_status : '재학';
+      acadStSel.disabled = !canEdit;
+      tdAcadStatus.appendChild(acadStSel);
+
+      const tdAct = document.createElement('td');
+      const group = document.createElement('div');
+      group.className = 'acad-action-group';
+
+      if (canEdit) {
+        if ((prof.status || 'pending') === 'pending') {
+          const approveBtn = document.createElement('button');
+          approveBtn.type = 'button';
+          approveBtn.className = 'btn-approve-quick';
+          approveBtn.textContent = t('admin_quick_approve');
+          approveBtn.addEventListener('click', async () => {
+            if (!supabaseClient) return;
+            const { error } = await supabaseClient
+              .from('profiles')
+              .update({ status: 'approved' })
+              .eq('id', prof.id);
+            if (error) {
+              showAdminMessage(error.message, 'error');
+              return;
+            }
+            prof.status = 'approved';
+            showAdminMessage(t('admin_approved_ok'), 'success', 'admin_approved_ok');
+            updateAdminKpis();
+            renderAdminUsers();
+          });
+          group.appendChild(approveBtn);
+        }
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn btn-primary lms-mini-btn';
+        saveBtn.textContent = t('acad_save_btn');
+        saveBtn.addEventListener('click', async () => {
+          if (!supabaseClient) return;
+          const payload = {
+            status: statusSel.value,
+            role: roleSel.value,
+            student_id: stuIdInput.value.trim(),
+            program: progSel.value,
+            academic_status: acadStSel.value
+          };
+          const { error } = await supabaseClient
+            .from('profiles')
+            .update(payload)
+            .eq('id', prof.id);
+          if (error) {
+            showAdminMessage(error.message, 'error');
+            return;
+          }
+          Object.assign(prof, payload);
+          if (currentSession && currentSession.user && prof.id === currentSession.user.id) {
+            myAcadProfile = prof;
+            currentRole = prof.role;
+            currentApprovalStatus = prof.status;
+            renderAuthUI();
+          }
+          showAdminMessage(t('acad_saved_ok'), 'success', 'acad_saved_ok');
+          updateAdminKpis();
+          renderAdminUsers();
+        });
+        group.appendChild(saveBtn);
+      } else {
+        const ro = document.createElement('span');
+        ro.style.color = '#94A3B8';
+        ro.textContent = '-';
+        group.appendChild(ro);
+      }
+
+      tdAct.appendChild(group);
+      tr.append(tdUser, tdApproval, tdRole, tdStuId, tdProg, tdAcadStatus, tdAct);
+      adminDashUsersBody.appendChild(tr);
+    });
+  }
+
+  function renderAdminLms() {
+    if (adminLectureCourseSelect) {
+      const prev = adminLectureCourseSelect.value;
+      adminLectureCourseSelect.innerHTML = '';
+      if (adminCourses.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = t('admin_select_course_ph');
+        adminLectureCourseSelect.appendChild(opt);
+      } else {
+        adminCourses.forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = `[${c.category || '기타'}] ${c.title}`;
+          adminLectureCourseSelect.appendChild(opt);
+        });
+        if (prev && adminCourses.some((c) => c.id === prev)) {
+          adminLectureCourseSelect.value = prev;
+        }
+      }
+    }
+
+    if (!adminRecentLectures) return;
+    adminRecentLectures.innerHTML = '';
+
+    const recent = [...adminLectures].reverse().slice(0, 20);
+    if (recent.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'lms-empty-text';
+      empty.textContent = t('lms_no_lectures');
+      adminRecentLectures.appendChild(empty);
+      return;
+    }
+
+    recent.forEach((lec) => {
+      const course = adminCourses.find((c) => c.id === lec.course_id);
+      const item = document.createElement('div');
+      item.className = 'admin-mini-item';
+
+      const info = document.createElement('div');
+      info.className = 'admin-mini-info';
+      const title = document.createElement('div');
+      title.className = 'admin-mini-title';
+      title.textContent = lec.title;
+      const meta = document.createElement('div');
+      meta.className = 'admin-mini-meta';
+      meta.textContent = course ? `[${course.category || '기타'}] ${course.title}` : lec.course_id;
+      info.append(title, meta);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'lms-delete-btn';
+      delBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+      delBtn.addEventListener('click', async () => {
+        if (!supabaseClient || !isLmsManager()) return;
+        const { error } = await supabaseClient.from('lectures').delete().eq('id', lec.id);
+        if (error) {
+          showAdminMessage(error.message, 'error');
+          return;
+        }
+        adminLectures = adminLectures.filter((l) => l.id !== lec.id);
+        showAdminMessage(t('acad_deleted_ok'), 'success', 'acad_deleted_ok');
+        updateAdminKpis();
+        renderAdminLms();
+      });
+
+      item.append(info, delBtn);
+      adminRecentLectures.appendChild(item);
+    });
+  }
+
+  function renderAdminPosts() {
+    if (!adminRecentPosts) return;
+    adminRecentPosts.innerHTML = '';
+
+    const staffPosts = adminPosts.filter(
+      (p) => p.board_type === 'notice' || p.board_type === 'calendar' || p.board_type === 'resource'
+    );
+    if (staffPosts.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'lms-empty-text';
+      empty.textContent = t('acad_empty_posts');
+      adminRecentPosts.appendChild(empty);
+      return;
+    }
+
+    staffPosts.slice(0, 20).forEach((post) => {
+      const item = document.createElement('div');
+      item.className = 'admin-mini-item';
+
+      const info = document.createElement('div');
+      info.className = 'admin-mini-info';
+      const title = document.createElement('div');
+      title.className = 'admin-mini-title';
+      title.textContent = post.title;
+
+      const meta = document.createElement('div');
+      meta.className = 'admin-mini-meta';
+      const tag = document.createElement('span');
+      tag.className = `acad-board-tag ${post.board_type === 'resource' ? 'resource' : post.board_type === 'calendar' ? 'fellowship' : 'qna'}`;
+      tag.textContent = getBoardLabel(post.board_type);
+      const dateSpan = document.createElement('span');
+      dateSpan.textContent = post.event_date || formatShortDate(post.created_at);
+      meta.append(tag, dateSpan);
+      info.append(title, meta);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'lms-delete-btn';
+      delBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+      delBtn.addEventListener('click', async () => {
+        if (!supabaseClient || !isLmsManager()) return;
+        const { error } = await supabaseClient.from('portal_posts').delete().eq('id', post.id);
+        if (error) {
+          showAdminMessage(error.message, 'error');
+          return;
+        }
+        adminPosts = adminPosts.filter((p) => p.id !== post.id);
+        showAdminMessage(t('acad_deleted_ok'), 'success', 'acad_deleted_ok');
+        renderAdminPosts();
+      });
+
+      item.append(info, delBtn);
+      adminRecentPosts.appendChild(item);
+    });
+  }
+
+  function renderAdminGrades() {
+    if (!adminDashGradesBody) return;
+    adminDashGradesBody.innerHTML = '';
+
+    const q = (adminGradeSearch ? adminGradeSearch.value : '').trim().toLowerCase();
+    const filtered = adminEnrollments.filter((en) => {
+      if (!q) return true;
+      const prof = adminProfiles.find((p) => p.id === en.user_id);
+      const course = adminCourses.find((c) => c.id === en.course_id);
+      return (
+        String((prof && prof.full_name) || '').toLowerCase().includes(q) ||
+        String((prof && prof.email) || '').toLowerCase().includes(q) ||
+        String((course && course.title) || '').toLowerCase().includes(q)
+      );
+    });
+
+    if (filtered.length === 0) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 6;
+      td.className = 'acad-empty-cell';
+      td.textContent = t('acad_empty_grades');
+      tr.appendChild(td);
+      adminDashGradesBody.appendChild(tr);
+      return;
+    }
+
+    filtered.forEach((en) => {
+      const prof = adminProfiles.find((p) => p.id === en.user_id);
+      const course = adminCourses.find((c) => c.id === en.course_id);
+      const tr = document.createElement('tr');
+
+      const tdUser = document.createElement('td');
+      const uWrap = document.createElement('div');
+      uWrap.className = 'acad-user-cell';
+      const uName = document.createElement('strong');
+      uName.textContent = (prof && prof.full_name) || '-';
+      const uEmail = document.createElement('span');
+      uEmail.textContent = (prof && prof.email) || en.user_id;
+      uWrap.append(uName, uEmail);
+      tdUser.appendChild(uWrap);
+
+      const tdCourse = document.createElement('td');
+      tdCourse.textContent = course ? course.title : en.course_id;
+      const tdTerm = document.createElement('td');
+      tdTerm.textContent = en.term;
+
+      const tdGrade = document.createElement('td');
+      const gradeSelect = document.createElement('select');
+      gradeSelect.className = 'form-input';
+      GRADE_OPTIONS.forEach((g) => {
+        const opt = document.createElement('option');
+        opt.value = g;
+        opt.textContent = g;
+        gradeSelect.appendChild(opt);
+      });
+      gradeSelect.value = en.grade || '수강중';
+      tdGrade.appendChild(gradeSelect);
+
+      const tdNote = document.createElement('td');
+      const noteInput = document.createElement('input');
+      noteInput.type = 'text';
+      noteInput.className = 'form-input';
+      noteInput.value = en.note || '';
+      tdNote.appendChild(noteInput);
+
+      const tdSave = document.createElement('td');
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'btn btn-primary lms-mini-btn';
+      saveBtn.textContent = t('acad_save_btn');
+      saveBtn.addEventListener('click', async () => {
+        if (!supabaseClient) return;
+        const { error } = await supabaseClient
+          .from('enrollments')
+          .update({ grade: gradeSelect.value, note: noteInput.value.trim() })
+          .eq('id', en.id);
+        if (error) {
+          showAdminMessage(error.message, 'error');
+          return;
+        }
+        en.grade = gradeSelect.value;
+        en.note = noteInput.value.trim();
+        showAdminMessage(t('acad_saved_ok'), 'success', 'acad_saved_ok');
+      });
+      tdSave.appendChild(saveBtn);
+
+      tr.append(tdUser, tdCourse, tdTerm, tdGrade, tdNote, tdSave);
+      adminDashGradesBody.appendChild(tr);
+    });
+  }
+
+  function renderAdminAll() {
+    updateAdminKpis();
+    renderAdminUsers();
+    renderAdminLms();
+    renderAdminPosts();
+    renderAdminGrades();
+    if (lastAdminNotice && lastAdminNotice.key) {
+      showAdminMessage(t(lastAdminNotice.key), lastAdminNotice.type, lastAdminNotice.key);
+    }
+  }
+
+  async function loadAdminData() {
+    if (!supabaseClient || !isLmsManager()) return;
+    showAdminMessage('');
+
+    try {
+      const [profRes, courseRes, lecRes, postRes, enrollRes] = await Promise.all([
+        supabaseClient.from('profiles').select('*').order('created_at', { ascending: false }),
+        supabaseClient.from('courses').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
+        supabaseClient.from('lectures').select('*').order('created_at', { ascending: true }),
+        supabaseClient.from('portal_posts').select('*').order('created_at', { ascending: false }),
+        supabaseClient.from('enrollments').select('*').order('created_at', { ascending: false })
+      ]);
+
+      adminProfiles = profRes.error ? [] : profRes.data || [];
+      adminCourses = courseRes.error ? [] : courseRes.data || [];
+      adminLectures = lecRes.error ? [] : lecRes.data || [];
+      adminPosts = postRes.error ? [] : postRes.data || [];
+      adminEnrollments = enrollRes.error ? [] : enrollRes.data || [];
+
+      if (postRes.error || enrollRes.error) {
+        showAdminMessage(t('acad_err_setup_required'), 'error', 'acad_err_setup_required');
+      }
+    } catch (_) {
+      showAdminMessage(t('acad_err_setup_required'), 'error', 'acad_err_setup_required');
+    }
+
+    renderAdminAll();
+  }
+
+  function openAdminModal(initialTab = 'users') {
+    if (!adminModal || !isLmsManager()) return;
+    if (adminDashRoleBadge) {
+      adminDashRoleBadge.textContent = getRoleLabel(currentRole);
+      applyRoleBadgeClass(adminDashRoleBadge, currentRole);
+    }
+    switchAdminTab(initialTab);
+    adminModal.classList.add('active');
+    syncBodyScrollLock();
+    loadAdminData();
+  }
+
+  function closeAdminModal() {
+    if (!adminModal) return;
+    adminModal.classList.remove('active');
+    syncBodyScrollLock();
+  }
+
+  // =========================================================================
   // Role Resolution & UI Synchronization
   // =========================================================================
   async function resolveUserProfile(user) {
@@ -1601,6 +2173,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       renderAcademicAll();
     }
+    if (adminModal && adminModal.classList.contains('active')) {
+      if (adminDashRoleBadge) {
+        adminDashRoleBadge.textContent = roleLabel;
+        applyRoleBadgeClass(adminDashRoleBadge, badgeStyleKey);
+      }
+      renderAdminAll();
+    }
   }
 
   async function applyAuthState(session) {
@@ -1617,8 +2196,13 @@ document.addEventListener('DOMContentLoaded', () => {
       closePortalModal();
       closeLmsModal();
       closeAcademicModal();
+      closeAdminModal();
+      setHeaderPendingBadge(0);
     }
     renderAuthUI();
+    if (currentSession && currentSession.user && isLmsManager()) {
+      refreshPendingBadge();
+    }
   }
 
   // Exposed for i18n.js when user switches KR / EN / JP / ES
@@ -1709,6 +2293,158 @@ document.addEventListener('DOMContentLoaded', () => {
   if (acadModal) {
     acadModal.addEventListener('click', (e) => {
       if (e.target === acadModal) closeAcademicModal();
+    });
+  }
+
+  if (headerAdminPortalBtn) {
+    headerAdminPortalBtn.addEventListener('click', () => {
+      if (!isLmsManager()) {
+        openAuthModal('login', t('auth_no_permission'), 'error', 'auth_no_permission');
+        return;
+      }
+      openAdminModal('users');
+    });
+  }
+  if (closeAdminModalBtn) closeAdminModalBtn.addEventListener('click', closeAdminModal);
+  if (adminModal) {
+    adminModal.addEventListener('click', (e) => {
+      if (e.target === adminModal) closeAdminModal();
+    });
+  }
+  if (adminKpiPendingCard) {
+    adminKpiPendingCard.addEventListener('click', () => {
+      adminUserFilter = 'pending';
+      adminUserFilterPills.forEach((b) =>
+        b.classList.toggle('active', b.getAttribute('data-user-filter') === 'pending')
+      );
+      switchAdminTab('users');
+      renderAdminUsers();
+    });
+  }
+  adminTabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      switchAdminTab(btn.getAttribute('data-admin-tab'));
+      showAdminMessage('');
+    });
+  });
+  adminUserFilterPills.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      adminUserFilter = btn.getAttribute('data-user-filter') || 'all';
+      adminUserFilterPills.forEach((b) => b.classList.toggle('active', b === btn));
+      renderAdminUsers();
+    });
+  });
+  if (adminUserSearch) adminUserSearch.addEventListener('input', renderAdminUsers);
+  if (adminGradeSearch) adminGradeSearch.addEventListener('input', renderAdminGrades);
+  if (adminOpenLmsBtn) {
+    adminOpenLmsBtn.addEventListener('click', () => {
+      closeAdminModal();
+      openLmsModal();
+    });
+  }
+  if (adminPostBoard && adminPostDate) {
+    adminPostBoard.addEventListener('change', () => {
+      const isCal = adminPostBoard.value === 'calendar';
+      adminPostDate.classList.toggle('hidden', !isCal);
+      adminPostDate.required = isCal;
+    });
+  }
+  if (adminCourseForm) {
+    adminCourseForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient || !isLmsManager()) return;
+      const category = (document.getElementById('adminCourseCategory').value || '').trim() || '조직신학';
+      const title = document.getElementById('adminCourseTitle').value.trim();
+      const description = document.getElementById('adminCourseDesc').value.trim();
+      if (!title) return;
+
+      const { data, error } = await supabaseClient
+        .from('courses')
+        .insert([{ title, description, category, sort_order: adminCourses.length + 1 }])
+        .select()
+        .single();
+      if (error) {
+        showAdminMessage(error.message, 'error');
+        return;
+      }
+      adminCourses.push(data);
+      adminCourseForm.reset();
+      showAdminMessage(t('admin_course_created_ok'), 'success', 'admin_course_created_ok');
+      updateAdminKpis();
+      renderAdminLms();
+      if (adminLectureCourseSelect) adminLectureCourseSelect.value = data.id;
+    });
+  }
+  if (adminLectureForm) {
+    adminLectureForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient || !isLmsManager()) return;
+      const courseId = adminLectureCourseSelect ? adminLectureCourseSelect.value : '';
+      const title = document.getElementById('adminLectureTitle').value.trim();
+      const embedUrl = extractEmbedUrl(document.getElementById('adminLectureUrl').value);
+      if (!courseId) {
+        showAdminMessage(t('admin_select_course_ph'), 'error', 'admin_select_course_ph');
+        return;
+      }
+      if (!embedUrl) {
+        showAdminMessage(t('lms_err_invalid_url'), 'error', 'lms_err_invalid_url');
+        return;
+      }
+
+      const courseLectures = adminLectures.filter((l) => l.course_id === courseId);
+      const { data, error } = await supabaseClient
+        .from('lectures')
+        .insert([{ course_id: courseId, title, embed_url: embedUrl, sort_order: courseLectures.length + 1 }])
+        .select()
+        .single();
+      if (error) {
+        showAdminMessage(error.message, 'error');
+        return;
+      }
+      adminLectures.push(data);
+      adminLectureForm.reset();
+      if (adminLectureCourseSelect) adminLectureCourseSelect.value = courseId;
+      showAdminMessage(t('admin_lecture_created_ok'), 'success', 'admin_lecture_created_ok');
+      updateAdminKpis();
+      renderAdminLms();
+    });
+  }
+  if (adminPostForm) {
+    adminPostForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient || !isLmsManager()) return;
+      const boardType = adminPostBoard ? adminPostBoard.value : 'notice';
+      const eventDate = boardType === 'calendar' && adminPostDate ? adminPostDate.value.trim() : '';
+      const title = document.getElementById('adminPostTitle').value.trim();
+      const content = document.getElementById('adminPostContent').value.trim();
+      const attachmentUrl = document.getElementById('adminPostUrl').value.trim();
+      if (!title || !content) return;
+
+      const { data, error } = await supabaseClient
+        .from('portal_posts')
+        .insert([{
+          board_type: boardType,
+          title,
+          content,
+          event_date: eventDate,
+          attachment_url: attachmentUrl,
+          author_id: currentSession.user.id,
+          author_name: currentDisplayName || currentSession.user.email
+        }])
+        .select()
+        .single();
+      if (error) {
+        showAdminMessage(error.message, 'error');
+        return;
+      }
+      adminPosts.unshift(data);
+      adminPostForm.reset();
+      if (adminPostDate) {
+        adminPostDate.classList.add('hidden');
+        adminPostDate.required = false;
+      }
+      showAdminMessage(t('acad_saved_ok'), 'success', 'acad_saved_ok');
+      renderAdminPosts();
     });
   }
 
@@ -1983,7 +2719,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (acadModal && acadModal.classList.contains('active')) {
+      if (adminModal && adminModal.classList.contains('active')) {
+        closeAdminModal();
+      } else if (acadModal && acadModal.classList.contains('active')) {
         closeAcademicModal();
       } else if (lmsModal && lmsModal.classList.contains('active')) {
         closeLmsModal();
