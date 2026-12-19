@@ -107,11 +107,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const lmsActiveCourseCat = document.getElementById('lmsActiveCourseCat');
   const lmsActiveCourseTitle = document.getElementById('lmsActiveCourseTitle');
   const lmsActiveCourseDesc = document.getElementById('lmsActiveCourseDesc');
+  const lmsPlayerWrap = document.getElementById('lmsPlayerWrap');
   const lmsPlayerEmpty = document.getElementById('lmsPlayerEmpty');
-  const lmsVideoFrame = document.getElementById('lmsVideoFrame');
+  let lmsVideoFrameEl = document.getElementById('lmsVideoFrame');
   const lmsLectureList = document.getElementById('lmsLectureList');
   const lmsLectureCountBadge = document.getElementById('lmsLectureCountBadge');
+  const lmsCourseProgressSummary = document.getElementById('lmsCourseProgressSummary');
   const lmsNowPlayingTitle = document.getElementById('lmsNowPlayingTitle');
+  const lmsCurrentProgressBadge = document.getElementById('lmsCurrentProgressBadge');
+  const lmsCompletedPill = document.getElementById('lmsCompletedPill');
+  const lmsResumeHint = document.getElementById('lmsResumeHint');
+  const lmsRestartBtn = document.getElementById('lmsRestartBtn');
+  const lmsPlayerProgressFill = document.getElementById('lmsPlayerProgressFill');
+  const lmsSpeedControls = document.getElementById('lmsSpeedControls');
   const lmsPrevLectureBtn = document.getElementById('lmsPrevLectureBtn');
   const lmsNextLectureBtn = document.getElementById('lmsNextLectureBtn');
   const toggleAddCourseBtn = document.getElementById('toggleAddCourseBtn');
@@ -119,11 +127,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggleAddLectureBtn = document.getElementById('toggleAddLectureBtn');
   const lmsAddLectureForm = document.getElementById('lmsAddLectureForm');
 
+  const VALID_SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
+  const savedSpeedRaw = Number(localStorage.getItem('srs_playback_rate'));
+  let currentPlaybackRate = VALID_SPEEDS.includes(savedSpeedRaw) ? savedSpeedRaw : 1;
+
   let lmsCourses = [];
   let lmsLectures = [];
+  let lmsMyProgress = {}; // { [lectureId]: progressRow }
+  let lmsProgressTableReady = true;
   let activeCategory = 'ALL';
   let activeCourseId = null;
   let activeLectureId = null;
+  let mountedLectureId = null;
+  let activePlayer = null;
+  let playerSessionToken = 0;
+  let currentPlayingLecture = null;
+  let currentPlaybackState = { seconds: 0, duration: 0, dirty: false };
+  let lastProgressSaveTs = 0;
   let isMindmapOpen = false;
 
   // Elements: Academic Information System Modal
@@ -199,7 +219,8 @@ document.addEventListener('DOMContentLoaded', () => {
     users: document.getElementById('adminTab-users'),
     lms: document.getElementById('adminTab-lms'),
     posts: document.getElementById('adminTab-posts'),
-    grades: document.getElementById('adminTab-grades')
+    grades: document.getElementById('adminTab-grades'),
+    attendance: document.getElementById('adminTab-attendance')
   };
   const adminUserFilterPills = document.querySelectorAll('#adminUserFilterPills [data-user-filter]');
   const adminUserSearch = document.getElementById('adminUserSearch');
@@ -216,14 +237,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const adminRecentPosts = document.getElementById('adminRecentPosts');
   const adminGradeSearch = document.getElementById('adminGradeSearch');
   const adminDashGradesBody = document.getElementById('adminDashGradesBody');
+  const adminAttendSetupNote = document.getElementById('adminAttendSetupNote');
+  const adminAttendTotalCount = document.getElementById('adminAttendTotalCount');
+  const adminAttendDoneCount = document.getElementById('adminAttendDoneCount');
+  const adminAttendAvgPct = document.getElementById('adminAttendAvgPct');
+  const adminAttendFilterPills = document.querySelectorAll('#adminAttendFilterPills [data-attend-filter]');
+  const adminAttendCourseFilter = document.getElementById('adminAttendCourseFilter');
+  const adminAttendSearch = document.getElementById('adminAttendSearch');
+  const adminAttendRefreshBtn = document.getElementById('adminAttendRefreshBtn');
+  const adminDashAttendanceBody = document.getElementById('adminDashAttendanceBody');
 
   let activeAdminTab = 'users';
   let adminUserFilter = 'all';
+  let adminAttendanceFilter = 'all';
   let adminProfiles = [];
   let adminCourses = [];
   let adminLectures = [];
   let adminPosts = [];
   let adminEnrollments = [];
+  let adminProgressRows = [];
+  let adminProgressSetupMissing = false;
   let lastAdminNotice = null;
 
   // Elements: SRS Official Info Reader Modal
@@ -485,6 +518,350 @@ document.addEventListener('DOMContentLoaded', () => {
     return null;
   }
 
+  function formatTimeSec(sec) {
+    const total = Math.max(0, Math.floor(Number(sec) || 0));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const mm = String(m).padStart(2, '0');
+    const ss = String(s).padStart(2, '0');
+    return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+  }
+
+  function formatDateTimeShort(iso) {
+    if (!iso) return '-';
+    try {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16).replace('T', ' ');
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
+    } catch (_) {
+      return String(iso).slice(0, 10);
+    }
+  }
+
+  function isMissingProgressTableError(error) {
+    if (!error) return false;
+    const code = String(error.code || '');
+    const msg = String(error.message || '').toLowerCase();
+    return code === '42P01' || code === 'PGRST205' || msg.includes('lecture_progress');
+  }
+
+  function updateSpeedButtonsUI() {
+    if (!lmsSpeedControls) return;
+    lmsSpeedControls.querySelectorAll('.lms-speed-btn').forEach((btn) => {
+      const sp = Number(btn.getAttribute('data-speed'));
+      btn.classList.toggle('active', Math.abs(sp - currentPlaybackRate) < 0.001);
+    });
+  }
+
+  function applyPlaybackRateToPlayer(player, iframeEl, rate) {
+    const safeRate = VALID_SPEEDS.includes(Number(rate)) ? Number(rate) : 1;
+    try {
+      if (player && typeof player.setPlaybackRate === 'function') {
+        player.setPlaybackRate(safeRate);
+      } else if (player && typeof player.send === 'function') {
+        player.send({ method: 'setPlaybackRate', value: safeRate });
+      }
+    } catch (_) {}
+
+    try {
+      if (iframeEl && iframeEl.contentWindow) {
+        iframeEl.contentWindow.postMessage(
+          JSON.stringify({
+            context: 'player.js',
+            version: '0.0.11',
+            method: 'setPlaybackRate',
+            value: safeRate
+          }),
+          '*'
+        );
+      }
+    } catch (_) {}
+  }
+
+  function updateCourseProgressSummaryUI() {
+    if (!lmsCourseProgressSummary) return;
+    const courseLectures = lmsLectures.filter((l) => l.course_id === activeCourseId);
+    if (courseLectures.length === 0) {
+      lmsCourseProgressSummary.classList.add('hidden');
+      return;
+    }
+    const doneCount = courseLectures.filter((l) => Boolean(lmsMyProgress[l.id] && lmsMyProgress[l.id].completed)).length;
+    lmsCourseProgressSummary.textContent = `${t('lms_course_progress_label')} ${doneCount}/${courseLectures.length}`;
+    lmsCourseProgressSummary.classList.remove('hidden');
+  }
+
+  function updateNowPlayingProgressUI(lecture) {
+    if (!lecture) {
+      if (lmsPlayerProgressFill) lmsPlayerProgressFill.style.width = '0%';
+      if (lmsCurrentProgressBadge) {
+        lmsCurrentProgressBadge.textContent = `${t('lms_progress_label')} 0% · 00:00 / 00:00`;
+      }
+      if (lmsCompletedPill) lmsCompletedPill.classList.add('hidden');
+      if (lmsResumeHint) {
+        lmsResumeHint.classList.add('hidden');
+        lmsResumeHint.textContent = '';
+      }
+      if (lmsRestartBtn) lmsRestartBtn.classList.add('hidden');
+      return;
+    }
+
+    const row = lmsMyProgress[lecture.id] || {};
+    const pct = Math.min(100, Math.max(0, Number(row.progress_percent) || 0));
+    const dur = Math.max(0, Number(currentPlaybackState.duration) || Number(row.duration_sec) || 0);
+    const pos = Math.max(
+      0,
+      mountedLectureId === lecture.id && currentPlaybackState.seconds > 0
+        ? currentPlaybackState.seconds
+        : Number(row.last_position_sec) || 0
+    );
+
+    if (lmsPlayerProgressFill) lmsPlayerProgressFill.style.width = `${pct}%`;
+    if (lmsCurrentProgressBadge) {
+      lmsCurrentProgressBadge.textContent = `${t('lms_progress_label')} ${pct}% · ${formatTimeSec(pos)} / ${formatTimeSec(dur)}`;
+    }
+    if (lmsCompletedPill) lmsCompletedPill.classList.toggle('hidden', !row.completed);
+    if (lmsRestartBtn) lmsRestartBtn.classList.remove('hidden');
+  }
+
+  function updatePlaylistItemProgressUI(lectureId) {
+    if (!lmsLectureList) return;
+    const item = lmsLectureList.querySelector(`.lms-lecture-item[data-lecture-id="${lectureId}"]`);
+    if (!item) return;
+
+    const prog = lmsMyProgress[lectureId] || {};
+    const pct = Math.min(100, Math.max(0, Number(prog.progress_percent) || 0));
+    const completed = Boolean(prog.completed);
+    const lastPos = Math.floor(Number(prog.last_position_sec) || 0);
+
+    const fill = item.querySelector('.lms-lec-progress-fill');
+    if (fill) {
+      fill.style.width = `${pct}%`;
+      fill.classList.toggle('done', completed);
+    }
+
+    const pctEl = item.querySelector('.lms-lec-pct');
+    if (pctEl) pctEl.textContent = `${pct}%`;
+
+    const resumeEl = item.querySelector('.lms-lec-resume-text');
+    if (resumeEl) {
+      if (lastPos > 3 && !completed) {
+        resumeEl.textContent = `· ${t('lms_resumed_from')} ${formatTimeSec(lastPos)}`;
+        resumeEl.classList.remove('hidden');
+      } else {
+        resumeEl.textContent = '';
+        resumeEl.classList.add('hidden');
+      }
+    }
+
+    const doneEl = item.querySelector('.lms-lec-done-badge');
+    if (doneEl) doneEl.classList.toggle('hidden', !completed);
+  }
+
+  async function saveLectureProgress(lecture, seconds, duration, options = {}) {
+    if (!lecture || !currentSession || !currentSession.user) return;
+    const safeDur = Math.max(0, Number(duration) || 0);
+    const safeSec = Math.max(0, Number(seconds) || 0);
+    if (safeDur <= 0 && !options.forceCompleted) return;
+
+    const prev = lmsMyProgress[lecture.id] || {};
+    const rawPct = safeDur > 0 ? Math.min(100, Math.max(0, Math.round((safeSec / safeDur) * 100))) : 0;
+    const prevPct = Number(prev.progress_percent) || 0;
+    const progressPercent = options.forceCompleted ? 100 : Math.max(prevPct, rawPct);
+    const wasCompleted = Boolean(prev.completed);
+    const completed = wasCompleted || Boolean(options.forceCompleted) || progressPercent >= 80;
+    const justCompleted = !wasCompleted && completed;
+    const lastPositionSec =
+      options.forceCompleted || (safeDur > 0 && safeSec >= safeDur - 5) ? 0 : Math.floor(safeSec);
+    const nowIso = new Date().toISOString();
+    const completedAt = prev.completed_at || (completed ? nowIso : null);
+
+    const record = {
+      user_id: currentSession.user.id,
+      lecture_id: lecture.id,
+      course_id: lecture.course_id,
+      last_position_sec: lastPositionSec,
+      duration_sec: Math.round(safeDur),
+      progress_percent: progressPercent,
+      completed,
+      completed_at: completedAt,
+      updated_at: nowIso
+    };
+
+    lmsMyProgress[lecture.id] = record;
+    currentPlaybackState.dirty = true;
+
+    updateNowPlayingProgressUI(lecture);
+    updatePlaylistItemProgressUI(lecture.id);
+    if (justCompleted) updateCourseProgressSummaryUI();
+
+    if (!supabaseClient || !lmsProgressTableReady) return;
+
+    const now = Date.now();
+    const shouldPersist =
+      Boolean(options.immediate) || justCompleted || now - lastProgressSaveTs >= 12000;
+    if (!shouldPersist) return;
+
+    lastProgressSaveTs = now;
+    currentPlaybackState.dirty = false;
+
+    try {
+      const { error } = await supabaseClient
+        .from('lecture_progress')
+        .upsert(record, { onConflict: 'user_id,lecture_id' });
+      if (error) {
+        if (isMissingProgressTableError(error)) {
+          lmsProgressTableReady = false;
+        }
+      }
+    } catch (_) {
+      // Keep playback smooth even if network temporarily drops
+    }
+  }
+
+  function flushActiveLectureProgress(immediate = true) {
+    if (!currentPlayingLecture) return;
+    if (!currentPlaybackState.dirty && !immediate) return;
+    if (currentPlaybackState.duration <= 0) return;
+    saveLectureProgress(
+      currentPlayingLecture,
+      currentPlaybackState.seconds,
+      currentPlaybackState.duration,
+      { immediate: true }
+    );
+  }
+
+  function teardownLmsPlayer() {
+    flushActiveLectureProgress(true);
+    playerSessionToken += 1;
+    activePlayer = null;
+    mountedLectureId = null;
+    currentPlayingLecture = null;
+    currentPlaybackState = { seconds: 0, duration: 0, dirty: false };
+    if (lmsVideoFrameEl && lmsVideoFrameEl.parentNode) {
+      lmsVideoFrameEl.src = '';
+      lmsVideoFrameEl.classList.add('hidden');
+    }
+    if (lmsResumeHint) {
+      lmsResumeHint.classList.add('hidden');
+      lmsResumeHint.textContent = '';
+    }
+  }
+
+  function mountLecturePlayer(lecture) {
+    if (!lmsPlayerWrap || !lecture) return;
+
+    flushActiveLectureProgress(true);
+    playerSessionToken += 1;
+    const token = playerSessionToken;
+
+    mountedLectureId = lecture.id;
+    currentPlayingLecture = lecture;
+    const saved = lmsMyProgress[lecture.id] || {};
+    const savedPos = Number(saved.last_position_sec) || 0;
+    const savedDur = Number(saved.duration_sec) || 0;
+    currentPlaybackState = { seconds: savedPos, duration: savedDur, dirty: false };
+    lastProgressSaveTs = Date.now();
+
+    if (lmsResumeHint) {
+      lmsResumeHint.classList.add('hidden');
+      lmsResumeHint.textContent = '';
+    }
+
+    // Recreate iframe cleanly so Player.js binds fresh without stale listeners
+    if (lmsVideoFrameEl && lmsVideoFrameEl.parentNode) {
+      lmsVideoFrameEl.parentNode.removeChild(lmsVideoFrameEl);
+    }
+
+    const iframe = document.createElement('iframe');
+    iframe.id = 'lmsVideoFrame';
+    iframe.src = lecture.embed_url;
+    iframe.loading = 'eager';
+    iframe.setAttribute('allow', 'accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen;');
+    iframe.setAttribute('allowfullscreen', 'true');
+    iframe.title = lecture.title || 'SRS Lecture Video Player';
+    lmsPlayerWrap.appendChild(iframe);
+    lmsVideoFrameEl = iframe;
+
+    if (window.playerjs && typeof window.playerjs.Player === 'function') {
+      try {
+        const player = new window.playerjs.Player(iframe);
+        activePlayer = player;
+        let didResume = false;
+
+        player.on('ready', () => {
+          if (token !== playerSessionToken) return;
+          applyPlaybackRateToPlayer(player, iframe, currentPlaybackRate);
+
+          if (!didResume && savedPos > 3 && (savedDur <= 0 || savedPos < savedDur - 5)) {
+            didResume = true;
+            try {
+              player.setCurrentTime(savedPos);
+              if (lmsResumeHint) {
+                lmsResumeHint.innerHTML = '';
+                const ic = document.createElement('i');
+                ic.className = 'fa-solid fa-clock-rotate-left';
+                const sp = document.createElement('span');
+                sp.textContent = `${t('lms_resumed_from')} ${formatTimeSec(savedPos)}`;
+                lmsResumeHint.append(ic, sp);
+                lmsResumeHint.classList.remove('hidden');
+              }
+            } catch (_) {}
+          }
+        });
+
+        player.on('timeupdate', (data) => {
+          if (token !== playerSessionToken) return;
+          const sec = Number(data && data.seconds) || 0;
+          const dur = Number(data && data.duration) || currentPlaybackState.duration || 0;
+          currentPlaybackState.seconds = sec;
+          if (dur > 0) currentPlaybackState.duration = dur;
+          saveLectureProgress(lecture, sec, currentPlaybackState.duration, { immediate: false });
+        });
+
+        player.on('pause', () => {
+          if (token !== playerSessionToken) return;
+          saveLectureProgress(lecture, currentPlaybackState.seconds, currentPlaybackState.duration, {
+            immediate: true
+          });
+        });
+
+        player.on('ended', () => {
+          if (token !== playerSessionToken) return;
+          const endDur = currentPlaybackState.duration || savedDur || 1;
+          currentPlaybackState.seconds = endDur;
+          currentPlaybackState.duration = endDur;
+          saveLectureProgress(lecture, endDur, endDur, {
+            immediate: true,
+            forceCompleted: true
+          });
+          if (lmsResumeHint) lmsResumeHint.classList.add('hidden');
+        });
+
+        try {
+          player.on('playbackratechange', (rateVal) => {
+            if (token !== playerSessionToken) return;
+            const parsed = Number(typeof rateVal === 'object' && rateVal ? rateVal.playbackRate : rateVal);
+            if (VALID_SPEEDS.includes(parsed)) {
+              currentPlaybackRate = parsed;
+              localStorage.setItem('srs_playback_rate', String(parsed));
+              updateSpeedButtonsUI();
+            }
+          });
+        } catch (_) {}
+      } catch (_) {
+        activePlayer = null;
+      }
+    }
+
+    updateNowPlayingProgressUI(lecture);
+  }
+
   function renderLmsPlayer() {
     const courseLectures = lmsLectures.filter((l) => l.course_id === activeCourseId);
     const lectureIdx = courseLectures.findIndex((l) => l.id === activeLectureId);
@@ -498,23 +875,28 @@ document.addEventListener('DOMContentLoaded', () => {
         courseLectures.length === 0 || (lectureIdx >= 0 && lectureIdx >= courseLectures.length - 1);
     }
 
+    updateSpeedButtonsUI();
+
     if (!lecture) {
-      if (lmsVideoFrame) {
-        if (lmsVideoFrame.getAttribute('src')) lmsVideoFrame.src = '';
-        lmsVideoFrame.classList.add('hidden');
+      if (mountedLectureId !== null) {
+        teardownLmsPlayer();
+      } else if (lmsVideoFrameEl) {
+        lmsVideoFrameEl.classList.add('hidden');
       }
       if (lmsPlayerEmpty) lmsPlayerEmpty.classList.remove('hidden');
       if (lmsNowPlayingTitle) lmsNowPlayingTitle.textContent = t('lms_ready_to_play');
+      updateNowPlayingProgressUI(null);
       return;
     }
 
     if (lmsPlayerEmpty) lmsPlayerEmpty.classList.add('hidden');
-    if (lmsVideoFrame) {
-      if (lmsVideoFrame.getAttribute('src') !== lecture.embed_url) {
-        lmsVideoFrame.src = lecture.embed_url;
-      }
-      lmsVideoFrame.classList.remove('hidden');
+    if (mountedLectureId !== lecture.id) {
+      mountLecturePlayer(lecture);
+    } else if (lmsVideoFrameEl) {
+      lmsVideoFrameEl.classList.remove('hidden');
+      updateNowPlayingProgressUI(lecture);
     }
+
     if (lmsNowPlayingTitle) {
       const numStr = String(lectureIdx + 1).padStart(2, '0');
       lmsNowPlayingTitle.textContent = `${numStr}. ${lecture.title}`;
@@ -525,6 +907,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!lmsLectureList) return;
     const courseLectures = lmsLectures.filter((l) => l.course_id === activeCourseId);
     if (lmsLectureCountBadge) lmsLectureCountBadge.textContent = String(courseLectures.length);
+    updateCourseProgressSummaryUI();
     lmsLectureList.innerHTML = '';
 
     if (courseLectures.length === 0) {
@@ -539,8 +922,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const canManage = isLmsManager();
     courseLectures.forEach((lecture, idx) => {
       const isActive = lecture.id === activeLectureId;
+      const prog = lmsMyProgress[lecture.id] || {};
+      const pct = Math.min(100, Math.max(0, Number(prog.progress_percent) || 0));
+      const completed = Boolean(prog.completed);
+      const lastPos = Math.floor(Number(prog.last_position_sec) || 0);
+
       const item = document.createElement('div');
       item.className = `lms-lecture-item${isActive ? ' active' : ''}`;
+      item.setAttribute('data-lecture-id', lecture.id);
 
       const left = document.createElement('div');
       left.className = 'lms-lecture-left';
@@ -549,11 +938,48 @@ document.addEventListener('DOMContentLoaded', () => {
       numBadge.className = 'lms-lec-num';
       numBadge.textContent = String(idx + 1).padStart(2, '0');
 
+      const body = document.createElement('div');
+      body.className = 'lms-lecture-body';
+
       const titleSpan = document.createElement('span');
       titleSpan.className = 'lms-lecture-title-text';
       titleSpan.textContent = lecture.title;
 
-      left.append(numBadge, titleSpan);
+      const progRow = document.createElement('div');
+      progRow.className = 'lms-lec-progress-row';
+
+      const track = document.createElement('div');
+      track.className = 'lms-lec-progress-track';
+      const fill = document.createElement('div');
+      fill.className = `lms-lec-progress-fill${completed ? ' done' : ''}`;
+      fill.style.width = `${pct}%`;
+      track.appendChild(fill);
+      progRow.appendChild(track);
+
+      const metaLine = document.createElement('div');
+      metaLine.className = 'lms-lec-meta-line';
+
+      const pctSpan = document.createElement('span');
+      pctSpan.className = 'lms-lec-pct';
+      pctSpan.textContent = `${pct}%`;
+      metaLine.appendChild(pctSpan);
+
+      const resumeSpan = document.createElement('span');
+      resumeSpan.className = 'lms-lec-resume-text';
+      if (lastPos > 3 && !completed) {
+        resumeSpan.textContent = `· ${t('lms_resumed_from')} ${formatTimeSec(lastPos)}`;
+      } else {
+        resumeSpan.classList.add('hidden');
+      }
+      metaLine.appendChild(resumeSpan);
+
+      const doneBadge = document.createElement('span');
+      doneBadge.className = `lms-lec-done-badge${completed ? '' : ' hidden'}`;
+      doneBadge.innerHTML = `<i class="fa-solid fa-check"></i> ${t('lms_completed_badge')}`;
+      metaLine.appendChild(doneBadge);
+
+      body.append(titleSpan, progRow, metaLine);
+      left.append(numBadge, body);
       item.appendChild(left);
 
       const right = document.createElement('div');
@@ -798,9 +1224,13 @@ document.addEventListener('DOMContentLoaded', () => {
     showLmsMessage('');
 
     try {
-      const [coursesRes, lecturesRes] = await Promise.all([
+      const myId = currentSession && currentSession.user ? currentSession.user.id : null;
+      const [coursesRes, lecturesRes, progressRes] = await Promise.all([
         supabaseClient.from('courses').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
-        supabaseClient.from('lectures').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })
+        supabaseClient.from('lectures').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
+        myId
+          ? supabaseClient.from('lecture_progress').select('*').eq('user_id', myId)
+          : Promise.resolve({ data: [], error: null })
       ]);
 
       if (coursesRes.error || lecturesRes.error) {
@@ -810,6 +1240,16 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         lmsCourses = coursesRes.data || [];
         lmsLectures = lecturesRes.data || [];
+      }
+
+      lmsMyProgress = {};
+      if (progressRes && !progressRes.error && Array.isArray(progressRes.data)) {
+        lmsProgressTableReady = true;
+        progressRes.data.forEach((row) => {
+          if (row && row.lecture_id) lmsMyProgress[row.lecture_id] = row;
+        });
+      } else if (progressRes && progressRes.error && isMissingProgressTableError(progressRes.error)) {
+        lmsProgressTableReady = false;
       }
     } catch (_) {
       showLmsMessage(t('lms_err_setup_required'), 'error');
@@ -858,13 +1298,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function closeLmsModal() {
     if (!lmsModal) return;
+    teardownLmsPlayer();
     lmsModal.classList.remove('active');
     if (lmsAddCourseForm) lmsAddCourseForm.classList.add('hidden');
     if (lmsAddLectureForm) lmsAddLectureForm.classList.add('hidden');
-    if (lmsVideoFrame) {
-      lmsVideoFrame.src = '';
-      lmsVideoFrame.classList.add('hidden');
-    }
     if (lmsPlayerEmpty) lmsPlayerEmpty.classList.remove('hidden');
     syncBodyScrollLock();
   }
@@ -2039,12 +2476,144 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  function renderAdminAttendance() {
+    if (adminAttendSetupNote) {
+      adminAttendSetupNote.classList.toggle('hidden', !adminProgressSetupMissing);
+    }
+
+    if (adminAttendCourseFilter) {
+      const prevCourse = adminAttendCourseFilter.value || 'ALL';
+      adminAttendCourseFilter.innerHTML = '';
+      const allOpt = document.createElement('option');
+      allOpt.value = 'ALL';
+      allOpt.textContent = t('admin_attend_all_courses');
+      adminAttendCourseFilter.appendChild(allOpt);
+      adminCourses.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = `[${c.category || '기타'}] ${c.title}`;
+        adminAttendCourseFilter.appendChild(opt);
+      });
+      if (prevCourse === 'ALL' || adminCourses.some((c) => c.id === prevCourse)) {
+        adminAttendCourseFilter.value = prevCourse;
+      }
+    }
+
+    const selectedCourse = adminAttendCourseFilter ? adminAttendCourseFilter.value : 'ALL';
+    const q = (adminAttendSearch ? adminAttendSearch.value : '').trim().toLowerCase();
+
+    // Base set filtered by course + search (used for summary stats)
+    const baseRows = adminProgressRows.filter((row) => {
+      if (selectedCourse && selectedCourse !== 'ALL' && row.course_id !== selectedCourse) return false;
+      if (!q) return true;
+      const prof = adminProfiles.find((p) => p.id === row.user_id);
+      const course = adminCourses.find((c) => c.id === row.course_id);
+      const lecture = adminLectures.find((l) => l.id === row.lecture_id);
+      return (
+        String((prof && prof.full_name) || '').toLowerCase().includes(q) ||
+        String((prof && prof.email) || '').toLowerCase().includes(q) ||
+        String((course && course.title) || '').toLowerCase().includes(q) ||
+        String((lecture && lecture.title) || '').toLowerCase().includes(q)
+      );
+    });
+
+    const totalCount = baseRows.length;
+    const doneCount = baseRows.filter((r) => Boolean(r.completed)).length;
+    const avgPct =
+      totalCount > 0
+        ? Math.round(baseRows.reduce((sum, r) => sum + (Number(r.progress_percent) || 0), 0) / totalCount)
+        : 0;
+
+    if (adminAttendTotalCount) adminAttendTotalCount.textContent = String(totalCount);
+    if (adminAttendDoneCount) adminAttendDoneCount.textContent = String(doneCount);
+    if (adminAttendAvgPct) adminAttendAvgPct.textContent = `${avgPct}%`;
+
+    if (!adminDashAttendanceBody) return;
+    adminDashAttendanceBody.innerHTML = '';
+
+    const filtered = baseRows.filter((row) => {
+      if (adminAttendanceFilter === 'completed') return Boolean(row.completed);
+      if (adminAttendanceFilter === 'watching') return !row.completed;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 7;
+      td.className = 'acad-empty-cell';
+      td.textContent = t('admin_attend_empty');
+      tr.appendChild(td);
+      adminDashAttendanceBody.appendChild(tr);
+      return;
+    }
+
+    filtered.forEach((row) => {
+      const prof = adminProfiles.find((p) => p.id === row.user_id);
+      const course = adminCourses.find((c) => c.id === row.course_id);
+      const lecture = adminLectures.find((l) => l.id === row.lecture_id);
+      const pct = Math.min(100, Math.max(0, Number(row.progress_percent) || 0));
+      const completed = Boolean(row.completed);
+
+      const tr = document.createElement('tr');
+
+      const tdUser = document.createElement('td');
+      const uWrap = document.createElement('div');
+      uWrap.className = 'acad-user-cell';
+      const uName = document.createElement('strong');
+      uName.textContent = (prof && prof.full_name) || '-';
+      const uEmail = document.createElement('span');
+      uEmail.textContent = (prof && prof.email) || row.user_id;
+      uWrap.append(uName, uEmail);
+      tdUser.appendChild(uWrap);
+
+      const tdCourse = document.createElement('td');
+      tdCourse.textContent = course ? course.title : row.course_id;
+
+      const tdLecture = document.createElement('td');
+      tdLecture.textContent = lecture ? lecture.title : row.lecture_id;
+
+      const tdProgress = document.createElement('td');
+      const pWrap = document.createElement('div');
+      pWrap.className = 'admin-progress-cell';
+      const pText = document.createElement('span');
+      pText.className = `admin-progress-pct${completed ? ' done' : ''}`;
+      pText.textContent = `${pct}%`;
+      const pTrack = document.createElement('div');
+      pTrack.className = 'admin-progress-track';
+      const pFill = document.createElement('div');
+      pFill.className = `admin-progress-fill${completed ? ' done' : ''}`;
+      pFill.style.width = `${pct}%`;
+      pTrack.appendChild(pFill);
+      pWrap.append(pText, pTrack);
+      tdProgress.appendChild(pWrap);
+
+      const tdTime = document.createElement('td');
+      tdTime.style.whiteSpace = 'nowrap';
+      tdTime.textContent = `${formatTimeSec(row.last_position_sec)} / ${formatTimeSec(row.duration_sec)}`;
+
+      const tdStatus = document.createElement('td');
+      const pill = document.createElement('span');
+      pill.className = `grade-pill${completed ? ' done' : ''}`;
+      pill.textContent = completed ? t('admin_attend_done') : t('admin_attend_watching');
+      tdStatus.appendChild(pill);
+
+      const tdUpdated = document.createElement('td');
+      tdUpdated.style.whiteSpace = 'nowrap';
+      tdUpdated.textContent = formatDateTimeShort(row.updated_at);
+
+      tr.append(tdUser, tdCourse, tdLecture, tdProgress, tdTime, tdStatus, tdUpdated);
+      adminDashAttendanceBody.appendChild(tr);
+    });
+  }
+
   function renderAdminAll() {
     updateAdminKpis();
     renderAdminUsers();
     renderAdminLms();
     renderAdminPosts();
     renderAdminGrades();
+    renderAdminAttendance();
     if (lastAdminNotice && lastAdminNotice.key) {
       showAdminMessage(t(lastAdminNotice.key), lastAdminNotice.type, lastAdminNotice.key);
     }
@@ -2055,12 +2624,13 @@ document.addEventListener('DOMContentLoaded', () => {
     showAdminMessage('');
 
     try {
-      const [profRes, courseRes, lecRes, postRes, enrollRes] = await Promise.all([
+      const [profRes, courseRes, lecRes, postRes, enrollRes, progRes] = await Promise.all([
         supabaseClient.from('profiles').select('*').order('created_at', { ascending: false }),
         supabaseClient.from('courses').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
         supabaseClient.from('lectures').select('*').order('created_at', { ascending: true }),
         supabaseClient.from('portal_posts').select('*').order('created_at', { ascending: false }),
-        supabaseClient.from('enrollments').select('*').order('created_at', { ascending: false })
+        supabaseClient.from('enrollments').select('*').order('created_at', { ascending: false }),
+        supabaseClient.from('lecture_progress').select('*').order('updated_at', { ascending: false })
       ]);
 
       adminProfiles = profRes.error ? [] : profRes.data || [];
@@ -2068,6 +2638,14 @@ document.addEventListener('DOMContentLoaded', () => {
       adminLectures = lecRes.error ? [] : lecRes.data || [];
       adminPosts = postRes.error ? [] : postRes.data || [];
       adminEnrollments = enrollRes.error ? [] : enrollRes.data || [];
+
+      if (progRes && !progRes.error) {
+        adminProgressRows = progRes.data || [];
+        adminProgressSetupMissing = false;
+      } else {
+        adminProgressRows = [];
+        adminProgressSetupMissing = true;
+      }
 
       if (postRes.error || enrollRes.error) {
         showAdminMessage(t('acad_err_setup_required'), 'error', 'acad_err_setup_required');
@@ -2572,6 +3150,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentPortalAction && portalModal && portalModal.classList.contains('active')) {
       renderPortalModalContent(currentPortalAction);
     }
+    if (lmsModal && lmsModal.classList.contains('active')) {
+      renderLmsLectures();
+    }
     if (acadModal && acadModal.classList.contains('active')) {
       if (acadRoleBadge) {
         acadRoleBadge.textContent = roleLabel;
@@ -2771,6 +3352,47 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   if (adminUserSearch) adminUserSearch.addEventListener('input', renderAdminUsers);
   if (adminGradeSearch) adminGradeSearch.addEventListener('input', renderAdminGrades);
+  adminAttendFilterPills.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      adminAttendanceFilter = btn.getAttribute('data-attend-filter') || 'all';
+      adminAttendFilterPills.forEach((b) => b.classList.toggle('active', b === btn));
+      renderAdminAttendance();
+    });
+  });
+  if (adminAttendCourseFilter) adminAttendCourseFilter.addEventListener('change', renderAdminAttendance);
+  if (adminAttendSearch) adminAttendSearch.addEventListener('input', renderAdminAttendance);
+  if (adminAttendRefreshBtn) adminAttendRefreshBtn.addEventListener('click', loadAdminData);
+  if (lmsSpeedControls) {
+    lmsSpeedControls.querySelectorAll('.lms-speed-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rate = Number(btn.getAttribute('data-speed'));
+        if (!VALID_SPEEDS.includes(rate)) return;
+        currentPlaybackRate = rate;
+        localStorage.setItem('srs_playback_rate', String(rate));
+        updateSpeedButtonsUI();
+        applyPlaybackRateToPlayer(activePlayer, lmsVideoFrameEl, rate);
+      });
+    });
+  }
+  if (lmsRestartBtn) {
+    lmsRestartBtn.addEventListener('click', () => {
+      if (!currentPlayingLecture) return;
+      currentPlaybackState.seconds = 0;
+      if (lmsResumeHint) {
+        lmsResumeHint.classList.add('hidden');
+        lmsResumeHint.textContent = '';
+      }
+      if (activePlayer && typeof activePlayer.setCurrentTime === 'function') {
+        try {
+          activePlayer.setCurrentTime(0);
+        } catch (_) {}
+      }
+      saveLectureProgress(currentPlayingLecture, 0, currentPlaybackState.duration, { immediate: true });
+    });
+  }
+  window.addEventListener('pagehide', () => {
+    flushActiveLectureProgress(true);
+  });
   if (adminOpenLmsBtn) {
     adminOpenLmsBtn.addEventListener('click', () => {
       closeAdminModal();
