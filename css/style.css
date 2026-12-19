@@ -1860,6 +1860,22 @@ img {
 .lms-map-toggle-btn {
   margin-right: 2.25rem;
   white-space: nowrap;
+  background-color: #DC2626;
+  border-color: #DC2626;
+  color: #FFFFFF;
+  padding: 0.62rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 18px rgba(220, 38, 38, 0.38);
+}
+
+.lms-map-toggle-btn:hover {
+  background-color: #B91C1C;
+  border-color: #B91C1C;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(185, 28, 28, 0.45);
 }
 
 .lms-mindmap-view {
