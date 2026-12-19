@@ -388,6 +388,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const adminOpenLmsBtn = document.getElementById('adminOpenLmsBtn');
   const adminCourseForm = document.getElementById('adminCourseForm');
   const adminLectureForm = document.getElementById('adminLectureForm');
+  const adminUploadModePills = document.querySelectorAll('#adminUploadModePills [data-upload-mode]');
+  const adminLectureFileGroup = document.getElementById('adminLectureFileGroup');
+  const adminUploadDropzone = document.getElementById('adminUploadDropzone');
+  const adminLectureFileInput = document.getElementById('adminLectureFileInput');
+  const adminUploadFileName = document.getElementById('adminUploadFileName');
+  const adminUploadFileSize = document.getElementById('adminUploadFileSize');
+  const adminUploadProgressWrap = document.getElementById('adminUploadProgressWrap');
+  const adminUploadStatusText = document.getElementById('adminUploadStatusText');
+  const adminUploadProgressFill = document.getElementById('adminUploadProgressFill');
+  const adminUploadCancelBtn = document.getElementById('adminUploadCancelBtn');
+  const adminLectureUrlInput = document.getElementById('adminLectureUrl');
+  const adminLectureSubmitBtn = document.getElementById('adminLectureSubmitBtn');
   const adminLectureCourseSelect = document.getElementById('adminLectureCourseSelect');
   const adminRecentLectures = document.getElementById('adminRecentLectures');
   const adminPostForm = document.getElementById('adminPostForm');
@@ -422,6 +434,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeAdminTab = 'users';
   let adminUserFilter = 'all';
   let adminAttendanceFilter = 'all';
+  let adminLectureUploadMode = 'file';
+  let activeTusUpload = null;
+  let adminSelectedVideoFile = null;
   let adminProfiles = [];
   let adminCourses = [];
   let adminLectures = [];
@@ -4384,25 +4399,236 @@ document.addEventListener('DOMContentLoaded', () => {
       if (adminLectureCourseSelect) adminLectureCourseSelect.value = data.id;
     });
   }
+  function formatFileSizeMB(bytes) {
+    const num = Number(bytes) || 0;
+    if (num <= 0) return '0 MB';
+    return `${(num / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function resetAdminUploadFileUI() {
+    adminSelectedVideoFile = null;
+    if (adminLectureFileInput) adminLectureFileInput.value = '';
+    if (adminUploadDropzone) adminUploadDropzone.classList.remove('has-file', 'drag-over');
+    if (adminUploadFileName) adminUploadFileName.textContent = t('admin_upload_file_ph');
+    if (adminUploadFileSize) {
+      adminUploadFileSize.textContent = '';
+      adminUploadFileSize.classList.add('hidden');
+    }
+    if (adminUploadProgressWrap) adminUploadProgressWrap.classList.add('hidden');
+    if (adminUploadProgressFill) adminUploadProgressFill.style.width = '0%';
+    if (adminUploadStatusText) adminUploadStatusText.textContent = '';
+    if (adminLectureSubmitBtn) adminLectureSubmitBtn.disabled = false;
+  }
+
+  function setAdminUploadMode(mode) {
+    adminLectureUploadMode = mode === 'url' ? 'url' : 'file';
+    adminUploadModePills.forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-upload-mode') === adminLectureUploadMode);
+    });
+    if (adminLectureFileGroup) {
+      adminLectureFileGroup.classList.toggle('hidden', adminLectureUploadMode !== 'file');
+    }
+    if (adminLectureUrlInput) {
+      adminLectureUrlInput.classList.toggle('hidden', adminLectureUploadMode !== 'url');
+    }
+    if (adminLectureSubmitBtn) {
+      adminLectureSubmitBtn.textContent =
+        adminLectureUploadMode === 'file' ? t('admin_upload_submit_btn') : t('lms_create_lecture_submit');
+    }
+  }
+
+  function applySelectedVideoFile(file) {
+    if (!file) return;
+    adminSelectedVideoFile = file;
+    if (adminUploadDropzone) adminUploadDropzone.classList.add('has-file');
+    if (adminUploadFileName) adminUploadFileName.textContent = file.name;
+    if (adminUploadFileSize) {
+      adminUploadFileSize.textContent = formatFileSizeMB(file.size);
+      adminUploadFileSize.classList.remove('hidden');
+    }
+    const titleEl = document.getElementById('adminLectureTitle');
+    if (titleEl && !titleEl.value.trim()) {
+      titleEl.value = file.name.replace(/\.[^.]+$/, '');
+    }
+  }
+
+  adminUploadModePills.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setAdminUploadMode(btn.getAttribute('data-upload-mode'));
+    });
+  });
+  if (adminLectureFileInput) {
+    adminLectureFileInput.addEventListener('change', () => {
+      const f = adminLectureFileInput.files && adminLectureFileInput.files[0];
+      if (f) applySelectedVideoFile(f);
+    });
+  }
+  if (adminUploadDropzone) {
+    ['dragenter', 'dragover'].forEach((evtName) => {
+      adminUploadDropzone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        adminUploadDropzone.classList.add('drag-over');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evtName) => {
+      adminUploadDropzone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        adminUploadDropzone.classList.remove('drag-over');
+      });
+    });
+    adminUploadDropzone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files[0]) applySelectedVideoFile(files[0]);
+    });
+  }
+  if (adminUploadCancelBtn) {
+    adminUploadCancelBtn.addEventListener('click', () => {
+      if (activeTusUpload) {
+        try {
+          activeTusUpload.abort();
+        } catch (_) {}
+        activeTusUpload = null;
+      }
+      resetAdminUploadFileUI();
+      showAdminMessage(t('admin_upload_canceled'), 'info', 'admin_upload_canceled');
+    });
+  }
+
   if (adminLectureForm) {
     adminLectureForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!supabaseClient || !isLmsManager()) return;
       const courseId = adminLectureCourseSelect ? adminLectureCourseSelect.value : '';
       const title = document.getElementById('adminLectureTitle').value.trim();
-      const embedUrl = extractEmbedUrl(document.getElementById('adminLectureUrl').value);
       if (!courseId) {
         showAdminMessage(t('admin_select_course_ph'), 'error', 'admin_select_course_ph');
         return;
       }
+      if (!title) return;
+
+      const courseLectures = adminLectures.filter((l) => l.course_id === courseId);
+      const pdfEl = document.getElementById('adminLecturePdfUrl');
+      const summaryPdfUrl = sanitizePdfUrl(pdfEl ? pdfEl.value : '');
+
+      // Mode 1: Direct Video File Upload -> Bunny Stream via Edge Function + TUS
+      if (adminLectureUploadMode === 'file') {
+        const file = adminSelectedVideoFile || (adminLectureFileInput && adminLectureFileInput.files && adminLectureFileInput.files[0]);
+        if (!file) {
+          showAdminMessage(t('admin_upload_select_file'), 'error', 'admin_upload_select_file');
+          return;
+        }
+        if (!window.tus || typeof window.tus.Upload !== 'function') {
+          showAdminMessage('Upload client (tus) failed to load. Please refresh.', 'error');
+          return;
+        }
+
+        showAdminMessage('');
+        if (adminLectureSubmitBtn) adminLectureSubmitBtn.disabled = true;
+        if (adminUploadProgressWrap) adminUploadProgressWrap.classList.remove('hidden');
+        if (adminUploadProgressFill) adminUploadProgressFill.style.width = '2%';
+        if (adminUploadStatusText) adminUploadStatusText.textContent = t('admin_upload_init');
+
+        let initData = null;
+        try {
+          const { data, error } = await supabaseClient.functions.invoke('bunny-upload-init', {
+            body: { title }
+          });
+          if (error || !data || !data.signature || !data.videoId || !data.libraryId) {
+            const errMsg = (data && data.error) || (error && error.message) || '';
+            if (
+              !errMsg ||
+              /not found|failed to send|edge function|missing bunny/i.test(errMsg)
+            ) {
+              showAdminMessage(t('admin_upload_edge_missing'), 'error', 'admin_upload_edge_missing');
+            } else {
+              showAdminMessage(errMsg, 'error');
+            }
+            if (adminUploadProgressWrap) adminUploadProgressWrap.classList.add('hidden');
+            if (adminLectureSubmitBtn) adminLectureSubmitBtn.disabled = false;
+            return;
+          }
+          initData = data;
+        } catch (_) {
+          showAdminMessage(t('admin_upload_edge_missing'), 'error', 'admin_upload_edge_missing');
+          if (adminUploadProgressWrap) adminUploadProgressWrap.classList.add('hidden');
+          if (adminLectureSubmitBtn) adminLectureSubmitBtn.disabled = false;
+          return;
+        }
+
+        activeTusUpload = new window.tus.Upload(file, {
+          endpoint: 'https://video.bunnycdn.com/tusupload',
+          retryDelays: [0, 3000, 5000, 10000],
+          metadata: {
+            filetype: file.type || 'video/mp4',
+            title
+          },
+          headers: {
+            AuthorizationSignature: initData.signature,
+            AuthorizationExpire: String(initData.expirationTime),
+            VideoId: String(initData.videoId),
+            LibraryId: String(initData.libraryId)
+          },
+          onError: (err) => {
+            activeTusUpload = null;
+            showAdminMessage(err && err.message ? err.message : t('auth_err_generic'), 'error');
+            if (adminUploadProgressWrap) adminUploadProgressWrap.classList.add('hidden');
+            if (adminLectureSubmitBtn) adminLectureSubmitBtn.disabled = false;
+          },
+          onProgress: (bytesUploaded, bytesTotal) => {
+            const pct = bytesTotal > 0 ? Math.min(100, Math.round((bytesUploaded / bytesTotal) * 100)) : 0;
+            if (adminUploadProgressFill) adminUploadProgressFill.style.width = `${pct}%`;
+            if (adminUploadStatusText) {
+              adminUploadStatusText.textContent = `${t('admin_upload_uploading')} ${pct}% (${formatFileSizeMB(bytesUploaded)} / ${formatFileSizeMB(bytesTotal)})`;
+            }
+          },
+          onSuccess: async () => {
+            activeTusUpload = null;
+            if (adminUploadProgressFill) adminUploadProgressFill.style.width = '100%';
+            if (adminUploadStatusText) adminUploadStatusText.textContent = t('admin_upload_saving');
+
+            const payload = {
+              course_id: courseId,
+              title,
+              embed_url: initData.embedUrl,
+              sort_order: courseLectures.length + 1
+            };
+            if (summaryPdfUrl) payload.summary_pdf_url = summaryPdfUrl;
+
+            const { data, error } = await supabaseClient
+              .from('lectures')
+              .insert([payload])
+              .select()
+              .single();
+
+            if (error) {
+              showAdminMessage(error.message, 'error');
+              if (adminLectureSubmitBtn) adminLectureSubmitBtn.disabled = false;
+              return;
+            }
+
+            adminLectures.push(data);
+            adminLectureForm.reset();
+            resetAdminUploadFileUI();
+            if (adminLectureCourseSelect) adminLectureCourseSelect.value = courseId;
+            setAdminUploadMode('file');
+            showAdminMessage(t('admin_upload_done'), 'success', 'admin_upload_done');
+            updateAdminKpis();
+            renderAdminLms();
+            renderAdminQuizManager();
+          }
+        });
+
+        activeTusUpload.start();
+        return;
+      }
+
+      // Mode 2: Paste Bunny Embed URL / <iframe>
+      const embedUrl = extractEmbedUrl(adminLectureUrlInput ? adminLectureUrlInput.value : '');
       if (!embedUrl) {
         showAdminMessage(t('lms_err_invalid_url'), 'error', 'lms_err_invalid_url');
         return;
       }
 
-      const courseLectures = adminLectures.filter((l) => l.course_id === courseId);
-      const pdfEl = document.getElementById('adminLecturePdfUrl');
-      const summaryPdfUrl = sanitizePdfUrl(pdfEl ? pdfEl.value : '');
       const payload = { course_id: courseId, title, embed_url: embedUrl, sort_order: courseLectures.length + 1 };
       if (summaryPdfUrl) payload.summary_pdf_url = summaryPdfUrl;
       const { data, error } = await supabaseClient
@@ -4417,6 +4643,7 @@ document.addEventListener('DOMContentLoaded', () => {
       adminLectures.push(data);
       adminLectureForm.reset();
       if (adminLectureCourseSelect) adminLectureCourseSelect.value = courseId;
+      setAdminUploadMode('url');
       showAdminMessage(t('admin_lecture_created_ok'), 'success', 'admin_lecture_created_ok');
       updateAdminKpis();
       renderAdminLms();

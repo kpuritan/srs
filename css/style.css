@@ -3873,6 +3873,83 @@ button.admin-kpi-card:hover {
   background: #FFFFFF;
 }
 
+/* Admin Direct Video Upload Dropzone & Progress */
+.admin-upload-mode-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.15rem;
+}
+
+.admin-upload-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  text-align: center;
+  padding: 1.05rem 0.85rem;
+  background: #FFFFFF;
+  border: 1.5px dashed rgba(15, 35, 60, 0.28);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.admin-upload-dropzone:hover,
+.admin-upload-dropzone.drag-over {
+  border-color: var(--accent-gold);
+  background: var(--bg-cream);
+}
+
+.admin-upload-dropzone.has-file {
+  border-color: #10B981;
+  background: #ECFDF5;
+}
+
+.admin-upload-icon {
+  font-size: 1.45rem;
+  color: var(--primary-navy);
+}
+
+.admin-upload-dropzone.has-file .admin-upload-icon {
+  color: #059669;
+}
+
+.admin-upload-filename {
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: var(--slate-dark);
+  word-break: break-word;
+}
+
+.admin-upload-filesize {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #047857;
+}
+
+.admin-upload-progress {
+  margin-top: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.admin-upload-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--primary-navy);
+}
+
 /* Admin Quiz & PDF Editor */
 .admin-quiz-section {
   margin-top: 1.5rem;

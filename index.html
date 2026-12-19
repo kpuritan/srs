@@ -1462,11 +1462,35 @@
 
             <form id="adminLectureForm" class="admin-panel-card">
               <h5 data-i18n="admin_new_lecture_title">Bunny 강의 영상 바로 등록</h5>
+              <div class="admin-upload-mode-pills" id="adminUploadModePills">
+                <button type="button" class="lms-cat-pill active" data-upload-mode="file" data-i18n="admin_upload_mode_file">영상 파일 직접 업로드</button>
+                <button type="button" class="lms-cat-pill" data-upload-mode="url" data-i18n="admin_upload_mode_url">Embed 주소 붙여넣기</button>
+              </div>
               <select id="adminLectureCourseSelect" class="form-input" required></select>
               <input type="text" id="adminLectureTitle" class="form-input" placeholder="강의 제목 (예: 1강. 성경의 영감)" data-i18n-placeholder="lms_lecture_title_ph" required>
-              <input type="text" id="adminLectureUrl" class="form-input" placeholder="Bunny Embed 주소 또는 <iframe> 코드 붙여넣기" data-i18n-placeholder="lms_lecture_url_ph" required>
+
+              <div id="adminLectureFileGroup">
+                <label class="admin-upload-dropzone" id="adminUploadDropzone" for="adminLectureFileInput">
+                  <input type="file" id="adminLectureFileInput" accept="video/*" class="hidden">
+                  <i class="fa-solid fa-cloud-arrow-up admin-upload-icon"></i>
+                  <span class="admin-upload-filename" id="adminUploadFileName" data-i18n="admin_upload_file_ph">클릭하거나 동영상 파일(.mp4, .mov 등)을 여기에 끌어다 놓으세요</span>
+                  <span class="admin-upload-filesize hidden" id="adminUploadFileSize"></span>
+                </label>
+
+                <div class="admin-upload-progress hidden" id="adminUploadProgressWrap">
+                  <div class="admin-upload-progress-head">
+                    <span id="adminUploadStatusText">업로드 준비 중...</span>
+                    <button type="button" class="lms-delete-btn" id="adminUploadCancelBtn" data-i18n="acad_drop_btn">취소</button>
+                  </div>
+                  <div class="admin-progress-track">
+                    <div class="admin-progress-fill" id="adminUploadProgressFill" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <input type="text" id="adminLectureUrl" class="form-input hidden" placeholder="Bunny Embed 주소 또는 <iframe> 코드 붙여넣기" data-i18n-placeholder="lms_lecture_url_ph">
               <input type="text" id="adminLecturePdfUrl" class="form-input" placeholder="핵심 요약 PDF 경로 또는 링크 (선택, 예: docs/acts-01-summary.pdf)" data-i18n-placeholder="lms_lecture_pdf_ph">
-              <button type="submit" class="btn btn-primary lms-mini-btn" style="width: 100%;" data-i18n="lms_create_lecture_submit">강의 등록하기</button>
+              <button type="submit" class="btn btn-primary lms-mini-btn" id="adminLectureSubmitBtn" style="width: 100%;" data-i18n="admin_upload_submit_btn">영상 업로드 및 강의 등록</button>
             </form>
           </div>
 
@@ -1724,6 +1748,7 @@
   </div>
 
   <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
   <script src="https://assets.mediadelivery.net/playerjs/player-0.1.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js"></script>

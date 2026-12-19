@@ -408,7 +408,18 @@
     admin_quiz_saved_ok: "퀴즈와 요약 PDF 정보가 저장되었습니다.",
     admin_quiz_invalid_json: "JSON 형식이 올바르지 않습니다. 배열 형태와 보기 4개, answer(0~3)를 확인해 주세요.",
     admin_attend_col_quiz: "퀴즈 점수",
-    admin_quiz_not_taken: "미응시"
+    admin_quiz_not_taken: "미응시",
+    admin_upload_mode_file: "영상 파일 직접 업로드",
+    admin_upload_mode_url: "Embed 주소 붙여넣기",
+    admin_upload_file_ph: "클릭하거나 동영상 파일(.mp4, .mov 등)을 여기에 끌어다 놓으세요",
+    admin_upload_select_file: "업로드할 동영상 파일을 선택해 주세요.",
+    admin_upload_init: "업로드 준비 중...",
+    admin_upload_uploading: "업로드 중",
+    admin_upload_saving: "강의실에 자동 등록 중...",
+    admin_upload_done: "영상 업로드와 강의 등록이 완료되었습니다! (Bunny 인코딩에 1~3분 걸릴 수 있습니다)",
+    admin_upload_canceled: "업로드가 취소되었습니다.",
+    admin_upload_edge_missing: "직접 업로드를 사용하려면 Supabase Edge Functions에 bunny-upload-init 함수와 Bunny API 키를 먼저 설정해 주세요.",
+    admin_upload_submit_btn: "영상 업로드 및 강의 등록"
   },
 
   en: {
@@ -820,7 +831,18 @@
     admin_quiz_saved_ok: "Quiz and summary PDF saved.",
     admin_quiz_invalid_json: "Invalid JSON format. Provide an array with question, 4 options, and answer (0-3).",
     admin_attend_col_quiz: "Quiz Score",
-    admin_quiz_not_taken: "Not taken"
+    admin_quiz_not_taken: "Not taken",
+    admin_upload_mode_file: "Upload Video File",
+    admin_upload_mode_url: "Paste Embed URL",
+    admin_upload_file_ph: "Click or drag a video file (.mp4, .mov) here",
+    admin_upload_select_file: "Please select a video file to upload.",
+    admin_upload_init: "Preparing upload...",
+    admin_upload_uploading: "Uploading",
+    admin_upload_saving: "Registering lecture...",
+    admin_upload_done: "Video uploaded and lecture added! (Bunny encoding may take 1-3 minutes)",
+    admin_upload_canceled: "Upload canceled.",
+    admin_upload_edge_missing: "Deploy the bunny-upload-init Edge Function and Bunny API secrets in Supabase first.",
+    admin_upload_submit_btn: "Upload & Save Lecture"
   },
 
   ja: {
@@ -1232,7 +1254,18 @@
     admin_quiz_saved_ok: "クイズと要約PDFを保存しました。",
     admin_quiz_invalid_json: "JSON形式が正しくありません。選択肢4つと answer(0〜3) を確認してください。",
     admin_attend_col_quiz: "クイズ点数",
-    admin_quiz_not_taken: "未受験"
+    admin_quiz_not_taken: "未受験",
+    admin_upload_mode_file: "動画ファイル直接アップロード",
+    admin_upload_mode_url: "Embed URL貼り付け",
+    admin_upload_file_ph: "クリックまたは動画ファイル(.mp4等)をここにドロップ",
+    admin_upload_select_file: "アップロードする動画ファイルを選択してください。",
+    admin_upload_init: "アップロード準備中...",
+    admin_upload_uploading: "アップロード中",
+    admin_upload_saving: "講義室へ登録中...",
+    admin_upload_done: "動画のアップロードと講義登録が完了しました！(変換に1〜3分かかる場合があります)",
+    admin_upload_canceled: "アップロードをキャンセルしました。",
+    admin_upload_edge_missing: "直接アップロードには Supabase Edge Functions に bunny-upload-init と Bunny API キーの設定が必要です。",
+    admin_upload_submit_btn: "動画アップロード・登録"
   },
 
   es: {
@@ -1644,7 +1677,18 @@
     admin_quiz_saved_ok: "Cuestionario y PDF guardados.",
     admin_quiz_invalid_json: "JSON inválido. Revise el arreglo, 4 opciones y answer (0-3).",
     admin_attend_col_quiz: "Puntaje Quiz",
-    admin_quiz_not_taken: "Pendiente"
+    admin_quiz_not_taken: "Pendiente",
+    admin_upload_mode_file: "Subir archivo de video",
+    admin_upload_mode_url: "Pegar URL Embed",
+    admin_upload_file_ph: "Haga clic o arrastre un archivo de video (.mp4, .mov) aquí",
+    admin_upload_select_file: "Seleccione un archivo de video para subir.",
+    admin_upload_init: "Preparando subida...",
+    admin_upload_uploading: "Subiendo",
+    admin_upload_saving: "Registrando clase...",
+    admin_upload_done: "¡Video subido y clase registrada! (La codificación puede tardar 1-3 min)",
+    admin_upload_canceled: "Subida cancelada.",
+    admin_upload_edge_missing: "Configure primero la función bunny-upload-init y las claves de Bunny en Supabase Edge Functions.",
+    admin_upload_submit_btn: "Subir y Guardar Clase"
   }
 };
 
