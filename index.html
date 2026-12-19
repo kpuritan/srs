@@ -67,53 +67,67 @@
       </a>
 
       <nav class="main-nav" id="mainNav">
+        <!-- 1. 학교 소개 (사우스웨스턴 소개) -->
         <div class="nav-item">
-          <a href="#about" class="nav-link">
+          <a href="#about" class="nav-link" data-info-page="s1_1">
             <span data-i18n="nav_about">학교 소개</span>
             <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>
           </a>
-          <div class="dropdown-menu">
-            <a href="#about" class="dropdown-item" data-i18n="nav_about_overview">학교 개요 및 이념</a>
-            <a href="#president" class="dropdown-item" data-i18n="nav_about_president">총장 인사말</a>
-            <a href="#faculty" class="dropdown-item" data-i18n="nav_about_faculty">교수진 소개</a>
-            <a href="#faith" class="dropdown-item" data-i18n="nav_about_faith">신앙고백</a>
+          <div class="dropdown-menu dropdown-menu-tall">
+            <a href="#s1_1" class="dropdown-item" data-info-page="s1_1" data-i18n="sub_s1_1">총장 환영 인사</a>
+            <a href="#s1_2" class="dropdown-item" data-info-page="s1_2" data-i18n="sub_s1_2">신학적 특징</a>
+            <a href="#s2_2" class="dropdown-item" data-info-page="s2_2" data-i18n="sub_s2_2">교수진</a>
+            <a href="#s1_8" class="dropdown-item" data-info-page="s1_8" data-i18n="sub_s1_8">학위 인증</a>
+            <a href="#s1_6" class="dropdown-item" data-info-page="s1_6" data-i18n="sub_s1_6">제휴 대학</a>
+            <a href="#s1_7" class="dropdown-item" data-info-page="s1_7" data-i18n="sub_s1_7">학위과정 특징</a>
+            <a href="#s1_3" class="dropdown-item" data-info-page="s1_3" data-i18n="sub_s1_3">수강 방법</a>
+            <a href="#s1_5" class="dropdown-item" data-info-page="s1_5" data-i18n="sub_s1_5">등록 방법</a>
+            <a href="#s1_4" class="dropdown-item" data-info-page="s1_4" data-i18n="sub_s1_4">입학·행정·사무처 문의</a>
           </div>
         </div>
 
+        <!-- 2. 대학원 과정 -->
         <div class="nav-item">
-          <a href="#academics" class="nav-link">
-            <span data-i18n="nav_academics">학위 과정</span>
+          <a href="#academics" class="nav-link" data-info-page="s2_1">
+            <span data-i18n="nav_academics">대학원 과정</span>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>
+          </a>
+          <div class="dropdown-menu dropdown-menu-tall">
+            <a href="#s2_1" class="dropdown-item" data-info-page="s2_1" data-i18n="sub_s2_1">학과 안내</a>
+            <a href="#s2_3" class="dropdown-item" data-info-page="s2_3" data-i18n="sub_s2_3">교과 과정</a>
+            <a href="#s2_33" class="dropdown-item" data-info-page="s2_33" data-i18n="sub_s2_33">철학 박사 (Ph.D.)</a>
+            <a href="#s2_31" class="dropdown-item" data-info-page="s2_31" data-i18n="sub_s2_31">신학 박사 (Th.D.)</a>
+            <a href="#s2_39" class="dropdown-item" data-info-page="s2_39" data-i18n="sub_s2_39">선교학 박사 (D.ICS/D.Miss)</a>
+            <a href="#s2_34" class="dropdown-item" data-info-page="s2_34" data-i18n="sub_s2_34">목회학 박사 (D.Min.)</a>
+            <a href="#s2_35" class="dropdown-item" data-info-page="s2_35" data-i18n="sub_s2_35">목회학 석사 (M.Div.)</a>
+            <a href="#s2_36" class="dropdown-item" data-info-page="s2_36" data-i18n="sub_s2_36">문학 석사 (M.A.)</a>
+          </div>
+        </div>
+
+        <!-- 3. 선교사연장교육과정 -->
+        <div class="nav-item">
+          <a href="#extension" class="nav-link" data-info-page="s7_1">
+            <span data-i18n="nav_extension">선교사연장교육과정</span>
             <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>
           </a>
           <div class="dropdown-menu">
-            <a href="#mdiv" class="dropdown-item" data-i18n="nav_academics_mdiv">목회학 석사 (M.Div.)</a>
-            <a href="#thm" class="dropdown-item" data-i18n="nav_academics_thm">신학 석사 (Th.M.)</a>
-            <a href="#dmin" class="dropdown-item" data-i18n="nav_academics_dmin">목회학 박사 (D.Min.)</a>
-            <a href="#thd" class="dropdown-item" data-i18n="nav_academics_thd">신학 박사 (Th.D. / Ph.D.)</a>
-            <a href="#cert" class="dropdown-item" data-i18n="nav_academics_cert">청교도·선교 수료과정</a>
+            <a href="#s7_1" class="dropdown-item" data-info-page="s7_1" data-i18n="sub_s7_1">과정 안내</a>
+            <a href="#s7_2" class="dropdown-item" data-info-page="s7_2" data-i18n="sub_s7_2">선교학 문학석사</a>
+            <a href="#s7_3" class="dropdown-item" data-info-page="s7_3" data-i18n="sub_s7_3">선교학 목회학석사</a>
+            <a href="#s7_4" class="dropdown-item" data-info-page="s7_4" data-i18n="sub_s7_4">선교학 박사</a>
           </div>
         </div>
 
+        <!-- 4. 입학 안내 -->
         <div class="nav-item">
-          <a href="#admissions" class="nav-link">
+          <a href="#admissions" class="nav-link" data-info-page="s3_1">
             <span data-i18n="nav_admissions">입학 안내</span>
             <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>
           </a>
           <div class="dropdown-menu">
-            <a href="#admissions" class="dropdown-item" data-i18n="nav_admissions_guide">입학 전형 및 절차</a>
-            <a href="#tuition" class="dropdown-item" data-i18n="nav_admissions_tuition">등록금 및 장학제도</a>
-            <a href="#faq" class="dropdown-item" data-i18n="nav_admissions_faq">자주 묻는 질문</a>
-          </div>
-        </div>
-
-        <div class="nav-item">
-          <a href="#mission" class="nav-link">
-            <span data-i18n="nav_mission">선교 & 청교도</span>
-            <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>
-          </a>
-          <div class="dropdown-menu">
-            <a href="#puritan" class="dropdown-item" data-i18n="nav_mission_puritan">청교도 신학 연구</a>
-            <a href="#global-field" class="dropdown-item" data-i18n="nav_mission_global">글로벌 선교 현장</a>
+            <a href="#s3_1" class="dropdown-item" data-info-page="s3_1" data-i18n="sub_s3_1">신입생 모집요강</a>
+            <a href="#s1_5" class="dropdown-item" data-info-page="s1_5" data-i18n="sub_s1_5">등록 방법</a>
+            <a href="#s1_4" class="dropdown-item" data-info-page="s1_4" data-i18n="sub_s1_4">입학·행정·사무처 문의</a>
           </div>
         </div>
       </nav>
@@ -277,184 +291,280 @@
       <div class="pillars-grid">
         <div class="pillar-card">
           <div class="pillar-icon-box">
-            <i class="fa-solid fa-cross"></i>
-          </div>
-          <h3 class="pillar-title" data-i18n="pillar1_title">역사적 개혁주의 & 청교도 신학</h3>
-          <p class="pillar-desc" data-i18n="pillar1_desc">
-            웨스트민스터 신앙고백과 존 오웬 등 청교도 거장들의 성경적 교리와 경건을 학문과 삶 속에 온전히 회복합니다.
-          </p>
-        </div>
-
-        <div class="pillar-card">
-          <div class="pillar-icon-box">
             <i class="fa-solid fa-earth-americas"></i>
           </div>
-          <h3 class="pillar-title" data-i18n="pillar2_title">선교 현장 중심의 실천 훈련</h3>
+          <h3 class="pillar-title" data-i18n="pillar1_title">Place · 장소</h3>
+          <p class="pillar-desc" data-i18n="pillar1_desc">
+            온라인 강의와 현지 집중 수업으로 전 세계 목회자·선교사가 공부합니다. (일본 동경, 멕시코 베라크루즈·치아파스 Teaching Site, 인천 청교도 연구소)
+          </p>
+        </div>
+
+        <div class="pillar-card">
+          <div class="pillar-icon-box">
+            <i class="fa-solid fa-user-graduate"></i>
+          </div>
+          <h3 class="pillar-title" data-i18n="pillar2_title">Professors · 교수진</h3>
           <p class="pillar-desc" data-i18n="pillar2_desc">
-            단순한 이론에 머물지 않고 사도행전적 선교 사명을 품고 타문화권과 미전도 종족을 복음화하는 선교사를 세웁니다.
+            미국, 영국 및 한국의 명문 대학과 대학원을 졸업하고 풍부한 현장 목회와 교수 경력을 갖춘 탁월한 교수진으로 구성되었습니다.
           </p>
         </div>
 
         <div class="pillar-card">
           <div class="pillar-icon-box">
-            <i class="fa-solid fa-laptop-code"></i>
+            <i class="fa-solid fa-book-bible"></i>
           </div>
-          <h3 class="pillar-title" data-i18n="pillar3_title">하이브리드(Hybrid) 글로벌 교육</h3>
+          <h3 class="pillar-title" data-i18n="pillar3_title">Puritan · 청교도 개혁신학</h3>
           <p class="pillar-desc" data-i18n="pillar3_desc">
-            최첨단 온라인 원격 교육과 현장 집중 세미나를 융합하여 선교지 및 사역 현장에서도 중단 없이 수학할 수 있습니다.
+            청교도 개혁신학을 지향하며, 어디에도 없는 SRS만의 청교도강해설교 전공 과정을 제공합니다.
           </p>
         </div>
 
         <div class="pillar-card">
           <div class="pillar-icon-box">
-            <i class="fa-solid fa-language"></i>
+            <i class="fa-solid fa-hands-holding-circle"></i>
           </div>
-          <h3 class="pillar-title" data-i18n="pillar4_title">다국어 글로벌 사역 네트워크</h3>
+          <h3 class="pillar-title" data-i18n="pillar4_title">Practical · 교회와 선교</h3>
           <p class="pillar-desc" data-i18n="pillar4_desc">
-            한국어, 영어, 스페인어, 일본어 등 다국어 지원 과정을 통해 전 세계 디아스포라와 현지 지도자들을 훈련합니다.
+            교회의 참된 부흥을 위한 신학을 추구하고, 목회와 선교 사역에 직접 적용할 수 있는 학문을 지향합니다.
           </p>
         </div>
+      </div>
+
+      <div class="section-quick-links">
+        <button type="button" class="btn btn-outline" data-info-page="s2_2">
+          <i class="fa-solid fa-users"></i>
+          <span data-i18n="btn_view_faculty">교수진 전체 보기 (13명)</span>
+        </button>
+        <button type="button" class="btn btn-outline" data-info-page="s1_8">
+          <i class="fa-solid fa-certificate"></i>
+          <span data-i18n="sub_s1_8">학위 인증</span>
+        </button>
+        <button type="button" class="btn btn-outline" data-info-page="s1_6">
+          <i class="fa-solid fa-building-columns"></i>
+          <span data-i18n="sub_s1_6">제휴 대학</span>
+        </button>
+        <button type="button" class="btn btn-outline" data-info-page="s1_3">
+          <i class="fa-solid fa-laptop"></i>
+          <span data-i18n="sub_s1_3">수강 방법</span>
+        </button>
       </div>
     </div>
   </section>
 
   <!-- =========================================================================
-       5. Academic Programs (Covenant Grid Card Style)
+       5. Graduate Programs (Official SRS Degree Programs from srs.education)
        ========================================================================= -->
   <section class="section-wrapper programs-section" id="academics">
     <div class="container">
       <div class="section-header">
-        <span class="section-tag" data-i18n="academic_tag">DEGREE PROGRAMS</span>
-        <h2 class="section-title" data-i18n="academic_title">미래 사역을 위한 전문 학위 과정</h2>
+        <span class="section-tag" data-i18n="academic_tag">GRADUATE PROGRAMS</span>
+        <h2 class="section-title" data-i18n="academic_title">대학원 개설 학위 과정</h2>
         <p class="section-subtitle" data-i18n="academic_desc">
-          성경 원어 연구, 교의학, 역사신학, 선교학을 아우르는 깊이 있는 커리큘럼
+          북미주, 유럽, 아시아, 아프리카 인증 석/박사 전문 대학원 — 전체 학과 및 교과과정 안내
         </p>
       </div>
 
       <div class="programs-grid">
-        <!-- Program 1: M.Div. -->
-        <div class="program-card" id="mdiv">
+        <!-- Program 1: Ph.D. -->
+        <div class="program-card" id="phd">
           <div class="program-card-header">
-            <div class="program-level">Master Degree</div>
-            <h3 class="program-name" data-i18n="prog_mdiv_title">목회학 석사 (M.Div.)</h3>
-            <div class="program-duration" data-i18n="prog_mdiv_sub">Master of Divinity · 3년 과정</div>
+            <div class="program-level">Doctor of Philosophy</div>
+            <h3 class="program-name" data-i18n="sub_s2_33">철학 박사 (Ph.D.)</h3>
+            <div class="program-duration">Ph.D. in Theology · Ph.D. in Leadership</div>
           </div>
           <div class="program-card-body">
-            <p class="program-desc" data-i18n="prog_mdiv_desc">
-              목회자, 선교사, 사역자를 위한 필수 종합 학위로 성경 원어 강해, 청교도 설교학, 조직신학, 목회상담을 깊이 있게 훈련합니다.
+            <p class="program-desc" data-i18n="prog_phd_desc">
+              Research Methodology 과정 이수 및 Proposal 작성 후 연계 신학대학원 심사를 거쳐 2-3년 리서치 및 논문으로 학위를 취득합니다.
             </p>
             <div class="program-card-footer">
-              <a href="#admissions" class="program-link">
+              <a href="#s2_33" class="program-link" data-info-page="s2_33">
                 <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
                 <i class="fa-solid fa-angle-right"></i>
               </a>
-              <a href="#admissions" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-i18n="program_apply_btn">지원하기</a>
+              <a href="#s3_1" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-info-page="s3_1" data-i18n="program_apply_btn">지원하기</a>
             </div>
           </div>
         </div>
 
-        <!-- Program 2: Th.M. -->
-        <div class="program-card" id="thm">
-          <div class="program-card-header">
-            <div class="program-level">Advanced Master</div>
-            <h3 class="program-name" data-i18n="prog_thm_title">신학 석사 (Th.M.)</h3>
-            <div class="program-duration" data-i18n="prog_thm_sub">Master of Theology · 2년 과정</div>
-          </div>
-          <div class="program-card-body">
-            <p class="program-desc" data-i18n="prog_thm_desc">
-              M.Div. 소지자를 위한 고급 학술 학위로 조직신학, 역사신학, 청교도 신학 전공 심화 연구 및 논문 지도를 제공합니다.
-            </p>
-            <div class="program-card-footer">
-              <a href="#admissions" class="program-link">
-                <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
-                <i class="fa-solid fa-angle-right"></i>
-              </a>
-              <a href="#admissions" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-i18n="program_apply_btn">지원하기</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Program 3: D.Min. -->
-        <div class="program-card" id="dmin">
-          <div class="program-card-header">
-            <div class="program-level">Professional Doctorate</div>
-            <h3 class="program-name" data-i18n="prog_dmin_title">목회학 박사 (D.Min.)</h3>
-            <div class="program-duration" data-i18n="prog_dmin_sub">Doctor of Ministry · 3년 과정 (집중 모듈)</div>
-          </div>
-          <div class="program-card-body">
-            <p class="program-desc" data-i18n="prog_dmin_desc">
-              현장 목회자와 선교사를 위한 실천적 전문 박사 과정으로 목회 현장의 과제를 개혁주의 신학으로 재조명하고 갱신을 이끕니다.
-            </p>
-            <div class="program-card-footer">
-              <a href="#admissions" class="program-link">
-                <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
-                <i class="fa-solid fa-angle-right"></i>
-              </a>
-              <a href="#admissions" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-i18n="program_apply_btn">지원하기</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Program 4: Th.D. / Ph.D. -->
+        <!-- Program 2: Th.D. -->
         <div class="program-card" id="thd">
           <div class="program-card-header">
-            <div class="program-level">Terminal Doctorate</div>
-            <h3 class="program-name" data-i18n="prog_thd_title">신학 박사 (Th.D. / Ph.D.)</h3>
-            <div class="program-duration" data-i18n="prog_thd_sub">Doctor of Theology · 3-4년 과정</div>
+            <div class="program-level">Doctor of Theology</div>
+            <h3 class="program-name" data-i18n="sub_s2_31">신학 박사 (Th.D.)</h3>
+            <div class="program-duration">총 48학점 · 온라인 4학기 + 논문학기</div>
           </div>
           <div class="program-card-body">
             <p class="program-desc" data-i18n="prog_thd_desc">
-              신학 교수 및 전문 학자 양성을 위한 최고위 학위로 개혁교의학 및 청교도 신학 분야의 독창적이고 학술적인 연구를 진행합니다.
+              조직신학, 역사신학, 청교도 강해설교학 전공. 한 학기 3과목(9학점) 온라인 코스웍과 리서치 방법론 및 논문으로 완성합니다.
             </p>
             <div class="program-card-footer">
-              <a href="#admissions" class="program-link">
+              <a href="#s2_31" class="program-link" data-info-page="s2_31">
                 <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
                 <i class="fa-solid fa-angle-right"></i>
               </a>
-              <a href="#admissions" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-i18n="program_apply_btn">지원하기</a>
+              <a href="#s3_1" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-info-page="s3_1" data-i18n="program_apply_btn">지원하기</a>
             </div>
           </div>
         </div>
 
-        <!-- Program 5: Certificate -->
-        <div class="program-card" id="cert">
+        <!-- Program 3: D.ICS / D.Miss -->
+        <div class="program-card" id="dmiss">
           <div class="program-card-header">
-            <div class="program-level">Certificate Program</div>
-            <h3 class="program-name" data-i18n="prog_cert_title">청교도 신학 지도자 과정</h3>
-            <div class="program-duration" data-i18n="prog_cert_sub">Puritan & Mission Certificate</div>
+            <div class="program-level">Doctor of Intercultural Studies</div>
+            <h3 class="program-name" data-i18n="sub_s2_39">선교학 박사 (D.ICS/D.Miss)</h3>
+            <div class="program-duration">총 48학점 · 과목당 3학점</div>
           </div>
           <div class="program-card-body">
-            <p class="program-desc" data-i18n="prog_cert_desc">
-              평신도 지도자, 직분자, 단기 선교사를 위한 압축 실용 과정으로 청교도 신앙의 정수와 전도 훈련을 제공합니다.
+            <p class="program-desc" data-i18n="prog_dmiss_desc">
+              선교신학, 선교전략, 선교역사 전공. 성경적 선교신학과 문화변증, 선교사 영성을 깊이 연구하여 논문으로 학위를 취득합니다.
             </p>
             <div class="program-card-footer">
-              <a href="#admissions" class="program-link">
+              <a href="#s2_39" class="program-link" data-info-page="s2_39">
                 <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
                 <i class="fa-solid fa-angle-right"></i>
               </a>
-              <a href="#admissions" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-i18n="program_apply_btn">지원하기</a>
+              <a href="#s3_1" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-info-page="s3_1" data-i18n="program_apply_btn">지원하기</a>
             </div>
           </div>
         </div>
 
-        <!-- Hybrid Learning Highlight Box -->
-        <div class="program-card" style="background: linear-gradient(135deg, var(--deep-blue), var(--primary-navy)); color: #FFFFFF; border-color: rgba(197, 160, 89, 0.4);">
-          <div class="program-card-header" style="background: transparent; border-bottom: 1px solid rgba(255,255,255,0.1);">
-            <div class="program-level" style="color: var(--gold-light);">Global Hybrid Model</div>
-            <h3 class="program-name" style="color: #FFFFFF;">온·오프라인 하이브리드</h3>
-            <div class="program-duration" style="color: #CBD5E1;">Wherever God Calls You</div>
+        <!-- Program 4: D.Min. -->
+        <div class="program-card" id="dmin">
+          <div class="program-card-header">
+            <div class="program-level">Doctor of Ministry</div>
+            <h3 class="program-name" data-i18n="sub_s2_34">목회학 박사 (D.Min.)</h3>
+            <div class="program-duration">D.Min. in Biblical Preaching · 총 36학점</div>
           </div>
           <div class="program-card-body">
-            <p class="program-desc" style="color: #E2E8F0;">
-              사역지와 선교 현장을 떠나지 않고도 고품질 실시간 강의, 교수진과의 밀착 멘토링, 집중 현장 세미나를 통해 학위를 취득할 수 있습니다.
+            <p class="program-desc" data-i18n="prog_dmin_desc">
+              성경강해 설교학 전공. 2년 6학기 주간 집중강의(학기당 2과목)와 프로젝트/논문(9학점)으로 현장 목회와 설교를 갱신합니다.
             </p>
-            <div class="program-card-footer" style="border-color: rgba(255,255,255,0.15);">
-              <a href="#admissions" class="btn btn-primary" style="width: 100%; padding: 0.65rem;" data-i18n="cta_btn_inquire">
-                입학 상담 및 브로슈어 신청
+            <div class="program-card-footer">
+              <a href="#s2_34" class="program-link" data-info-page="s2_34">
+                <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
+                <i class="fa-solid fa-angle-right"></i>
               </a>
+              <a href="#s3_1" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-info-page="s3_1" data-i18n="program_apply_btn">지원하기</a>
             </div>
           </div>
         </div>
+
+        <!-- Program 5: M.Div. -->
+        <div class="program-card" id="mdiv">
+          <div class="program-card-header">
+            <div class="program-level">Master of Divinity</div>
+            <h3 class="program-name" data-i18n="sub_s2_35">목회학 석사 (M.Div.)</h3>
+            <div class="program-duration">총 90학점 · 교회사·조직신학 2트랙</div>
+          </div>
+          <div class="program-card-body">
+            <p class="program-desc" data-i18n="prog_mdiv_desc">
+              목회학·선교학(전문인선교) 전공. 헬라어·히브리어, 성경신학, 조직신학, 교회사, 실천신학 전 영역을 종합적으로 훈련합니다.
+            </p>
+            <div class="program-card-footer">
+              <a href="#s2_35" class="program-link" data-info-page="s2_35">
+                <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
+                <i class="fa-solid fa-angle-right"></i>
+              </a>
+              <a href="#s3_1" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-info-page="s3_1" data-i18n="program_apply_btn">지원하기</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Program 6: M.A. -->
+        <div class="program-card" id="ma">
+          <div class="program-card-header">
+            <div class="program-level">Master of Arts</div>
+            <h3 class="program-name" data-i18n="sub_s2_36">문학 석사 (M.A.)</h3>
+            <div class="program-duration">2년 6학기 (48학점) · 학기당 $500</div>
+          </div>
+          <div class="program-card-body">
+            <p class="program-desc" data-i18n="prog_ma_desc">
+              성경신학전공 및 조직-역사신학전공. 청교도신학 전반(신론·인간론·기독론·구원론·교회론·종말론)을 깊이 있게 연구합니다.
+            </p>
+            <div class="program-card-footer">
+              <a href="#s2_36" class="program-link" data-info-page="s2_36">
+                <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
+                <i class="fa-solid fa-angle-right"></i>
+              </a>
+              <a href="#s3_1" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;" data-info-page="s3_1" data-i18n="program_apply_btn">지원하기</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-quick-links">
+        <button type="button" class="btn btn-outline" data-info-page="s2_1">
+          <i class="fa-solid fa-list-ul"></i>
+          <span data-i18n="sub_s2_1">학과 안내</span>
+        </button>
+        <button type="button" class="btn btn-primary" data-info-page="s2_3">
+          <i class="fa-solid fa-book-open"></i>
+          <span data-i18n="btn_view_curriculum">전체 교과과정 보기</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       5-2. Missionary Extension Programs (선교사연장교육과정)
+       ========================================================================= -->
+  <section class="section-wrapper extension-section" id="extension">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="ext_tag">MISSIONARY EXTENSION</span>
+        <h2 class="section-title" data-i18n="nav_extension">선교사연장교육과정</h2>
+        <p class="section-subtitle" data-i18n="ext_subtitle">
+          본교 교수진이 선교 현장으로 직접 찾아가 1~2주 집중강의로 학문적·실천적 필요를 채워드립니다. (장학금 특전)
+        </p>
+      </div>
+
+      <div class="extension-regions">
+        <span><i class="fa-solid fa-location-dot"></i> 미국</span>
+        <span><i class="fa-solid fa-location-dot"></i> 캐나다</span>
+        <span><i class="fa-solid fa-location-dot"></i> 동남아시아</span>
+        <span><i class="fa-solid fa-location-dot"></i> 중동</span>
+        <span><i class="fa-solid fa-location-dot"></i> 유럽</span>
+        <span><i class="fa-solid fa-location-dot"></i> 중남미</span>
+        <span><i class="fa-solid fa-location-dot"></i> 아프리카</span>
+      </div>
+
+      <div class="extension-grid">
+        <div class="extension-card">
+          <div class="extension-badge">48 Credits</div>
+          <h3 data-i18n="sub_s7_2">선교학 문학석사</h3>
+          <p data-i18n="ext_ma_desc">구약·신약·조직·역사·선교신학 30과목(과목당 3학점)으로 구성된 현장 중심 석사과정입니다.</p>
+          <a href="#s7_2" class="program-link" data-info-page="s7_2">
+            <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
+            <i class="fa-solid fa-angle-right"></i>
+          </a>
+        </div>
+
+        <div class="extension-card">
+          <div class="extension-badge">90 Credits</div>
+          <h3 data-i18n="sub_s7_3">선교학 목회학석사</h3>
+          <p data-i18n="ext_mdiv_desc">원어(헬라어·히브리어)와 개혁신학·선교학 45과목으로 선교 현장의 목회 사역자를 양성합니다.</p>
+          <a href="#s7_3" class="program-link" data-info-page="s7_3">
+            <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
+            <i class="fa-solid fa-angle-right"></i>
+          </a>
+        </div>
+
+        <div class="extension-card">
+          <div class="extension-badge">45 Credits</div>
+          <h3 data-i18n="sub_s7_4">선교학 박사</h3>
+          <p data-i18n="ext_dmiss_desc">D.ICS / D.Miss · 온라인 4학기(학기당 3과목)와 5학기 논문학기로 완성하는 선교 전문 박사과정입니다.</p>
+          <a href="#s7_4" class="program-link" data-info-page="s7_4">
+            <span data-i18n="program_detail_btn">상세 커리큘럼 보기</span>
+            <i class="fa-solid fa-angle-right"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="section-quick-links">
+        <button type="button" class="btn btn-gold-outline" data-info-page="s7_1">
+          <i class="fa-solid fa-compass"></i>
+          <span data-i18n="sub_s7_1">선교사연장교육 과정 안내</span>
+        </button>
       </div>
     </div>
   </section>
@@ -489,11 +599,15 @@
               종교개혁자들과 청교도들의 성경 중심적 가르침과 거룩한 경건, 그리고 시공간을 초월하는 온라인 하이브리드 학습 시스템을 통해 여러분의 사역을 든든히 세워가십시오.
             </p>
           </div>
-          <div style="margin-top: 1.75rem;">
-            <a href="#mission" class="btn btn-outline">
+          <div style="margin-top: 1.75rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline" data-info-page="s1_1">
               <i class="fa-solid fa-book-open"></i>
-              <span data-i18n="pres_btn">총장 칼럼 & 저서 보기</span>
-            </a>
+              <span data-i18n="pres_btn">총장 환영 인사 전문 보기</span>
+            </button>
+            <button type="button" class="btn btn-outline" data-info-page="s2_2">
+              <i class="fa-solid fa-users"></i>
+              <span data-i18n="sub_s2_2">교수진</span>
+            </button>
           </div>
         </div>
       </div>
@@ -537,13 +651,17 @@
           언제 어디서나 수학할 수 있는 유연한 온·오프라인 하이브리드 시스템. 사우스웨스턴 리폼드 신학대학원에서 시작하십시오.
         </p>
         <div class="cta-btn-group">
-          <a href="mailto:admissions@srs.education" class="btn btn-primary" style="padding: 0.85rem 1.75rem;">
+          <button type="button" class="btn btn-primary" style="padding: 0.85rem 1.75rem;" data-info-page="s3_1">
             <i class="fa-solid fa-file-pen"></i>
-            <span data-i18n="cta_btn_apply">온라인 입학원서 접수</span>
-          </a>
-          <a href="mailto:info@srs.education" class="btn btn-gold-outline" style="padding: 0.85rem 1.75rem;">
+            <span data-i18n="sub_s3_1">신입생 모집요강</span>
+          </button>
+          <button type="button" class="btn btn-gold-outline" style="padding: 0.85rem 1.75rem;" data-info-page="s1_5">
+            <i class="fa-solid fa-credit-card"></i>
+            <span data-i18n="sub_s1_5">등록금 및 납부 방법</span>
+          </button>
+          <a href="mailto:srsadmissions@gmail.com" class="btn btn-gold-outline" style="padding: 0.85rem 1.75rem;">
             <i class="fa-solid fa-envelope"></i>
-            <span data-i18n="cta_btn_inquire">입학 상담 및 브로슈어 신청</span>
+            <span>srsadmissions@gmail.com</span>
           </a>
         </div>
       </div>
@@ -575,11 +693,12 @@
         <div>
           <h4 class="footer-heading" data-i18n="foot_links_title">빠른 링크</h4>
           <ul class="footer-links-list">
-            <li><a href="#about" data-i18n="nav_about_overview">학교 개요 및 이념</a></li>
-            <li><a href="#academics" data-i18n="nav_academics">학위 과정 안내</a></li>
-            <li><a href="#president" data-i18n="nav_about_president">총장 인사말</a></li>
-            <li><a href="#admissions" data-i18n="nav_admissions_guide">입학 지원 안내</a></li>
-            <li><a href="#" class="open-login-modal" data-i18n="top_portal">학생 포털 (LMS)</a></li>
+            <li><a href="#s1_1" data-info-page="s1_1" data-i18n="nav_about">학교 소개</a></li>
+            <li><a href="#s2_1" data-info-page="s2_1" data-i18n="nav_academics">대학원 과정</a></li>
+            <li><a href="#s7_1" data-info-page="s7_1" data-i18n="nav_extension">선교사연장교육과정</a></li>
+            <li><a href="#s3_1" data-info-page="s3_1" data-i18n="sub_s3_1">신입생 모집요강</a></li>
+            <li><a href="#s1_5" data-info-page="s1_5" data-i18n="sub_s1_5">등록 방법</a></li>
+            <li><a href="#" class="open-login-modal" data-i18n="top_portal">SRS 포털</a></li>
           </ul>
         </div>
 
@@ -595,11 +714,11 @@
           </div>
           <div class="footer-contact-item">
             <i class="fa-solid fa-phone footer-contact-icon"></i>
-            <span data-i18n="foot_phone">전화: (213) 381-0081 / (213) 500-1234</span>
+            <span data-i18n="foot_phone">전화: 213-322-4028</span>
           </div>
           <div class="footer-contact-item">
             <i class="fa-solid fa-envelope footer-contact-icon"></i>
-            <span data-i18n="foot_email">이메일: admissions@srs.education | info@srs.education</span>
+            <span data-i18n="foot_email">이메일: srsadmissions@gmail.com</span>
           </div>
         </div>
       </div>
@@ -1308,10 +1427,38 @@
     </div>
   </div>
 
+  <!-- =========================================================================
+       15. SRS Official Information Reader Modal (All 22 Migrated Pages)
+       ========================================================================= -->
+  <div class="modal-overlay" id="infoPageModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-card modal-card-wide info-modal-card">
+      <div class="modal-header">
+        <button class="modal-close-btn" id="closeInfoModalBtn" type="button" aria-label="Close Modal">&times;</button>
+        <div class="portal-modal-title-row">
+          <span class="portal-modal-icon"><i class="fa-solid fa-landmark"></i></span>
+          <div>
+            <h3 class="modal-title" id="infoModalTitle">Southwestern Reformed Seminary</h3>
+            <p class="modal-sub" id="infoModalSub">A Seminary for the 21st Century's Ministry and Missions</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="acad-tabs info-cat-tabs" id="infoCategoryTabs" role="tablist" aria-label="SRS Info Categories"></nav>
+
+      <div class="modal-body info-modal-body">
+        <div class="info-layout">
+          <aside class="info-sidebar" id="infoSidebarList"></aside>
+          <article class="info-article" id="infoArticleBody"></article>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/i18n.js"></script>
+  <script src="js/srs-content.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

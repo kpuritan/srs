@@ -220,6 +220,18 @@ document.addEventListener('DOMContentLoaded', () => {
   let adminEnrollments = [];
   let lastAdminNotice = null;
 
+  // Elements: SRS Official Info Reader Modal
+  const infoModal = document.getElementById('infoPageModal');
+  const closeInfoModalBtn = document.getElementById('closeInfoModalBtn');
+  const infoModalTitle = document.getElementById('infoModalTitle');
+  const infoModalSub = document.getElementById('infoModalSub');
+  const infoCategoryTabs = document.getElementById('infoCategoryTabs');
+  const infoSidebarList = document.getElementById('infoSidebarList');
+  const infoArticleBody = document.getElementById('infoArticleBody');
+
+  let activeInfoCategory = 'intro';
+  let activeInfoPageId = 's1_1';
+
   // Elements: Header & Portal Status
   const topPortalLink = document.getElementById('topPortalLink');
   const topPortalIcon = document.getElementById('topPortalIcon');
@@ -309,7 +321,8 @@ document.addEventListener('DOMContentLoaded', () => {
       (portalModal && portalModal.classList.contains('active')) ||
       (lmsModal && lmsModal.classList.contains('active')) ||
       (acadModal && acadModal.classList.contains('active')) ||
-      (adminModal && adminModal.classList.contains('active'));
+      (adminModal && adminModal.classList.contains('active')) ||
+      (infoModal && infoModal.classList.contains('active'));
     document.body.style.overflow = anyOpen ? 'hidden' : '';
   }
 
@@ -2011,6 +2024,325 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
+  // SRS Official Information Reader Modal (22 Migrated Pages)
+  // =========================================================================
+  function getCategoryLabel(cat) {
+    if (!cat) return '';
+    return cat.labelKey ? t(cat.labelKey) : cat.defaultLabel || '';
+  }
+
+  function getPageNavLabel(pageRef) {
+    if (!pageRef) return '';
+    return pageRef.labelKey ? t(pageRef.labelKey) : pageRef.label || '';
+  }
+
+  function renderInfoBlock(block) {
+    const frag = document.createDocumentFragment();
+    if (!block) return frag;
+
+    if (block.type === 'paragraphs' && Array.isArray(block.items)) {
+      block.items.forEach((text) => {
+        const p = document.createElement('p');
+        p.className = 'info-paragraph';
+        p.textContent = text;
+        frag.appendChild(p);
+      });
+    } else if (block.type === 'subheading') {
+      const h = document.createElement('h4');
+      h.className = 'info-subheading';
+      h.textContent = block.text || '';
+      frag.appendChild(h);
+    } else if (block.type === 'signature') {
+      const sig = document.createElement('div');
+      sig.className = 'info-signature';
+      const strong = document.createElement('strong');
+      strong.textContent = block.name || '';
+      const span = document.createElement('span');
+      span.textContent = block.role || '';
+      sig.append(strong, span);
+      frag.appendChild(sig);
+    } else if (block.type === 'callout') {
+      const box = document.createElement('div');
+      box.className = 'info-callout';
+      if (block.title) {
+        const h = document.createElement('h4');
+        h.textContent = block.title;
+        box.appendChild(h);
+      }
+      const p = document.createElement('p');
+      p.textContent = block.text || '';
+      box.appendChild(p);
+      frag.appendChild(box);
+    } else if (block.type === 'features' && Array.isArray(block.items)) {
+      const grid = document.createElement('div');
+      grid.className = 'info-feature-grid';
+      block.items.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'info-feature-card';
+        const head = document.createElement('div');
+        head.className = 'info-feature-head';
+        const icon = document.createElement('span');
+        icon.className = 'info-feature-icon';
+        icon.innerHTML = `<i class="${item.icon || 'fa-solid fa-star'}"></i>`;
+        const titleBox = document.createElement('div');
+        const tag = document.createElement('div');
+        tag.className = 'info-card-badge';
+        tag.textContent = item.tag || '';
+        const h = document.createElement('h4');
+        h.textContent = item.title || '';
+        titleBox.append(tag, h);
+        head.append(icon, titleBox);
+        const p = document.createElement('p');
+        p.textContent = item.text || '';
+        card.append(head, p);
+        grid.appendChild(card);
+      });
+      frag.appendChild(grid);
+    } else if (block.type === 'cards' && Array.isArray(block.items)) {
+      const grid = document.createElement('div');
+      grid.className = 'info-cards-grid';
+      block.items.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'info-detail-card';
+        if (item.badge) {
+          const badge = document.createElement('span');
+          badge.className = 'info-card-badge';
+          badge.textContent = item.badge;
+          card.appendChild(badge);
+        }
+        const h = document.createElement('h4');
+        h.textContent = item.title || '';
+        const p = document.createElement('p');
+        p.textContent = item.text || '';
+        card.append(h, p);
+        grid.appendChild(card);
+      });
+      frag.appendChild(grid);
+    } else if (block.type === 'faculty' && Array.isArray(block.departments)) {
+      block.departments.forEach((dept) => {
+        const sec = document.createElement('div');
+        sec.className = 'info-faculty-dept';
+        const h = document.createElement('h4');
+        h.className = 'info-faculty-dept-title';
+        h.textContent = dept.name || '';
+        sec.appendChild(h);
+
+        const grid = document.createElement('div');
+        grid.className = 'info-faculty-grid';
+        (dept.members || []).forEach((m) => {
+          const card = document.createElement('div');
+          card.className = 'info-faculty-card';
+          const avatar = document.createElement('div');
+          avatar.className = 'info-faculty-avatar';
+          avatar.textContent = (m.name || 'S').trim().charAt(0);
+          const info = document.createElement('div');
+          info.className = 'info-faculty-info';
+          const h5 = document.createElement('h5');
+          h5.textContent = m.name || '';
+          const role = document.createElement('div');
+          role.className = 'info-faculty-role';
+          role.textContent = m.role || '';
+          const ul = document.createElement('ul');
+          (m.credentials || []).forEach((c) => {
+            const li = document.createElement('li');
+            li.textContent = c;
+            ul.appendChild(li);
+          });
+          info.append(h5, role, ul);
+          card.append(avatar, info);
+          grid.appendChild(card);
+        });
+        sec.appendChild(grid);
+        frag.appendChild(sec);
+      });
+    } else if (block.type === 'courseGroups' && Array.isArray(block.groups)) {
+      block.groups.forEach((g) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'info-course-group';
+        const h = document.createElement('h4');
+        h.className = 'info-course-group-title';
+        h.textContent = g.title || '';
+        wrap.appendChild(h);
+        if (g.meta) {
+          const meta = document.createElement('p');
+          meta.className = 'info-course-group-meta';
+          meta.textContent = g.meta;
+          wrap.appendChild(meta);
+        }
+        const grid = document.createElement('div');
+        grid.className = 'info-course-grid';
+        (g.courses || []).forEach((cname) => {
+          const chip = document.createElement('div');
+          chip.className = 'info-course-chip';
+          chip.textContent = cname;
+          grid.appendChild(chip);
+        });
+        wrap.appendChild(grid);
+        frag.appendChild(wrap);
+      });
+    } else if (block.type === 'table' && Array.isArray(block.headers) && Array.isArray(block.rows)) {
+      if (block.title) {
+        const h = document.createElement('h4');
+        h.className = 'info-subheading';
+        h.style.marginTop = '0.25rem';
+        h.textContent = block.title;
+        frag.appendChild(h);
+      }
+      const wrap = document.createElement('div');
+      wrap.className = 'acad-table-wrap';
+      wrap.style.marginBottom = '1rem';
+      const table = document.createElement('table');
+      table.className = 'acad-table';
+      const thead = document.createElement('thead');
+      const headTr = document.createElement('tr');
+      block.headers.forEach((ht) => {
+        const th = document.createElement('th');
+        th.textContent = ht;
+        headTr.appendChild(th);
+      });
+      thead.appendChild(headTr);
+      const tbody = document.createElement('tbody');
+      block.rows.forEach((row) => {
+        const tr = document.createElement('tr');
+        row.forEach((cell) => {
+          const td = document.createElement('td');
+          td.textContent = cell;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.append(thead, tbody);
+      wrap.appendChild(table);
+      frag.appendChild(wrap);
+      if (block.note) {
+        const np = document.createElement('p');
+        np.className = 'info-course-group-meta';
+        np.textContent = block.note;
+        frag.appendChild(np);
+      }
+    } else if (block.type === 'list' && Array.isArray(block.items)) {
+      const list = document.createElement(block.ordered ? 'ol' : 'ul');
+      list.className = 'info-list';
+      block.items.forEach((text) => {
+        const li = document.createElement('li');
+        li.textContent = text;
+        list.appendChild(li);
+      });
+      frag.appendChild(list);
+    } else if (block.type === 'links' && Array.isArray(block.items)) {
+      const row = document.createElement('div');
+      row.className = 'info-links-row';
+      block.items.forEach((item) => {
+        const url = String(item.url || '').trim();
+        if (!/^https?:\/\/|^mailto:/i.test(url)) return;
+        const a = document.createElement('a');
+        a.href = url;
+        if (!/^mailto:/i.test(url)) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        }
+        a.className = 'btn btn-primary';
+        a.innerHTML = `<i class="${item.icon || 'fa-solid fa-link'}"></i>`;
+        const span = document.createElement('span');
+        span.textContent = item.label || url;
+        a.appendChild(span);
+        row.appendChild(a);
+      });
+      frag.appendChild(row);
+    }
+
+    return frag;
+  }
+
+  function renderInfoModal(pageId) {
+    const content = window.SRS_CONTENT;
+    if (!content || !content.pages) return;
+    const page = content.pages[pageId] || content.pages.s1_1;
+    if (!page) return;
+    activeInfoPageId = pageId in content.pages ? pageId : 's1_1';
+
+    // Determine active category (preserve current category if shared page like s1_5/s1_4 belongs to it)
+    const curCatObj = content.categories.find((c) => c.id === activeInfoCategory);
+    if (!curCatObj || !curCatObj.pages.some((p) => p.id === activeInfoPageId)) {
+      activeInfoCategory = page.category || 'intro';
+    }
+    const catObj = content.categories.find((c) => c.id === activeInfoCategory) || content.categories[0];
+
+    if (infoModalTitle) infoModalTitle.textContent = getCategoryLabel(catObj);
+    if (infoModalSub) infoModalSub.textContent = page.title || '';
+
+    // Render 4 top category tabs
+    if (infoCategoryTabs) {
+      infoCategoryTabs.innerHTML = '';
+      content.categories.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `acad-tab${cat.id === activeInfoCategory ? ' active' : ''}`;
+        btn.textContent = getCategoryLabel(cat);
+        btn.addEventListener('click', () => {
+          activeInfoCategory = cat.id;
+          renderInfoModal(cat.defaultPage);
+        });
+        infoCategoryTabs.appendChild(btn);
+      });
+    }
+
+    // Render left sidebar submenu
+    if (infoSidebarList) {
+      infoSidebarList.innerHTML = '';
+      catObj.pages.forEach((pRef) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `info-nav-item${pRef.id === activeInfoPageId ? ' active' : ''}`;
+        btn.textContent = getPageNavLabel(pRef);
+        btn.addEventListener('click', () => {
+          renderInfoModal(pRef.id);
+        });
+        infoSidebarList.appendChild(btn);
+      });
+    }
+
+    // Render article body
+    if (infoArticleBody) {
+      infoArticleBody.innerHTML = '';
+      if (page.badge) {
+        const badge = document.createElement('span');
+        badge.className = 'info-article-badge';
+        badge.textContent = page.badge;
+        infoArticleBody.appendChild(badge);
+      }
+      const h3 = document.createElement('h3');
+      h3.className = 'info-article-title';
+      h3.textContent = page.title || '';
+      infoArticleBody.appendChild(h3);
+      if (page.subtitle) {
+        const sub = document.createElement('p');
+        sub.className = 'info-article-sub';
+        sub.textContent = page.subtitle;
+        infoArticleBody.appendChild(sub);
+      }
+      (page.blocks || []).forEach((block) => {
+        infoArticleBody.appendChild(renderInfoBlock(block));
+      });
+      infoArticleBody.scrollTop = 0;
+    }
+  }
+
+  function openInfoModal(pageId, preferredCategory = null) {
+    if (!infoModal || !window.SRS_CONTENT) return;
+    if (preferredCategory) activeInfoCategory = preferredCategory;
+    renderInfoModal(pageId);
+    infoModal.classList.add('active');
+    syncBodyScrollLock();
+  }
+
+  function closeInfoModal() {
+    if (!infoModal) return;
+    infoModal.classList.remove('active');
+    syncBodyScrollLock();
+  }
+
+  // =========================================================================
   // Role Resolution & UI Synchronization
   // =========================================================================
   async function resolveUserProfile(user) {
@@ -2180,6 +2512,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       renderAdminAll();
     }
+    if (infoModal && infoModal.classList.contains('active')) {
+      renderInfoModal(activeInfoPageId);
+    }
   }
 
   async function applyAuthState(session) {
@@ -2306,6 +2641,32 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
   if (closeAdminModalBtn) closeAdminModalBtn.addEventListener('click', closeAdminModal);
+  if (closeInfoModalBtn) closeInfoModalBtn.addEventListener('click', closeInfoModal);
+  if (infoModal) {
+    infoModal.addEventListener('click', (e) => {
+      if (e.target === infoModal) closeInfoModal();
+    });
+  }
+  document.querySelectorAll('[data-info-page]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      const pageId = el.getAttribute('data-info-page');
+      const navItem = el.closest('.nav-item');
+      let prefCat = null;
+      if (navItem) {
+        const topLink = navItem.querySelector('[data-i18n]');
+        const k = topLink ? topLink.getAttribute('data-i18n') : '';
+        if (k === 'nav_about') prefCat = 'intro';
+        else if (k === 'nav_academics') prefCat = 'graduate';
+        else if (k === 'nav_extension') prefCat = 'extension';
+        else if (k === 'nav_admissions') prefCat = 'admissions';
+      }
+      if (mainNav && mainNav.classList.contains('mobile-active')) {
+        mainNav.classList.remove('mobile-active');
+      }
+      openInfoModal(pageId, prefCat);
+    });
+  });
   if (adminModal) {
     adminModal.addEventListener('click', (e) => {
       if (e.target === adminModal) closeAdminModal();
@@ -2719,7 +3080,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (adminModal && adminModal.classList.contains('active')) {
+      if (infoModal && infoModal.classList.contains('active')) {
+        closeInfoModal();
+      } else if (adminModal && adminModal.classList.contains('active')) {
         closeAdminModal();
       } else if (acadModal && acadModal.classList.contains('active')) {
         closeAcademicModal();
