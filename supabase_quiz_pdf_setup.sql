@@ -120,7 +120,7 @@ set summary_pdf_url = 'docs/acts-01-summary.pdf'
 where (summary_pdf_url is null or summary_pdf_url = '')
   and (title ilike '%사도행전%1%' or embed_url ilike '%f02dddb7%');
 
-insert into public.lecture_quizzes (lecture_id, title, pass_score, questions)
+insert into public.lecture_quizzes (lecture_id, title, pass_score, questions, updated_at)
 select
   l.id,
   '사도행전 1강 퀴즈: 그리스도의 핵심사역 (행 1:1–3)',
