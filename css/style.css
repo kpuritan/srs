@@ -3950,6 +3950,50 @@ button.admin-kpi-card:hover {
   color: var(--primary-navy);
 }
 
+.admin-caption-box {
+  margin-top: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.admin-caption-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--primary-navy);
+}
+
+.admin-caption-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.admin-caption-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--slate-dark);
+  cursor: pointer;
+}
+
+.admin-caption-chip input[type="checkbox"] {
+  accent-color: var(--primary-navy);
+}
+
 /* Admin Quiz & PDF Editor */
 .admin-quiz-section {
   margin-top: 1.5rem;

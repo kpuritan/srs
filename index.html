@@ -1486,6 +1486,19 @@
                     <div class="admin-progress-fill" id="adminUploadProgressFill" style="width: 0%;"></div>
                   </div>
                 </div>
+
+                <div class="admin-caption-box" id="adminCaptionOptions">
+                  <span class="admin-caption-label">
+                    <i class="fa-solid fa-closed-captioning"></i>
+                    <span data-i18n="admin_caption_title">자동 자막 생성 (선택)</span>
+                  </span>
+                  <div class="admin-caption-pills">
+                    <label class="admin-caption-chip"><input type="checkbox" name="adminCaptionLang" value="ko" checked> 한국어</label>
+                    <label class="admin-caption-chip"><input type="checkbox" name="adminCaptionLang" value="en" checked> English</label>
+                    <label class="admin-caption-chip"><input type="checkbox" name="adminCaptionLang" value="ja"> 日本語</label>
+                    <label class="admin-caption-chip"><input type="checkbox" name="adminCaptionLang" value="es"> Español</label>
+                  </div>
+                </div>
               </div>
 
               <input type="text" id="adminLectureUrl" class="form-input hidden" placeholder="Bunny Embed 주소 또는 <iframe> 코드 붙여넣기" data-i18n-placeholder="lms_lecture_url_ph">

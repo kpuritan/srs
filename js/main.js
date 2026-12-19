@@ -4607,6 +4607,24 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             adminLectures.push(data);
+
+            // Trigger optional auto-captions in Bunny Stream
+            const selectedCaptions = Array.from(
+              document.querySelectorAll('input[name="adminCaptionLang"]:checked')
+            ).map((el) => el.value);
+            if (selectedCaptions.length > 0) {
+              try {
+                await supabaseClient.functions.invoke('bunny-upload-init', {
+                  body: {
+                    action: 'transcribe',
+                    videoId: initData.videoId,
+                    sourceLanguage: 'ko',
+                    targetLanguages: selectedCaptions
+                  }
+                });
+              } catch (_) {}
+            }
+
             adminLectureForm.reset();
             resetAdminUploadFileUI();
             if (adminLectureCourseSelect) adminLectureCourseSelect.value = courseId;

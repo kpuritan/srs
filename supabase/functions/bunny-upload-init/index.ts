@@ -89,6 +89,47 @@ Deno.serve(async (req) => {
     }
 
     const payload = await req.json().catch(() => ({}));
+    const action = String(payload?.action || 'init').trim();
+
+    // Optional Action 2: Trigger Bunny Stream Auto-Captions (Transcribe)
+    if (action === 'transcribe') {
+      const videoId = String(payload?.videoId || '').trim();
+      if (!videoId) {
+        return jsonResponse({ error: 'videoId is required' }, 400);
+      }
+      const sourceLanguage = String(payload?.sourceLanguage || 'ko').trim() || 'ko';
+      const rawTargets = Array.isArray(payload?.targetLanguages) ? payload.targetLanguages : [];
+      const targetLanguages = rawTargets
+        .map((c: unknown) => String(c || '').trim().toLowerCase())
+        .filter((c: string) => /^[a-z]{2}$/.test(c));
+
+      const trRes = await fetch(
+        `https://video.bunnycdn.com/library/${encodeURIComponent(libraryId)}/videos/${encodeURIComponent(videoId)}/transcribe`,
+        {
+          method: 'POST',
+          headers: {
+            AccessKey: apiKey,
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            sourceLanguage,
+            targetLanguages
+          })
+        }
+      );
+
+      if (!trRes.ok) {
+        const errText = await trRes.text().catch(() => '');
+        return jsonResponse(
+          { error: `Bunny transcribe failed (${trRes.status}): ${errText}` },
+          502
+        );
+      }
+
+      return jsonResponse({ ok: true, videoId, targetLanguages });
+    }
+
     const title = String(payload?.title || '').trim();
     if (!title) {
       return jsonResponse({ error: 'Lecture title is required' }, 400);

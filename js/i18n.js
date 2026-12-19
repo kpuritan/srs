@@ -419,7 +419,8 @@
     admin_upload_done: "영상 업로드와 강의 등록이 완료되었습니다! (Bunny 인코딩에 1~3분 걸릴 수 있습니다)",
     admin_upload_canceled: "업로드가 취소되었습니다.",
     admin_upload_edge_missing: "직접 업로드를 사용하려면 Supabase Edge Functions에 bunny-upload-init 함수와 Bunny API 키를 먼저 설정해 주세요.",
-    admin_upload_submit_btn: "영상 업로드 및 강의 등록"
+    admin_upload_submit_btn: "영상 업로드 및 강의 등록",
+    admin_caption_title: "자동 자막 생성 (선택)"
   },
 
   en: {
@@ -842,7 +843,8 @@
     admin_upload_done: "Video uploaded and lecture added! (Bunny encoding may take 1-3 minutes)",
     admin_upload_canceled: "Upload canceled.",
     admin_upload_edge_missing: "Deploy the bunny-upload-init Edge Function and Bunny API secrets in Supabase first.",
-    admin_upload_submit_btn: "Upload & Save Lecture"
+    admin_upload_submit_btn: "Upload & Save Lecture",
+    admin_caption_title: "Auto Captions (Optional)"
   },
 
   ja: {
@@ -1265,7 +1267,8 @@
     admin_upload_done: "動画のアップロードと講義登録が完了しました！(変換に1〜3分かかる場合があります)",
     admin_upload_canceled: "アップロードをキャンセルしました。",
     admin_upload_edge_missing: "直接アップロードには Supabase Edge Functions に bunny-upload-init と Bunny API キーの設定が必要です。",
-    admin_upload_submit_btn: "動画アップロード・登録"
+    admin_upload_submit_btn: "動画アップロード・登録",
+    admin_caption_title: "自動字幕生成 (任意)"
   },
 
   es: {
@@ -1688,7 +1691,8 @@
     admin_upload_done: "¡Video subido y clase registrada! (La codificación puede tardar 1-3 min)",
     admin_upload_canceled: "Subida cancelada.",
     admin_upload_edge_missing: "Configure primero la función bunny-upload-init y las claves de Bunny en Supabase Edge Functions.",
-    admin_upload_submit_btn: "Subir y Guardar Clase"
+    admin_upload_submit_btn: "Subir y Guardar Clase",
+    admin_caption_title: "Subtítulos Automáticos (Opcional)"
   }
 };
 
