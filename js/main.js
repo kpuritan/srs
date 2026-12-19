@@ -121,6 +121,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const lmsPlayerProgressFill = document.getElementById('lmsPlayerProgressFill');
   const lmsSpeedControls = document.getElementById('lmsSpeedControls');
   const lmsPdfBtn = document.getElementById('lmsPdfBtn');
+  const lmsPdfSplitPanel = document.getElementById('lmsPdfSplitPanel');
+  const lmsPdfSplitTitle = document.getElementById('lmsPdfSplitTitle');
+  const lmsPdfSplitBackBtn = document.getElementById('lmsPdfSplitBackBtn');
+  const lmsPdfSplitDownloadLink = document.getElementById('lmsPdfSplitDownloadLink');
+  const lmsPdfSplitFrame = document.getElementById('lmsPdfSplitFrame');
   const lmsQuizBtn = document.getElementById('lmsQuizBtn');
   const lmsQuizBtnIcon = document.getElementById('lmsQuizBtnIcon');
   const lmsQuizBtnText = document.getElementById('lmsQuizBtnText');
@@ -295,6 +300,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentPlaybackState = { seconds: 0, duration: 0, dirty: false };
   let lastProgressSaveTs = 0;
   let isMindmapOpen = false;
+  let isPdfSplitOpen = false;
+  let currentSplitPdfSrc = '';
 
   // Elements: Academic Information System Modal
   const acadModal = document.getElementById('academicSystemModal');
@@ -836,6 +843,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const pdfUrl = getLecturePdfUrl(lecture);
     lmsPdfBtn.disabled = !pdfUrl;
+    if (!pdfUrl && isPdfSplitOpen) {
+      setPdfSplitMode(false);
+    } else {
+      syncPdfBtnUI();
+    }
 
     const quiz = getLectureQuiz(lecture);
     const prog = lmsMyProgress[lecture.id] || {};
@@ -1126,16 +1138,59 @@ document.addEventListener('DOMContentLoaded', () => {
     updateStudyActionsUI(activeQuizLecture);
   }
 
+  function buildInlinePdfSrc(url) {
+    if (!url) return '';
+    return url.includes('#') ? url : `${url}#navpanes=0&view=FitH`;
+  }
+
+  function syncPdfBtnUI() {
+    if (!lmsPdfBtn) return;
+    lmsPdfBtn.classList.toggle('active-split', isPdfSplitOpen);
+    const icon = lmsPdfBtn.querySelector('i');
+    const span = lmsPdfBtn.querySelector('span');
+    if (icon) {
+      icon.className = isPdfSplitOpen ? 'fa-solid fa-arrow-left' : 'fa-solid fa-file-pdf';
+    }
+    if (span) {
+      span.textContent = isPdfSplitOpen ? t('lms_pdf_back_btn') : t('lms_summary_pdf_btn');
+    }
+  }
+
+  function setPdfSplitMode(open, lecture = null) {
+    if (!open) {
+      isPdfSplitOpen = false;
+      currentSplitPdfSrc = '';
+      if (lmsClassroomLayout) lmsClassroomLayout.classList.remove('pdf-split-mode');
+      if (lmsPdfSplitPanel) lmsPdfSplitPanel.classList.add('hidden');
+      if (lmsPdfSplitFrame) lmsPdfSplitFrame.src = '';
+      syncPdfBtnUI();
+      return;
+    }
+
+    const targetLecture = lecture || lmsLectures.find((l) => l.id === activeLectureId);
+    const pdfUrl = getLecturePdfUrl(targetLecture);
+    if (!targetLecture || !pdfUrl) {
+      setPdfSplitMode(false);
+      return;
+    }
+
+    isPdfSplitOpen = true;
+    if (lmsClassroomLayout) lmsClassroomLayout.classList.add('pdf-split-mode');
+    if (lmsPdfSplitPanel) lmsPdfSplitPanel.classList.remove('hidden');
+    if (lmsPdfSplitTitle) {
+      lmsPdfSplitTitle.textContent = `${targetLecture.title} · ${t('lms_summary_pdf_btn')}`;
+    }
+    if (lmsPdfSplitDownloadLink) lmsPdfSplitDownloadLink.href = pdfUrl;
+    const inlineSrc = buildInlinePdfSrc(pdfUrl);
+    if (lmsPdfSplitFrame && currentSplitPdfSrc !== inlineSrc) {
+      lmsPdfSplitFrame.src = inlineSrc;
+      currentSplitPdfSrc = inlineSrc;
+    }
+    syncPdfBtnUI();
+  }
+
   function openPdfModal(lecture) {
-    if (!pdfModal || !lecture) return;
-    const pdfUrl = getLecturePdfUrl(lecture);
-    if (!pdfUrl) return;
-    if (pdfModalTitle) pdfModalTitle.textContent = `${lecture.title} · ${t('lms_summary_pdf_btn')}`;
-    if (pdfModalSub) pdfModalSub.textContent = t('pdf_modal_sub');
-    if (pdfExternalLink) pdfExternalLink.href = pdfUrl;
-    if (pdfViewerFrame) pdfViewerFrame.src = pdfUrl;
-    pdfModal.classList.add('active');
-    syncBodyScrollLock();
+    setPdfSplitMode(true, lecture);
   }
 
   function closePdfModal() {
@@ -1441,6 +1496,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (lmsPlayerEmpty) lmsPlayerEmpty.classList.remove('hidden');
       if (lmsNowPlayingTitle) lmsNowPlayingTitle.textContent = t('lms_ready_to_play');
+      if (isPdfSplitOpen) setPdfSplitMode(false);
       updateNowPlayingProgressUI(null);
       return;
     }
@@ -1451,6 +1507,14 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (lmsVideoFrameEl) {
       lmsVideoFrameEl.classList.remove('hidden');
       updateNowPlayingProgressUI(lecture);
+    }
+
+    if (isPdfSplitOpen) {
+      if (getLecturePdfUrl(lecture)) {
+        setPdfSplitMode(true, lecture);
+      } else {
+        setPdfSplitMode(false);
+      }
     }
 
     if (lmsNowPlayingTitle) {
@@ -1590,6 +1654,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function setMindmapMode(open) {
     isMindmapOpen = Boolean(open);
+    if (isMindmapOpen && isPdfSplitOpen) {
+      setPdfSplitMode(false);
+    }
     if (lmsMindmapView) lmsMindmapView.classList.toggle('hidden', !isMindmapOpen);
     if (lmsClassroomLayout) lmsClassroomLayout.classList.toggle('hidden', isMindmapOpen);
     if (toggleLmsMindmapBtn) {
@@ -1888,6 +1955,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function closeLmsModal() {
     if (!lmsModal) return;
+    setPdfSplitMode(false);
     teardownLmsPlayer();
     lmsModal.classList.remove('active');
     if (lmsAddCourseForm) lmsAddCourseForm.classList.add('hidden');
@@ -4153,7 +4221,13 @@ document.addEventListener('DOMContentLoaded', () => {
   if (lmsPdfBtn) {
     lmsPdfBtn.addEventListener('click', () => {
       const lecture = lmsLectures.find((l) => l.id === activeLectureId);
-      if (lecture) openPdfModal(lecture);
+      if (!lecture) return;
+      setPdfSplitMode(!isPdfSplitOpen, lecture);
+    });
+  }
+  if (lmsPdfSplitBackBtn) {
+    lmsPdfSplitBackBtn.addEventListener('click', () => {
+      setPdfSplitMode(false);
     });
   }
   if (lmsQuizBtn) {

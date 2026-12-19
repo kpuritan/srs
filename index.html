@@ -1074,6 +1074,27 @@
 
             <div class="lms-lecture-list" id="lmsLectureList"></div>
           </aside>
+
+          <!-- Split Study Mode: Right Scrollable Summary PDF Panel -->
+          <aside class="lms-pdf-split-panel hidden" id="lmsPdfSplitPanel" aria-label="Summary PDF Panel">
+            <div class="lms-pdf-split-header">
+              <div class="lms-pdf-split-title-wrap">
+                <i class="fa-solid fa-file-pdf"></i>
+                <h4 id="lmsPdfSplitTitle" data-i18n="lms_summary_pdf_btn">핵심 요약 PDF</h4>
+              </div>
+              <div class="lms-pdf-split-actions">
+                <a href="#" target="_blank" rel="noopener noreferrer" download class="btn btn-outline lms-mini-btn" id="lmsPdfSplitDownloadLink">
+                  <i class="fa-solid fa-download"></i>
+                  <span data-i18n="lms_pdf_download_btn">PDF 저장</span>
+                </a>
+                <button type="button" class="btn lms-pdf-back-btn" id="lmsPdfSplitBackBtn">
+                  <i class="fa-solid fa-arrow-left"></i>
+                  <span data-i18n="lms_pdf_back_btn">되돌아가기</span>
+                </button>
+              </div>
+            </div>
+            <iframe id="lmsPdfSplitFrame" class="lms-pdf-split-frame" title="Lecture Summary PDF"></iframe>
+          </aside>
         </div>
       </div>
     </div>

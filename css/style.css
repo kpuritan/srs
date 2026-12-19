@@ -1644,6 +1644,120 @@ img {
   min-height: 0;
 }
 
+.lms-layout.pdf-split-mode {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+}
+
+.lms-layout.pdf-split-mode .lms-sidebar,
+.lms-layout.pdf-split-mode .lms-playlist-panel {
+  display: none;
+}
+
+.lms-layout.pdf-split-mode .lms-main {
+  padding: 1.15rem 1.35rem;
+}
+
+/* Inline Split Study Mode: Right Scrollable PDF Panel */
+.lms-pdf-split-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #FFFFFF;
+  border-left: 2px solid var(--accent-gold);
+}
+
+.lms-pdf-split-panel.hidden {
+  display: none;
+}
+
+.lms-pdf-split-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  padding: 0.78rem 1rem;
+  background: #F8FAFC;
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.lms-pdf-split-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.lms-pdf-split-title-wrap i {
+  color: #DC2626;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.lms-pdf-split-title-wrap h4 {
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  color: var(--primary-navy);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lms-pdf-split-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.lms-pdf-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--primary-navy);
+  color: #FFFFFF;
+  border: 1.5px solid var(--primary-navy);
+  padding: 0.42rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+
+.lms-pdf-back-btn:hover {
+  background: var(--accent-gold);
+  border-color: var(--accent-gold);
+  color: var(--deep-blue);
+}
+
+.lms-pdf-split-frame {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: none;
+  display: block;
+  background: #334155;
+}
+
+@media (max-width: 1024px) {
+  .lms-layout.pdf-split-mode {
+    grid-template-columns: 1fr;
+    flex: none;
+  }
+  .lms-layout.pdf-split-mode .lms-pdf-split-panel {
+    border-left: none;
+    border-top: 2px solid var(--accent-gold);
+    height: 62vh;
+    min-height: 420px;
+  }
+}
+
 /* Column 1: Course Folders Sidebar */
 .lms-sidebar {
   background: #F8FAFC;
@@ -2106,6 +2220,19 @@ img {
   color: var(--deep-blue);
   border-color: #E7C986;
   transform: translateY(-1px);
+}
+
+.lms-pdf-btn.active-split {
+  background: #FFFFFF;
+  color: var(--primary-navy);
+  border-color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.25);
+}
+
+.lms-pdf-btn.active-split:hover:not(:disabled) {
+  background: #E7C986;
+  color: var(--deep-blue);
+  border-color: #E7C986;
 }
 
 .lms-pdf-btn:disabled {
