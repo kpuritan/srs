@@ -37,7 +37,7 @@
           <i class="fa-solid fa-book-bible"></i>
           <span data-i18n="top_library">도서관</span>
         </a>
-        <a href="#calendar" class="top-link">
+        <a href="#calendar" class="top-link" id="topCalendarLink">
           <i class="fa-regular fa-calendar-days"></i>
           <span data-i18n="top_calendar">학사 일정</span>
         </a>
@@ -907,6 +907,249 @@
             <div class="lms-lecture-list" id="lmsLectureList"></div>
           </main>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       13. Academic Information System Modal (6 Clean Tabs)
+       ========================================================================= -->
+  <div class="modal-overlay" id="academicSystemModal" role="dialog" aria-modal="true" aria-labelledby="acadModalTitle">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <button class="modal-close-btn" id="closeAcadModalBtn" type="button" aria-label="Close Modal">&times;</button>
+        <div class="portal-modal-title-row">
+          <span class="portal-modal-icon"><i class="fa-solid fa-id-card-clip"></i></span>
+          <div>
+            <h3 class="modal-title" id="acadModalTitle" data-i18n="quick_records">학사정보 시스템</h3>
+            <p class="modal-sub" data-i18n="acad_modal_sub">공지사항 · 학사일정 · 자료실 · 원우 · 수업 · 성적 · 학적</p>
+          </div>
+          <span class="role-badge role-student lms-header-role" id="acadRoleBadge"></span>
+        </div>
+      </div>
+
+      <!-- 6-Tab Navigation Bar -->
+      <nav class="acad-tabs" role="tablist" aria-label="Academic System Tabs">
+        <button type="button" class="acad-tab active" data-acad-tab="notice" role="tab" aria-selected="true">
+          <i class="fa-solid fa-bullhorn"></i>
+          <span data-i18n="acad_tab_notice">공지사항</span>
+        </button>
+        <button type="button" class="acad-tab" data-acad-tab="calendar" role="tab" aria-selected="false">
+          <i class="fa-regular fa-calendar-days"></i>
+          <span data-i18n="acad_tab_calendar">학사일정</span>
+        </button>
+        <button type="button" class="acad-tab" data-acad-tab="community" role="tab" aria-selected="false">
+          <i class="fa-solid fa-comments"></i>
+          <span data-i18n="acad_tab_community">자료실 · 원우 · Q&amp;A</span>
+        </button>
+        <button type="button" class="acad-tab" data-acad-tab="enrollment" role="tab" aria-selected="false">
+          <i class="fa-solid fa-book-open-reader"></i>
+          <span data-i18n="acad_tab_enrollment">수업 · 수강</span>
+        </button>
+        <button type="button" class="acad-tab" data-acad-tab="grades" role="tab" aria-selected="false">
+          <i class="fa-solid fa-award"></i>
+          <span data-i18n="acad_tab_grades">성적 · 논문</span>
+        </button>
+        <button type="button" class="acad-tab" data-acad-tab="record" role="tab" aria-selected="false">
+          <i class="fa-solid fa-user-check"></i>
+          <span data-i18n="acad_tab_record">학적</span>
+        </button>
+      </nav>
+
+      <div class="modal-body acad-modal-body">
+        <div class="auth-alert hidden" id="acadMessage" role="alert"></div>
+
+        <!-- Tab 1: Notice -->
+        <section class="acad-tab-panel" id="acadTab-notice">
+          <div class="acad-toolbar">
+            <h4 class="acad-section-title" data-i18n="acad_tab_notice">공지사항</h4>
+            <button type="button" class="btn btn-primary lms-mini-btn hidden" id="toggleNoticeFormBtn" data-min-role="faculty">
+              <i class="fa-solid fa-plus"></i>
+              <span data-i18n="acad_notice_add_btn">새 공지 작성</span>
+            </button>
+          </div>
+          <form id="acadNoticeForm" class="acad-inline-form hidden" data-min-role="faculty">
+            <input type="text" id="acadNoticeTitle" class="form-input" placeholder="공지 제목" data-i18n-placeholder="acad_post_title_ph" required>
+            <textarea id="acadNoticeContent" class="form-input acad-textarea" rows="3" placeholder="공지 내용을 입력하세요" data-i18n-placeholder="acad_post_content_ph" required></textarea>
+            <input type="url" id="acadNoticeUrl" class="form-input" placeholder="첨부/참고 링크 (선택, https://...)" data-i18n-placeholder="acad_post_url_ph">
+            <div class="acad-form-actions">
+              <button type="submit" class="btn btn-primary lms-mini-btn" data-i18n="acad_save_btn">저장</button>
+            </div>
+          </form>
+          <div class="acad-post-list" id="acadNoticeList"></div>
+        </section>
+
+        <!-- Tab 2: Academic Calendar -->
+        <section class="acad-tab-panel hidden" id="acadTab-calendar">
+          <div class="acad-toolbar">
+            <h4 class="acad-section-title" data-i18n="acad_tab_calendar">학사일정</h4>
+            <button type="button" class="btn btn-primary lms-mini-btn hidden" id="toggleCalendarFormBtn" data-min-role="faculty">
+              <i class="fa-solid fa-plus"></i>
+              <span data-i18n="acad_calendar_add_btn">일정 추가</span>
+            </button>
+          </div>
+          <form id="acadCalendarForm" class="acad-inline-form hidden" data-min-role="faculty">
+            <input type="text" id="acadCalendarDate" class="form-input" placeholder="날짜 또는 기간 (예: 2026-09-07)" data-i18n-placeholder="acad_calendar_date_ph" required>
+            <input type="text" id="acadCalendarTitle" class="form-input" placeholder="일정 제목" data-i18n-placeholder="acad_post_title_ph" required>
+            <textarea id="acadCalendarContent" class="form-input acad-textarea" rows="2" placeholder="세부 안내 (선택)" data-i18n-placeholder="acad_post_content_ph"></textarea>
+            <div class="acad-form-actions">
+              <button type="submit" class="btn btn-primary lms-mini-btn" data-i18n="acad_save_btn">저장</button>
+            </div>
+          </form>
+          <div class="acad-post-list" id="acadCalendarList"></div>
+        </section>
+
+        <!-- Tab 3: Community (Resources / Fellowship / Q&A) -->
+        <section class="acad-tab-panel hidden" id="acadTab-community">
+          <div class="acad-toolbar acad-toolbar-wrap">
+            <div class="acad-sub-pills" id="acadCommunityFilter">
+              <button type="button" class="lms-cat-pill active" data-comm-filter="ALL" data-i18n="lms_cat_all">전체</button>
+              <button type="button" class="lms-cat-pill" data-comm-filter="resource" data-i18n="acad_board_resource">학사자료실</button>
+              <button type="button" class="lms-cat-pill" data-comm-filter="fellowship" data-i18n="acad_board_fellowship">원우게시판</button>
+              <button type="button" class="lms-cat-pill" data-comm-filter="qna" data-i18n="acad_board_qna">Q&amp;A</button>
+            </div>
+            <button type="button" class="btn btn-primary lms-mini-btn" id="toggleCommunityFormBtn">
+              <i class="fa-solid fa-pen"></i>
+              <span data-i18n="acad_write_btn">글쓰기</span>
+            </button>
+          </div>
+          <form id="acadCommunityForm" class="acad-inline-form hidden">
+            <select id="acadCommunityBoard" class="form-input">
+              <option value="fellowship" data-i18n="acad_board_fellowship">원우게시판</option>
+              <option value="qna" data-i18n="acad_board_qna">Q&amp;A</option>
+              <option value="resource" class="hidden" data-min-role="faculty" data-i18n="acad_board_resource">학사자료실</option>
+            </select>
+            <input type="text" id="acadCommunityTitle" class="form-input" placeholder="제목" data-i18n-placeholder="acad_post_title_ph" required>
+            <textarea id="acadCommunityContent" class="form-input acad-textarea" rows="3" placeholder="내용을 입력하세요" data-i18n-placeholder="acad_post_content_ph" required></textarea>
+            <input type="url" id="acadCommunityUrl" class="form-input" placeholder="첨부/참고 링크 (선택, https://...)" data-i18n-placeholder="acad_post_url_ph">
+            <div class="acad-form-actions">
+              <button type="submit" class="btn btn-primary lms-mini-btn" data-i18n="acad_save_btn">저장</button>
+            </div>
+          </form>
+          <div class="acad-post-list" id="acadCommunityList"></div>
+        </section>
+
+        <!-- Tab 4: Enrollment / Courses -->
+        <section class="acad-tab-panel hidden" id="acadTab-enrollment">
+          <div class="acad-summary-row">
+            <div class="acad-summary-card">
+              <span class="acad-summary-label" data-i18n="acad_current_term">현재 학기</span>
+              <strong class="acad-summary-value">2026-2학기</strong>
+            </div>
+            <div class="acad-summary-card">
+              <span class="acad-summary-label" data-i18n="acad_enrolled_count">신청 과목 수</span>
+              <strong class="acad-summary-value" id="acadEnrolledCount">0</strong>
+            </div>
+            <div class="acad-summary-card">
+              <span class="acad-summary-label" data-i18n="acad_enrolled_credits">총 신청 학점</span>
+              <strong class="acad-summary-value" id="acadEnrolledCredits">0</strong>
+            </div>
+          </div>
+
+          <form id="acadEnrollForm" class="acad-enroll-bar">
+            <select id="acadCourseSelect" class="form-input" required></select>
+            <select id="acadCreditSelect" class="form-input acad-credit-select">
+              <option value="3">3학점</option>
+              <option value="2">2학점</option>
+              <option value="1">1학점</option>
+              <option value="9">9학점 (논문)</option>
+            </select>
+            <button type="submit" class="btn btn-primary" data-i18n="acad_enroll_btn">수강신청</button>
+          </form>
+
+          <div class="acad-table-wrap">
+            <table class="acad-table">
+              <thead>
+                <tr>
+                  <th data-i18n="acad_col_term">학기</th>
+                  <th data-i18n="acad_col_course">과목명</th>
+                  <th data-i18n="acad_col_credits">학점</th>
+                  <th data-i18n="acad_col_status">상태</th>
+                  <th data-i18n="acad_col_action">관리</th>
+                </tr>
+              </thead>
+              <tbody id="acadEnrollList"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Tab 5: Grades & Thesis -->
+        <section class="acad-tab-panel hidden" id="acadTab-grades">
+          <div class="acad-toolbar">
+            <h4 class="acad-section-title" data-i18n="acad_my_grades_title">내 성적 · 논문 현황</h4>
+          </div>
+          <div class="acad-table-wrap">
+            <table class="acad-table">
+              <thead>
+                <tr>
+                  <th data-i18n="acad_col_term">학기</th>
+                  <th data-i18n="acad_col_course">과목명</th>
+                  <th data-i18n="acad_col_credits">학점</th>
+                  <th data-i18n="acad_col_grade">성적</th>
+                  <th data-i18n="acad_col_note">논문 / 비고</th>
+                </tr>
+              </thead>
+              <tbody id="acadGradesTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="acad-staff-box hidden" id="acadStaffGradesBox" data-min-role="faculty">
+            <div class="acad-toolbar" style="margin-top: 1.5rem;">
+              <h4 class="acad-section-title">
+                <i class="fa-solid fa-chalkboard-user"></i>
+                <span data-i18n="acad_staff_grades_title">교수 · 관리자 성적 및 논문 입력</span>
+              </h4>
+            </div>
+            <div class="acad-table-wrap">
+              <table class="acad-table acad-admin-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="acad_col_student">학생</th>
+                    <th data-i18n="acad_col_course">과목명</th>
+                    <th data-i18n="acad_col_term">학기</th>
+                    <th data-i18n="acad_col_grade">성적</th>
+                    <th data-i18n="acad_col_note">논문 / 비고</th>
+                    <th data-i18n="acad_col_action">저장</th>
+                  </tr>
+                </thead>
+                <tbody id="acadStaffGradesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 6: Academic Record & Admin Approval -->
+        <section class="acad-tab-panel hidden" id="acadTab-record">
+          <div class="acad-toolbar">
+            <h4 class="acad-section-title" data-i18n="acad_my_record_title">내 학적 정보</h4>
+          </div>
+          <div class="acad-record-grid" id="acadMyRecordGrid"></div>
+
+          <div class="acad-staff-box hidden" id="acadAdminUsersBox" data-min-role="admin">
+            <div class="acad-toolbar" style="margin-top: 1.5rem;">
+              <h4 class="acad-section-title">
+                <i class="fa-solid fa-user-shield"></i>
+                <span data-i18n="acad_admin_users_title">관리자 전용: 학생 승인 및 학적 관리</span>
+              </h4>
+            </div>
+            <div class="acad-table-wrap">
+              <table class="acad-table acad-admin-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="acad_col_student">이름 / 이메일</th>
+                    <th data-i18n="acad_col_approval">승인 상태</th>
+                    <th data-i18n="acad_col_role">권한</th>
+                    <th data-i18n="acad_col_student_id">학번</th>
+                    <th data-i18n="acad_col_program">과정</th>
+                    <th data-i18n="acad_col_acad_status">학적</th>
+                    <th data-i18n="acad_col_action">저장</th>
+                  </tr>
+                </thead>
+                <tbody id="acadAdminUsersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   </div>

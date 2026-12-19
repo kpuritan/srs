@@ -2015,3 +2015,438 @@ img {
   background: rgba(231, 201, 134, 0.25);
   color: var(--gold-light);
 }
+
+/* ==========================================================================
+   Academic Information System Modal (6 Clean Tabs)
+   ========================================================================== */
+.acad-tabs {
+  display: flex;
+  gap: 0;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-color);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.acad-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.85rem 1.15rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--slate-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.acad-tab:hover {
+  color: var(--primary-navy);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.acad-tab.active {
+  color: var(--primary-navy);
+  background: #FFFFFF;
+  border-bottom-color: var(--accent-gold);
+}
+
+.acad-modal-body {
+  padding: 1.5rem;
+  overflow-y: auto;
+  background: #FFFFFF;
+}
+
+.acad-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.acad-toolbar-wrap {
+  flex-wrap: wrap;
+}
+
+.acad-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  color: var(--primary-navy);
+}
+
+.acad-inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background: var(--bg-cream);
+  border: 1px solid rgba(197, 160, 89, 0.35);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.acad-inline-form .form-input {
+  padding: 0.6rem 0.85rem;
+  font-size: 0.88rem;
+  background: #FFFFFF;
+}
+
+.acad-textarea {
+  resize: vertical;
+  min-height: 74px;
+  line-height: 1.55;
+}
+
+.acad-form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Sub-filter pills for Community tab */
+.acad-sub-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* Post & Calendar Cards */
+.acad-post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.acad-post-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+
+.acad-post-card:hover {
+  border-color: rgba(197, 160, 89, 0.55);
+}
+
+.acad-post-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+.acad-post-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.acad-post-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--primary-navy);
+  line-height: 1.4;
+}
+
+.acad-post-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--slate-light);
+}
+
+.acad-post-body {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border-color);
+  font-size: 0.89rem;
+  color: var(--slate-text);
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.acad-attach-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--gold-dark);
+}
+
+.acad-attach-link:hover {
+  text-decoration: underline;
+}
+
+.acad-board-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.acad-board-tag.resource {
+  background: rgba(15, 35, 60, 0.1);
+  color: var(--primary-navy);
+}
+
+.acad-board-tag.fellowship {
+  background: rgba(197, 160, 89, 0.2);
+  color: var(--gold-dark);
+}
+
+.acad-board-tag.qna {
+  background: rgba(59, 130, 246, 0.14);
+  color: #1D4ED8;
+}
+
+/* Calendar Timeline Items */
+.acad-calendar-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.05rem;
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--accent-gold);
+  border-radius: var(--radius-md);
+}
+
+.acad-calendar-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.acad-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.68rem;
+  background: var(--primary-navy);
+  color: var(--gold-light);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.acad-calendar-content h5 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--primary-navy);
+  margin-bottom: 0.2rem;
+}
+
+.acad-calendar-content p {
+  font-size: 0.85rem;
+  color: var(--slate-text);
+}
+
+/* Enrollment Summary & Bar */
+.acad-summary-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.acad-summary-card {
+  background: var(--bg-cream);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.acad-summary-label {
+  font-size: 0.76rem;
+  color: var(--slate-text);
+  font-weight: 600;
+}
+
+.acad-summary-value {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--primary-navy);
+}
+
+.acad-enroll-bar {
+  display: grid;
+  grid-template-columns: 1fr 140px auto;
+  gap: 0.65rem;
+  margin-bottom: 1.15rem;
+}
+
+.acad-enroll-bar .form-input {
+  padding: 0.62rem 0.85rem;
+  font-size: 0.88rem;
+}
+
+/* Responsive Data Tables */
+.acad-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.acad-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  background: #FFFFFF;
+}
+
+.acad-table th {
+  background: var(--bg-subtle);
+  color: var(--primary-navy);
+  font-weight: 700;
+  text-align: left;
+  padding: 0.68rem 0.8rem;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.acad-table td {
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid #F1F5F9;
+  color: var(--slate-dark);
+  vertical-align: middle;
+}
+
+.acad-table tr:last-child td {
+  border-bottom: none;
+}
+
+.acad-action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.grade-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: rgba(59, 130, 246, 0.12);
+  color: #1D4ED8;
+}
+
+.grade-pill.done {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.grade-pill.warn {
+  background: rgba(239, 68, 68, 0.14);
+  color: #B91C1C;
+}
+
+/* Academic Record 2-Column Grid */
+.acad-record-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+}
+
+.acad-record-item {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.acad-record-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--slate-text);
+}
+
+.acad-record-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--primary-navy);
+  word-break: break-word;
+}
+
+/* Admin / Staff Inline Controls */
+.acad-staff-box {
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border-color);
+  margin-top: 1rem;
+}
+
+.acad-admin-table .form-input {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.78rem;
+  min-width: 82px;
+}
+
+.acad-user-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 145px;
+}
+
+.acad-user-cell strong {
+  font-size: 0.83rem;
+  color: var(--primary-navy);
+}
+
+.acad-user-cell span {
+  font-size: 0.74rem;
+  color: var(--slate-text);
+}
+
+.acad-empty-cell {
+  text-align: center;
+  color: var(--slate-light);
+  padding: 1.5rem 1rem !important;
+}
+
+@media (max-width: 768px) {
+  .acad-summary-row {
+    grid-template-columns: 1fr;
+  }
+  .acad-enroll-bar {
+    grid-template-columns: 1fr;
+  }
+  .acad-record-grid {
+    grid-template-columns: 1fr;
+  }
+  .acad-tab {
+    padding: 0.72rem 0.85rem;
+    font-size: 0.8rem;
+  }
+}

@@ -120,6 +120,62 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeLectureId = null;
   let isMindmapOpen = false;
 
+  // Elements: Academic Information System Modal
+  const acadModal = document.getElementById('academicSystemModal');
+  const closeAcadModalBtn = document.getElementById('closeAcadModalBtn');
+  const acadRoleBadge = document.getElementById('acadRoleBadge');
+  const acadMessage = document.getElementById('acadMessage');
+  const acadTabBtns = document.querySelectorAll('.acad-tab[data-acad-tab]');
+  const acadTabPanels = {
+    notice: document.getElementById('acadTab-notice'),
+    calendar: document.getElementById('acadTab-calendar'),
+    community: document.getElementById('acadTab-community'),
+    enrollment: document.getElementById('acadTab-enrollment'),
+    grades: document.getElementById('acadTab-grades'),
+    record: document.getElementById('acadTab-record')
+  };
+  const topCalendarLink = document.getElementById('topCalendarLink');
+
+  const toggleNoticeFormBtn = document.getElementById('toggleNoticeFormBtn');
+  const acadNoticeForm = document.getElementById('acadNoticeForm');
+  const acadNoticeList = document.getElementById('acadNoticeList');
+
+  const toggleCalendarFormBtn = document.getElementById('toggleCalendarFormBtn');
+  const acadCalendarForm = document.getElementById('acadCalendarForm');
+  const acadCalendarList = document.getElementById('acadCalendarList');
+
+  const acadCommunityFilterBtns = document.querySelectorAll('#acadCommunityFilter [data-comm-filter]');
+  const toggleCommunityFormBtn = document.getElementById('toggleCommunityFormBtn');
+  const acadCommunityForm = document.getElementById('acadCommunityForm');
+  const acadCommunityBoard = document.getElementById('acadCommunityBoard');
+  const acadCommunityList = document.getElementById('acadCommunityList');
+
+  const acadEnrolledCount = document.getElementById('acadEnrolledCount');
+  const acadEnrolledCredits = document.getElementById('acadEnrolledCredits');
+  const acadEnrollForm = document.getElementById('acadEnrollForm');
+  const acadCourseSelect = document.getElementById('acadCourseSelect');
+  const acadCreditSelect = document.getElementById('acadCreditSelect');
+  const acadEnrollList = document.getElementById('acadEnrollList');
+
+  const acadGradesTableBody = document.getElementById('acadGradesTableBody');
+  const acadStaffGradesBody = document.getElementById('acadStaffGradesBody');
+  const acadMyRecordGrid = document.getElementById('acadMyRecordGrid');
+  const acadAdminUsersBody = document.getElementById('acadAdminUsersBody');
+
+  const CURRENT_TERM = '2026-2학기';
+  const GRADE_OPTIONS = ['수강중', 'A+', 'A', 'B+', 'B', 'C+', 'C', 'P', 'F'];
+  const PROGRAM_OPTIONS = ['M.Div.', 'Th.M.', 'D.Min.', 'Th.D.', 'Ph.D.', 'MABS', 'MATS', 'DCC', 'BABS', 'Certificate'];
+  const ACAD_STATUS_OPTIONS = ['재학', '휴학', '졸업', '수료', '제적'];
+
+  let activeAcadTab = 'notice';
+  let activeCommFilter = 'ALL';
+  let acadPosts = [];
+  let acadCourses = [];
+  let acadEnrollments = [];
+  let acadProfiles = [];
+  let myAcadProfile = null;
+  let lastAcadNotice = null;
+
   // Elements: Header & Portal Status
   const topPortalLink = document.getElementById('topPortalLink');
   const topPortalIcon = document.getElementById('topPortalIcon');
@@ -207,7 +263,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const anyOpen =
       (loginModal && loginModal.classList.contains('active')) ||
       (portalModal && portalModal.classList.contains('active')) ||
-      (lmsModal && lmsModal.classList.contains('active'));
+      (lmsModal && lmsModal.classList.contains('active')) ||
+      (acadModal && acadModal.classList.contains('active'));
     document.body.style.overflow = anyOpen ? 'hidden' : '';
   }
 
@@ -306,6 +363,14 @@ document.addEventListener('DOMContentLoaded', () => {
   function openPortalModal(action) {
     if (action === 'lms') {
       openLmsModal();
+      return;
+    }
+    if (action === 'records') {
+      openAcademicModal('notice');
+      return;
+    }
+    if (action === 'admin') {
+      openAcademicModal('record');
       return;
     }
     if (!portalModal || !PORTAL_META[action]) return;
@@ -673,6 +738,707 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
+  // Academic Information System Modal (6 Clean Tabs)
+  // =========================================================================
+  function isAcadAdmin() {
+    return (
+      Boolean(currentSession && currentSession.user) &&
+      currentApprovalStatus === 'approved' &&
+      currentRole === 'admin'
+    );
+  }
+
+  function showAcadMessage(message, type = 'info', i18nKey = null) {
+    if (!acadMessage) return;
+    if (!message) {
+      acadMessage.classList.add('hidden');
+      acadMessage.textContent = '';
+      acadMessage.classList.remove('success', 'error', 'info');
+      lastAcadNotice = null;
+      return;
+    }
+    acadMessage.textContent = message;
+    acadMessage.classList.remove('hidden', 'success', 'error', 'info');
+    acadMessage.classList.add(type);
+    lastAcadNotice = { text: message, key: i18nKey, type };
+  }
+
+  function sanitizeHttpUrl(url) {
+    const trimmed = (url || '').trim();
+    if (/^https?:\/\/[a-z0-9.-]+/i.test(trimmed)) return trimmed;
+    return null;
+  }
+
+  function formatShortDate(iso) {
+    if (!iso) return '';
+    try {
+      return String(iso).slice(0, 10);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function getBoardLabel(boardType) {
+    if (boardType === 'resource') return t('acad_board_resource');
+    if (boardType === 'fellowship') return t('acad_board_fellowship');
+    if (boardType === 'qna') return t('acad_board_qna');
+    if (boardType === 'calendar') return t('acad_tab_calendar');
+    return t('acad_tab_notice');
+  }
+
+  function switchAcademicTab(tabName) {
+    activeAcadTab = acadTabPanels[tabName] ? tabName : 'notice';
+    Object.entries(acadTabPanels).forEach(([name, panel]) => {
+      if (panel) panel.classList.toggle('hidden', name !== activeAcadTab);
+    });
+    acadTabBtns.forEach((btn) => {
+      const active = btn.getAttribute('data-acad-tab') === activeAcadTab;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
+
+  function createPostCard(post, options = {}) {
+    const card = document.createElement('article');
+    card.className = 'acad-post-card';
+
+    const header = document.createElement('div');
+    header.className = 'acad-post-header';
+
+    const titleWrap = document.createElement('div');
+    titleWrap.className = 'acad-post-title-wrap';
+
+    const meta = document.createElement('div');
+    meta.className = 'acad-post-meta';
+
+    if (options.showBoardTag) {
+      const tag = document.createElement('span');
+      tag.className = `acad-board-tag ${post.board_type}`;
+      tag.textContent = getBoardLabel(post.board_type);
+      meta.appendChild(tag);
+    }
+
+    const authorSpan = document.createElement('span');
+    authorSpan.textContent = post.author_name || 'SRS';
+    meta.appendChild(authorSpan);
+
+    if (post.created_at) {
+      const dateSpan = document.createElement('span');
+      dateSpan.textContent = formatShortDate(post.created_at);
+      meta.appendChild(dateSpan);
+    }
+
+    const titleEl = document.createElement('div');
+    titleEl.className = 'acad-post-title';
+    titleEl.textContent = post.title;
+
+    titleWrap.appendChild(meta);
+    titleWrap.appendChild(titleEl);
+    header.appendChild(titleWrap);
+
+    const canDelete =
+      isLmsManager() ||
+      (currentSession &&
+        currentSession.user &&
+        post.author_id === currentSession.user.id &&
+        (post.board_type === 'fellowship' || post.board_type === 'qna'));
+
+    if (canDelete) {
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'lms-delete-btn';
+      delBtn.title = t('acad_drop_btn');
+      delBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+      delBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        await deleteAcadPost(post.id);
+      });
+      header.appendChild(delBtn);
+    }
+
+    card.appendChild(header);
+
+    const safeUrl = sanitizeHttpUrl(post.attachment_url);
+    if (post.content || safeUrl) {
+      const body = document.createElement('div');
+      body.className = 'acad-post-body hidden';
+      if (post.content) {
+        const textDiv = document.createElement('div');
+        textDiv.textContent = post.content;
+        body.appendChild(textDiv);
+      }
+      if (safeUrl) {
+        const link = document.createElement('a');
+        link.href = safeUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'acad-attach-link';
+        link.innerHTML = '<i class="fa-solid fa-paperclip"></i>';
+        const linkText = document.createElement('span');
+        linkText.textContent = t('acad_attachment_link');
+        link.appendChild(linkText);
+        body.appendChild(link);
+      }
+      header.addEventListener('click', () => {
+        body.classList.toggle('hidden');
+      });
+      card.appendChild(body);
+    }
+
+    return card;
+  }
+
+  function renderAcadNotices() {
+    if (!acadNoticeList) return;
+    acadNoticeList.innerHTML = '';
+    const list = acadPosts.filter((p) => p.board_type === 'notice');
+    if (list.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'lms-empty-text';
+      empty.textContent = t('acad_empty_posts');
+      acadNoticeList.appendChild(empty);
+      return;
+    }
+    list.forEach((post) => acadNoticeList.appendChild(createPostCard(post)));
+  }
+
+  function renderAcadCalendar() {
+    if (!acadCalendarList) return;
+    acadCalendarList.innerHTML = '';
+    const list = acadPosts.filter((p) => p.board_type === 'calendar');
+    if (list.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'lms-empty-text';
+      empty.textContent = t('acad_empty_calendar');
+      acadCalendarList.appendChild(empty);
+      return;
+    }
+
+    const canManage = isLmsManager();
+    list.forEach((ev) => {
+      const item = document.createElement('div');
+      item.className = 'acad-calendar-item';
+
+      const left = document.createElement('div');
+      left.className = 'acad-calendar-left';
+
+      const pill = document.createElement('span');
+      pill.className = 'acad-date-pill';
+      pill.innerHTML = '<i class="fa-regular fa-calendar"></i>';
+      const dateText = document.createElement('span');
+      dateText.textContent = ev.event_date || formatShortDate(ev.created_at);
+      pill.appendChild(dateText);
+      left.appendChild(pill);
+
+      const content = document.createElement('div');
+      content.className = 'acad-calendar-content';
+      const h5 = document.createElement('h5');
+      h5.textContent = ev.title;
+      content.appendChild(h5);
+      if (ev.content) {
+        const p = document.createElement('p');
+        p.textContent = ev.content;
+        content.appendChild(p);
+      }
+      left.appendChild(content);
+      item.appendChild(left);
+
+      if (canManage) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'lms-delete-btn';
+        delBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+        delBtn.addEventListener('click', () => deleteAcadPost(ev.id));
+        item.appendChild(delBtn);
+      }
+
+      acadCalendarList.appendChild(item);
+    });
+  }
+
+  function renderAcadCommunity() {
+    if (!acadCommunityList) return;
+    acadCommunityList.innerHTML = '';
+
+    // Ensure non-staff cannot select 'resource'
+    if (acadCommunityBoard && !isLmsManager() && acadCommunityBoard.value === 'resource') {
+      acadCommunityBoard.value = 'fellowship';
+    }
+
+    const list = acadPosts.filter((p) => {
+      if (p.board_type !== 'resource' && p.board_type !== 'fellowship' && p.board_type !== 'qna') {
+        return false;
+      }
+      return activeCommFilter === 'ALL' || p.board_type === activeCommFilter;
+    });
+
+    if (list.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'lms-empty-text';
+      empty.textContent = t('acad_empty_posts');
+      acadCommunityList.appendChild(empty);
+      return;
+    }
+    list.forEach((post) => acadCommunityList.appendChild(createPostCard(post, { showBoardTag: true })));
+  }
+
+  function renderAcadEnrollment() {
+    // Populate courses dropdown
+    if (acadCourseSelect) {
+      const prevVal = acadCourseSelect.value;
+      acadCourseSelect.innerHTML = '';
+      acadCourses.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = `[${c.category || '기타'}] ${c.title}`;
+        acadCourseSelect.appendChild(opt);
+      });
+      if (prevVal && acadCourses.some((c) => c.id === prevVal)) {
+        acadCourseSelect.value = prevVal;
+      }
+    }
+
+    const myId = currentSession && currentSession.user ? currentSession.user.id : null;
+    const myEnrollments = acadEnrollments.filter((en) => en.user_id === myId);
+    const totalCredits = myEnrollments.reduce((sum, en) => sum + (Number(en.credits) || 0), 0);
+
+    if (acadEnrolledCount) acadEnrolledCount.textContent = String(myEnrollments.length);
+    if (acadEnrolledCredits) acadEnrolledCredits.textContent = String(totalCredits);
+
+    if (!acadEnrollList) return;
+    acadEnrollList.innerHTML = '';
+
+    if (myEnrollments.length === 0) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 5;
+      td.className = 'acad-empty-cell';
+      td.textContent = t('acad_empty_enroll');
+      tr.appendChild(td);
+      acadEnrollList.appendChild(tr);
+      return;
+    }
+
+    myEnrollments.forEach((en) => {
+      const course = acadCourses.find((c) => c.id === en.course_id);
+      const tr = document.createElement('tr');
+
+      const tdTerm = document.createElement('td');
+      tdTerm.textContent = en.term;
+      tr.appendChild(tdTerm);
+
+      const tdCourse = document.createElement('td');
+      tdCourse.textContent = course ? course.title : en.course_id;
+      tr.appendChild(tdCourse);
+
+      const tdCredits = document.createElement('td');
+      tdCredits.textContent = `${en.credits}`;
+      tr.appendChild(tdCredits);
+
+      const tdStatus = document.createElement('td');
+      const pill = document.createElement('span');
+      pill.className = `grade-pill${en.grade === 'F' ? ' warn' : en.grade !== '수강중' ? ' done' : ''}`;
+      pill.textContent = en.grade;
+      tdStatus.appendChild(pill);
+      tr.appendChild(tdStatus);
+
+      const tdAct = document.createElement('td');
+      const group = document.createElement('div');
+      group.className = 'acad-action-group';
+
+      const goBtn = document.createElement('button');
+      goBtn.type = 'button';
+      goBtn.className = 'btn btn-outline lms-mini-btn';
+      goBtn.textContent = t('acad_go_lms');
+      goBtn.addEventListener('click', () => {
+        activeCourseId = en.course_id;
+        activeLectureId = null;
+        if (course && course.category) activeCategory = course.category;
+        closeAcademicModal();
+        openLmsModal();
+      });
+      group.appendChild(goBtn);
+
+      if (en.grade === '수강중' || isLmsManager()) {
+        const dropBtn = document.createElement('button');
+        dropBtn.type = 'button';
+        dropBtn.className = 'lms-delete-btn';
+        dropBtn.title = t('acad_drop_btn');
+        dropBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+        dropBtn.addEventListener('click', () => deleteEnrollment(en.id));
+        group.appendChild(dropBtn);
+      }
+
+      tdAct.appendChild(group);
+      tr.appendChild(tdAct);
+      acadEnrollList.appendChild(tr);
+    });
+  }
+
+  function renderAcadGrades() {
+    const myId = currentSession && currentSession.user ? currentSession.user.id : null;
+    const myRows = acadEnrollments.filter((en) => en.user_id === myId);
+
+    if (acadGradesTableBody) {
+      acadGradesTableBody.innerHTML = '';
+      if (myRows.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 5;
+        td.className = 'acad-empty-cell';
+        td.textContent = t('acad_empty_grades');
+        tr.appendChild(td);
+        acadGradesTableBody.appendChild(tr);
+      } else {
+        myRows.forEach((en) => {
+          const course = acadCourses.find((c) => c.id === en.course_id);
+          const tr = document.createElement('tr');
+
+          const tdTerm = document.createElement('td');
+          tdTerm.textContent = en.term;
+          const tdCourse = document.createElement('td');
+          tdCourse.textContent = course ? course.title : en.course_id;
+          const tdCredits = document.createElement('td');
+          tdCredits.textContent = String(en.credits);
+          const tdGrade = document.createElement('td');
+          const pill = document.createElement('span');
+          pill.className = `grade-pill${en.grade === 'F' ? ' warn' : en.grade !== '수강중' ? ' done' : ''}`;
+          pill.textContent = en.grade;
+          tdGrade.appendChild(pill);
+          const tdNote = document.createElement('td');
+          tdNote.textContent = en.note || '-';
+
+          tr.append(tdTerm, tdCourse, tdCredits, tdGrade, tdNote);
+          acadGradesTableBody.appendChild(tr);
+        });
+      }
+    }
+
+    if (acadStaffGradesBody && isLmsManager()) {
+      acadStaffGradesBody.innerHTML = '';
+      if (acadEnrollments.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.className = 'acad-empty-cell';
+        td.textContent = t('acad_empty_grades');
+        tr.appendChild(td);
+        acadStaffGradesBody.appendChild(tr);
+      } else {
+        acadEnrollments.forEach((en) => {
+          const prof = acadProfiles.find((p) => p.id === en.user_id);
+          const course = acadCourses.find((c) => c.id === en.course_id);
+          const tr = document.createElement('tr');
+
+          const tdUser = document.createElement('td');
+          const uWrap = document.createElement('div');
+          uWrap.className = 'acad-user-cell';
+          const uName = document.createElement('strong');
+          uName.textContent = (prof && prof.full_name) || '-';
+          const uEmail = document.createElement('span');
+          uEmail.textContent = (prof && prof.email) || en.user_id;
+          uWrap.append(uName, uEmail);
+          tdUser.appendChild(uWrap);
+
+          const tdCourse = document.createElement('td');
+          tdCourse.textContent = course ? course.title : en.course_id;
+          const tdTerm = document.createElement('td');
+          tdTerm.textContent = en.term;
+
+          const tdGrade = document.createElement('td');
+          const gradeSelect = document.createElement('select');
+          gradeSelect.className = 'form-input';
+          GRADE_OPTIONS.forEach((g) => {
+            const opt = document.createElement('option');
+            opt.value = g;
+            opt.textContent = g;
+            gradeSelect.appendChild(opt);
+          });
+          gradeSelect.value = en.grade || '수강중';
+          tdGrade.appendChild(gradeSelect);
+
+          const tdNote = document.createElement('td');
+          const noteInput = document.createElement('input');
+          noteInput.type = 'text';
+          noteInput.className = 'form-input';
+          noteInput.value = en.note || '';
+          tdNote.appendChild(noteInput);
+
+          const tdSave = document.createElement('td');
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'btn btn-primary lms-mini-btn';
+          saveBtn.textContent = t('acad_save_btn');
+          saveBtn.addEventListener('click', async () => {
+            if (!supabaseClient) return;
+            const { error } = await supabaseClient
+              .from('enrollments')
+              .update({ grade: gradeSelect.value, note: noteInput.value.trim() })
+              .eq('id', en.id);
+            if (error) {
+              showAcadMessage(error.message, 'error');
+              return;
+            }
+            en.grade = gradeSelect.value;
+            en.note = noteInput.value.trim();
+            showAcadMessage(t('acad_saved_ok'), 'success', 'acad_saved_ok');
+            renderAcadEnrollment();
+            renderAcadGrades();
+          });
+          tdSave.appendChild(saveBtn);
+
+          tr.append(tdUser, tdCourse, tdTerm, tdGrade, tdNote, tdSave);
+          acadStaffGradesBody.appendChild(tr);
+        });
+      }
+    }
+  }
+
+  function renderAcadRecord() {
+    if (acadMyRecordGrid) {
+      acadMyRecordGrid.innerHTML = '';
+      const userEmail = currentSession && currentSession.user ? currentSession.user.email || '' : '';
+      const p = myAcadProfile || {};
+      const items = [
+        [t('acad_rec_name'), p.full_name || currentDisplayName || '-'],
+        [t('acad_rec_email'), userEmail || '-'],
+        [t('acad_rec_student_id'), p.student_id || t('acad_rec_unassigned')],
+        [t('acad_rec_program'), p.program || 'M.Div.'],
+        [t('acad_rec_department'), p.department || '신학대학원'],
+        [t('acad_rec_status'), p.academic_status || '재학'],
+        [t('acad_rec_admission'), p.admission_term || CURRENT_TERM],
+        [t('acad_rec_role'), `${getRoleLabel(currentRole)} (${currentApprovalStatus})`]
+      ];
+      items.forEach(([label, value]) => {
+        const box = document.createElement('div');
+        box.className = 'acad-record-item';
+        const lEl = document.createElement('span');
+        lEl.className = 'acad-record-label';
+        lEl.textContent = label;
+        const vEl = document.createElement('span');
+        vEl.className = 'acad-record-value';
+        vEl.textContent = value;
+        box.append(lEl, vEl);
+        acadMyRecordGrid.appendChild(box);
+      });
+    }
+
+    if (acadAdminUsersBody && isAcadAdmin()) {
+      acadAdminUsersBody.innerHTML = '';
+      if (acadProfiles.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 7;
+        td.className = 'acad-empty-cell';
+        td.textContent = t('acad_empty_users');
+        tr.appendChild(td);
+        acadAdminUsersBody.appendChild(tr);
+      } else {
+        acadProfiles.forEach((prof) => {
+          const tr = document.createElement('tr');
+
+          const tdUser = document.createElement('td');
+          const uWrap = document.createElement('div');
+          uWrap.className = 'acad-user-cell';
+          const uName = document.createElement('strong');
+          uName.textContent = prof.full_name || '-';
+          const uEmail = document.createElement('span');
+          uEmail.textContent = prof.email || prof.id;
+          uWrap.append(uName, uEmail);
+          tdUser.appendChild(uWrap);
+
+          const tdApproval = document.createElement('td');
+          const statusSel = document.createElement('select');
+          statusSel.className = 'form-input';
+          ['pending', 'approved', 'rejected'].forEach((st) => {
+            const opt = document.createElement('option');
+            opt.value = st;
+            opt.textContent = st === 'approved' ? 'approved (승인)' : st === 'rejected' ? 'rejected (보류)' : 'pending (대기)';
+            statusSel.appendChild(opt);
+          });
+          statusSel.value = prof.status || 'pending';
+          tdApproval.appendChild(statusSel);
+
+          const tdRole = document.createElement('td');
+          const roleSel = document.createElement('select');
+          roleSel.className = 'form-input';
+          ['student', 'faculty', 'admin'].forEach((r) => {
+            const opt = document.createElement('option');
+            opt.value = r;
+            opt.textContent = getRoleLabel(r);
+            roleSel.appendChild(opt);
+          });
+          roleSel.value = prof.role || 'student';
+          tdRole.appendChild(roleSel);
+
+          const tdStuId = document.createElement('td');
+          const stuIdInput = document.createElement('input');
+          stuIdInput.type = 'text';
+          stuIdInput.className = 'form-input';
+          stuIdInput.value = prof.student_id || '';
+          stuIdInput.placeholder = '2026-001';
+          tdStuId.appendChild(stuIdInput);
+
+          const tdProg = document.createElement('td');
+          const progSel = document.createElement('select');
+          progSel.className = 'form-input';
+          PROGRAM_OPTIONS.forEach((pg) => {
+            const opt = document.createElement('option');
+            opt.value = pg;
+            opt.textContent = pg;
+            progSel.appendChild(opt);
+          });
+          progSel.value = PROGRAM_OPTIONS.includes(prof.program) ? prof.program : 'M.Div.';
+          tdProg.appendChild(progSel);
+
+          const tdAcadStatus = document.createElement('td');
+          const acadStSel = document.createElement('select');
+          acadStSel.className = 'form-input';
+          ACAD_STATUS_OPTIONS.forEach((as) => {
+            const opt = document.createElement('option');
+            opt.value = as;
+            opt.textContent = as;
+            acadStSel.appendChild(opt);
+          });
+          acadStSel.value = ACAD_STATUS_OPTIONS.includes(prof.academic_status) ? prof.academic_status : '재학';
+          tdAcadStatus.appendChild(acadStSel);
+
+          const tdSave = document.createElement('td');
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'btn btn-primary lms-mini-btn';
+          saveBtn.textContent = t('acad_save_btn');
+          saveBtn.addEventListener('click', async () => {
+            if (!supabaseClient) return;
+            const payload = {
+              status: statusSel.value,
+              role: roleSel.value,
+              student_id: stuIdInput.value.trim(),
+              program: progSel.value,
+              academic_status: acadStSel.value
+            };
+            const { error } = await supabaseClient
+              .from('profiles')
+              .update(payload)
+              .eq('id', prof.id);
+            if (error) {
+              showAcadMessage(error.message, 'error');
+              return;
+            }
+            Object.assign(prof, payload);
+            if (currentSession && currentSession.user && prof.id === currentSession.user.id) {
+              myAcadProfile = prof;
+              currentRole = prof.role;
+              currentApprovalStatus = prof.status;
+              renderAuthUI();
+            }
+            showAcadMessage(t('acad_saved_ok'), 'success', 'acad_saved_ok');
+            renderAcadRecord();
+          });
+          tdSave.appendChild(saveBtn);
+
+          tr.append(tdUser, tdApproval, tdRole, tdStuId, tdProg, tdAcadStatus, tdSave);
+          acadAdminUsersBody.appendChild(tr);
+        });
+      }
+    }
+  }
+
+  function renderAcademicAll() {
+    renderAcadNotices();
+    renderAcadCalendar();
+    renderAcadCommunity();
+    renderAcadEnrollment();
+    renderAcadGrades();
+    renderAcadRecord();
+    if (lastAcadNotice && lastAcadNotice.key) {
+      showAcadMessage(t(lastAcadNotice.key), lastAcadNotice.type, lastAcadNotice.key);
+    }
+  }
+
+  async function loadAcademicData() {
+    if (!supabaseClient || !currentSession || !currentSession.user) return;
+    showAcadMessage('');
+
+    const myId = currentSession.user.id;
+    const isStaff = isLmsManager();
+
+    try {
+      const [postsRes, coursesRes, enrollRes, myProfRes, allProfRes] = await Promise.all([
+        supabaseClient.from('portal_posts').select('*').order('created_at', { ascending: false }),
+        supabaseClient.from('courses').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
+        supabaseClient.from('enrollments').select('*').order('created_at', { ascending: false }),
+        supabaseClient.from('profiles').select('*').eq('id', myId).maybeSingle(),
+        isStaff
+          ? supabaseClient.from('profiles').select('*').order('created_at', { ascending: false })
+          : Promise.resolve({ data: [], error: null })
+      ]);
+
+      if (postsRes.error || enrollRes.error) {
+        showAcadMessage(t('acad_err_setup_required'), 'error', 'acad_err_setup_required');
+        acadPosts = postsRes.error ? [] : postsRes.data || [];
+        acadEnrollments = enrollRes.error ? [] : enrollRes.data || [];
+      } else {
+        acadPosts = postsRes.data || [];
+        acadEnrollments = enrollRes.data || [];
+      }
+
+      acadCourses = coursesRes.error ? [] : coursesRes.data || [];
+      myAcadProfile = myProfRes && !myProfRes.error ? myProfRes.data : null;
+      acadProfiles = allProfRes && !allProfRes.error ? allProfRes.data || [] : [];
+    } catch (_) {
+      showAcadMessage(t('acad_err_setup_required'), 'error', 'acad_err_setup_required');
+    }
+
+    renderAcademicAll();
+  }
+
+  async function deleteAcadPost(postId) {
+    if (!supabaseClient) return;
+    const { error } = await supabaseClient.from('portal_posts').delete().eq('id', postId);
+    if (error) {
+      showAcadMessage(error.message, 'error');
+      return;
+    }
+    acadPosts = acadPosts.filter((p) => p.id !== postId);
+    showAcadMessage(t('acad_deleted_ok'), 'success', 'acad_deleted_ok');
+    renderAcadNotices();
+    renderAcadCalendar();
+    renderAcadCommunity();
+  }
+
+  async function deleteEnrollment(enrollId) {
+    if (!supabaseClient) return;
+    const { error } = await supabaseClient.from('enrollments').delete().eq('id', enrollId);
+    if (error) {
+      showAcadMessage(error.message, 'error');
+      return;
+    }
+    acadEnrollments = acadEnrollments.filter((en) => en.id !== enrollId);
+    showAcadMessage(t('acad_deleted_ok'), 'success', 'acad_deleted_ok');
+    renderAcadEnrollment();
+    renderAcadGrades();
+  }
+
+  function openAcademicModal(initialTab = 'notice') {
+    if (!acadModal) return;
+    if (acadRoleBadge) {
+      acadRoleBadge.textContent = getRoleLabel(currentRole);
+      applyRoleBadgeClass(acadRoleBadge, currentRole);
+    }
+    switchAcademicTab(initialTab);
+    acadModal.classList.add('active');
+    syncBodyScrollLock();
+    loadAcademicData();
+  }
+
+  function closeAcademicModal() {
+    if (!acadModal) return;
+    acadModal.classList.remove('active');
+    syncBodyScrollLock();
+  }
+
+  // =========================================================================
   // Role Resolution & UI Synchronization
   // =========================================================================
   async function resolveUserProfile(user) {
@@ -828,6 +1594,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentPortalAction && portalModal && portalModal.classList.contains('active')) {
       renderPortalModalContent(currentPortalAction);
     }
+    if (acadModal && acadModal.classList.contains('active')) {
+      if (acadRoleBadge) {
+        acadRoleBadge.textContent = roleLabel;
+        applyRoleBadgeClass(acadRoleBadge, badgeStyleKey);
+      }
+      renderAcademicAll();
+    }
   }
 
   async function applyAuthState(session) {
@@ -843,6 +1616,7 @@ document.addEventListener('DOMContentLoaded', () => {
       currentDisplayName = '';
       closePortalModal();
       closeLmsModal();
+      closeAcademicModal();
     }
     renderAuthUI();
   }
@@ -931,6 +1705,198 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (closeLmsModalBtn) closeLmsModalBtn.addEventListener('click', closeLmsModal);
+  if (closeAcadModalBtn) closeAcadModalBtn.addEventListener('click', closeAcademicModal);
+  if (acadModal) {
+    acadModal.addEventListener('click', (e) => {
+      if (e.target === acadModal) closeAcademicModal();
+    });
+  }
+
+  if (topCalendarLink) {
+    topCalendarLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!currentSession || !currentSession.user) {
+        openAuthModal('login', t('auth_login_required'), 'info', 'auth_login_required');
+        return;
+      }
+      if (currentApprovalStatus === 'pending') {
+        openAuthModal('login', t('auth_pending_notice'), 'info', 'auth_pending_notice');
+        return;
+      }
+      if (currentApprovalStatus === 'rejected') {
+        openAuthModal('login', t('auth_rejected_notice'), 'error', 'auth_rejected_notice');
+        return;
+      }
+      openAcademicModal('calendar');
+    });
+  }
+
+  acadTabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      switchAcademicTab(btn.getAttribute('data-acad-tab'));
+      showAcadMessage('');
+    });
+  });
+
+  if (toggleNoticeFormBtn && acadNoticeForm) {
+    toggleNoticeFormBtn.addEventListener('click', () => acadNoticeForm.classList.toggle('hidden'));
+  }
+  if (toggleCalendarFormBtn && acadCalendarForm) {
+    toggleCalendarFormBtn.addEventListener('click', () => acadCalendarForm.classList.toggle('hidden'));
+  }
+  if (toggleCommunityFormBtn && acadCommunityForm) {
+    toggleCommunityFormBtn.addEventListener('click', () => acadCommunityForm.classList.toggle('hidden'));
+  }
+
+  acadCommunityFilterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCommFilter = btn.getAttribute('data-comm-filter') || 'ALL';
+      acadCommunityFilterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      renderAcadCommunity();
+    });
+  });
+
+  if (acadNoticeForm) {
+    acadNoticeForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient || !isLmsManager()) return;
+      const title = document.getElementById('acadNoticeTitle').value.trim();
+      const content = document.getElementById('acadNoticeContent').value.trim();
+      const attachmentUrl = document.getElementById('acadNoticeUrl').value.trim();
+      if (!title || !content) return;
+
+      const { data, error } = await supabaseClient
+        .from('portal_posts')
+        .insert([{
+          board_type: 'notice',
+          title,
+          content,
+          attachment_url: attachmentUrl,
+          author_id: currentSession.user.id,
+          author_name: currentDisplayName || currentSession.user.email
+        }])
+        .select()
+        .single();
+      if (error) {
+        showAcadMessage(error.message, 'error');
+        return;
+      }
+      acadPosts.unshift(data);
+      acadNoticeForm.reset();
+      acadNoticeForm.classList.add('hidden');
+      showAcadMessage(t('acad_saved_ok'), 'success', 'acad_saved_ok');
+      renderAcadNotices();
+    });
+  }
+
+  if (acadCalendarForm) {
+    acadCalendarForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient || !isLmsManager()) return;
+      const eventDate = document.getElementById('acadCalendarDate').value.trim();
+      const title = document.getElementById('acadCalendarTitle').value.trim();
+      const content = document.getElementById('acadCalendarContent').value.trim();
+      if (!eventDate || !title) return;
+
+      const { data, error } = await supabaseClient
+        .from('portal_posts')
+        .insert([{
+          board_type: 'calendar',
+          title,
+          content,
+          event_date: eventDate,
+          author_id: currentSession.user.id,
+          author_name: currentDisplayName || currentSession.user.email
+        }])
+        .select()
+        .single();
+      if (error) {
+        showAcadMessage(error.message, 'error');
+        return;
+      }
+      acadPosts.unshift(data);
+      acadCalendarForm.reset();
+      acadCalendarForm.classList.add('hidden');
+      showAcadMessage(t('acad_saved_ok'), 'success', 'acad_saved_ok');
+      renderAcadCalendar();
+    });
+  }
+
+  if (acadCommunityForm) {
+    acadCommunityForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient || !currentSession || !currentSession.user) return;
+      let boardType = acadCommunityBoard ? acadCommunityBoard.value : 'fellowship';
+      if (boardType === 'resource' && !isLmsManager()) boardType = 'fellowship';
+
+      const title = document.getElementById('acadCommunityTitle').value.trim();
+      const content = document.getElementById('acadCommunityContent').value.trim();
+      const attachmentUrl = document.getElementById('acadCommunityUrl').value.trim();
+      if (!title || !content) return;
+
+      const { data, error } = await supabaseClient
+        .from('portal_posts')
+        .insert([{
+          board_type: boardType,
+          title,
+          content,
+          attachment_url: attachmentUrl,
+          author_id: currentSession.user.id,
+          author_name: currentDisplayName || currentSession.user.email
+        }])
+        .select()
+        .single();
+      if (error) {
+        showAcadMessage(error.message, 'error');
+        return;
+      }
+      acadPosts.unshift(data);
+      acadCommunityForm.reset();
+      acadCommunityForm.classList.add('hidden');
+      showAcadMessage(t('acad_saved_ok'), 'success', 'acad_saved_ok');
+      renderAcadCommunity();
+    });
+  }
+
+  if (acadEnrollForm) {
+    acadEnrollForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient || !currentSession || !currentSession.user) return;
+      const courseId = acadCourseSelect ? acadCourseSelect.value : '';
+      const credits = acadCreditSelect ? Number(acadCreditSelect.value) || 3 : 3;
+      if (!courseId) {
+        showAcadMessage(t('acad_select_course_first'), 'error', 'acad_select_course_first');
+        return;
+      }
+      const exists = acadEnrollments.some(
+        (en) => en.user_id === currentSession.user.id && en.course_id === courseId && en.term === CURRENT_TERM
+      );
+      if (exists) {
+        showAcadMessage(t('acad_already_enrolled'), 'info', 'acad_already_enrolled');
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from('enrollments')
+        .insert([{
+          user_id: currentSession.user.id,
+          course_id: courseId,
+          term: CURRENT_TERM,
+          credits,
+          grade: '수강중'
+        }])
+        .select()
+        .single();
+      if (error) {
+        showAcadMessage(error.message, 'error');
+        return;
+      }
+      acadEnrollments.unshift(data);
+      showAcadMessage(t('acad_enrolled_ok'), 'success', 'acad_enrolled_ok');
+      renderAcadEnrollment();
+      renderAcadGrades();
+    });
+  }
   if (toggleLmsMindmapBtn) {
     toggleLmsMindmapBtn.addEventListener('click', () => {
       setMindmapMode(!isMindmapOpen);
@@ -1017,7 +1983,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (lmsModal && lmsModal.classList.contains('active')) {
+      if (acadModal && acadModal.classList.contains('active')) {
+        closeAcademicModal();
+      } else if (lmsModal && lmsModal.classList.contains('active')) {
         closeLmsModal();
       } else if (portalModal && portalModal.classList.contains('active')) {
         closePortalModal();
