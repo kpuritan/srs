@@ -4050,11 +4050,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (closeLmsModalBtn) closeLmsModalBtn.addEventListener('click', closeLmsModal);
   if (closeAcadModalBtn) closeAcadModalBtn.addEventListener('click', closeAcademicModal);
-  if (acadModal) {
-    acadModal.addEventListener('click', (e) => {
-      if (e.target === acadModal) closeAcademicModal();
-    });
-  }
 
   if (headerAdminPortalBtn) {
     headerAdminPortalBtn.addEventListener('click', () => {
@@ -4092,11 +4087,6 @@ document.addEventListener('DOMContentLoaded', () => {
       openInfoModal(pageId, prefCat);
     });
   });
-  if (adminModal) {
-    adminModal.addEventListener('click', (e) => {
-      if (e.target === adminModal) closeAdminModal();
-    });
-  }
   if (adminKpiPendingCard) {
     adminKpiPendingCard.addEventListener('click', () => {
       adminUserFilter = 'pending';
@@ -4174,11 +4164,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if (closeQuizModalBtn) closeQuizModalBtn.addEventListener('click', closeQuizModal);
   if (quizCloseFooterBtn) quizCloseFooterBtn.addEventListener('click', closeQuizModal);
-  if (quizModal) {
-    quizModal.addEventListener('click', (e) => {
-      if (e.target === quizModal) closeQuizModal();
-    });
-  }
   if (quizSubmitBtn) quizSubmitBtn.addEventListener('click', submitActiveQuiz);
   if (quizRetryBtn) {
     quizRetryBtn.addEventListener('click', () => {
@@ -4193,11 +4178,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
   if (closePdfModalBtn) closePdfModalBtn.addEventListener('click', closePdfModal);
-  if (pdfModal) {
-    pdfModal.addEventListener('click', (e) => {
-      if (e.target === pdfModal) closePdfModal();
-    });
-  }
   if (adminQuizLectureSelect) {
     adminQuizLectureSelect.addEventListener('change', loadSelectedLectureIntoQuizEditor);
   }
@@ -4578,11 +4558,6 @@ document.addEventListener('DOMContentLoaded', () => {
       setMindmapMode(!isMindmapOpen);
     });
   }
-  if (lmsModal) {
-    lmsModal.addEventListener('click', (e) => {
-      if (e.target === lmsModal) closeLmsModal();
-    });
-  }
 
   if (toggleAddCourseBtn && lmsAddCourseForm) {
     toggleAddCourseBtn.addEventListener('click', () => {
@@ -4698,16 +4673,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape') {
       if (pdfModal && pdfModal.classList.contains('active')) {
         closePdfModal();
-      } else if (quizModal && quizModal.classList.contains('active')) {
-        closeQuizModal();
       } else if (infoModal && infoModal.classList.contains('active')) {
         closeInfoModal();
       } else if (adminModal && adminModal.classList.contains('active')) {
         closeAdminModal();
       } else if (acadModal && acadModal.classList.contains('active')) {
         closeAcademicModal();
-      } else if (lmsModal && lmsModal.classList.contains('active')) {
-        closeLmsModal();
       } else if (portalModal && portalModal.classList.contains('active')) {
         closePortalModal();
       } else if (loginModal && loginModal.classList.contains('active')) {
