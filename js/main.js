@@ -1,12 +1,446 @@
 ﻿/* ==========================================================================
-   Southwestern Reformed Seminary (SRS) - Main Interactions & Modal Logic
+   Southwestern Reformed Seminary (SRS) - Main Interactions & Supabase Auth
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Mobile Menu Toggle
+  const ROLE_RANK = {
+    guest: 0,
+    student: 1,
+    faculty: 2,
+    admin: 3
+  };
+
+  const PORTAL_META = {
+    lms: {
+      iconClass: 'fa-solid fa-chalkboard-user',
+      titleKey: 'quick_lms',
+      subKey: 'quick_lms_desc',
+      descKey: 'portal_modal_lms_desc',
+      minRole: 'student'
+    },
+    records: {
+      iconClass: 'fa-solid fa-id-card-clip',
+      titleKey: 'quick_records',
+      subKey: 'quick_records_desc',
+      descKey: 'portal_modal_records_desc',
+      minRole: 'student'
+    },
+    library: {
+      iconClass: 'fa-solid fa-book-bookmark',
+      titleKey: 'quick_library',
+      subKey: 'quick_library_desc',
+      descKey: 'portal_modal_library_desc',
+      minRole: 'student'
+    },
+    admin: {
+      iconClass: 'fa-solid fa-shield-halved',
+      titleKey: 'quick_admin',
+      subKey: 'quick_admin_desc',
+      descKey: 'portal_modal_admin_desc',
+      minRole: 'faculty'
+    }
+  };
+
+  const t = (key) => (typeof window.t === 'function' ? window.t(key) : key);
+  const supabaseClient = window.supabaseClient || null;
+
+  // Auth State
+  let currentSession = null;
+  let currentRole = 'guest';
+  let currentDisplayName = '';
+  let currentAuthView = 'login';
+  let currentPortalAction = null;
+  let lastAuthNotice = null; // { text, key, type }
+  let isRecoveryMode = false;
+
+  // Elements: Navigation
   const mobileToggle = document.getElementById('mobileToggle');
   const mainNav = document.getElementById('mainNav');
 
+  // Elements: Auth Modal
+  const loginModal = document.getElementById('studentLoginModal');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  const authModalTitle = document.getElementById('authModalTitle');
+  const authModalSub = document.getElementById('authModalSub');
+  const authTabs = document.getElementById('authTabs');
+  const authTabBtns = document.querySelectorAll('.auth-tab[data-auth-tab]');
+  const authMessage = document.getElementById('authMessage');
+
+  const views = {
+    login: document.getElementById('loginView'),
+    signup: document.getElementById('signupView'),
+    reset: document.getElementById('resetView'),
+    updatePassword: document.getElementById('updatePasswordView')
+  };
+
+  const forms = {
+    login: document.getElementById('studentLoginForm'),
+    signup: document.getElementById('signupForm'),
+    reset: document.getElementById('resetForm'),
+    updatePassword: document.getElementById('updatePasswordForm')
+  };
+
+  // Elements: Portal Access Modal
+  const portalModal = document.getElementById('portalAccessModal');
+  const closePortalModalBtn = document.getElementById('closePortalModalBtn');
+  const portalModalConfirmBtn = document.getElementById('portalModalConfirmBtn');
+  const portalAccessIcon = document.getElementById('portalAccessIcon');
+  const portalAccessTitle = document.getElementById('portalAccessTitle');
+  const portalAccessSub = document.getElementById('portalAccessSub');
+  const portalAccessRoleBadge = document.getElementById('portalAccessRoleBadge');
+  const portalAccessUser = document.getElementById('portalAccessUser');
+  const portalAccessDesc = document.getElementById('portalAccessDesc');
+
+  // Elements: Header & Portal Status
+  const topPortalLink = document.getElementById('topPortalLink');
+  const topPortalIcon = document.getElementById('topPortalIcon');
+  const topUserBadge = document.getElementById('topUserBadge');
+  const headerRoleBadge = document.getElementById('headerRoleBadge');
+  const headerUserName = document.getElementById('headerUserName');
+  const portalStatusBadge = document.getElementById('portalStatusBadge');
+  const portalUserEmail = document.getElementById('portalUserEmail');
+
+  // =========================================================================
+  // Helpers
+  // =========================================================================
+  function getRoleLabel(role) {
+    if (role === 'admin') return t('role_admin');
+    if (role === 'faculty') return t('role_faculty');
+    if (role === 'student') return t('role_student');
+    return t('role_guest');
+  }
+
+  function applyRoleBadgeClass(el, role) {
+    if (!el) return;
+    el.classList.remove('role-guest', 'role-student', 'role-faculty', 'role-admin');
+    el.classList.add(`role-${role in ROLE_RANK ? role : 'guest'}`);
+  }
+
+  function getRedirectUrl() {
+    return `${window.location.origin}${window.location.pathname}`;
+  }
+
+  function showAuthMessage(message, type = 'info', i18nKey = null) {
+    if (!authMessage) return;
+    if (!message) {
+      authMessage.classList.add('hidden');
+      authMessage.textContent = '';
+      authMessage.classList.remove('success', 'error', 'info');
+      lastAuthNotice = null;
+      return;
+    }
+    authMessage.textContent = message;
+    authMessage.classList.remove('hidden', 'success', 'error', 'info');
+    authMessage.classList.add(type);
+    lastAuthNotice = { text: message, key: i18nKey, type };
+  }
+
+  function translateAuthError(error) {
+    const raw = (error && error.message ? error.message : '').toLowerCase();
+    if (raw.includes('invalid login credentials')) return t('auth_err_invalid_creds');
+    if (raw.includes('email not confirmed')) return t('auth_err_email_not_confirmed');
+    if (raw.includes('already registered') || raw.includes('user already exists')) {
+      return t('auth_err_user_exists');
+    }
+    if (raw.includes('password') && (raw.includes('at least') || raw.includes('short') || raw.includes('6'))) {
+      return t('auth_err_pw_short');
+    }
+    return (error && error.message) || t('auth_err_generic');
+  }
+
+  function setButtonLoading(button, isLoading) {
+    if (!button) return;
+    const labelSpan = button.querySelector('span');
+    if (isLoading) {
+      if (labelSpan) {
+        button.dataset.origLabel = labelSpan.textContent;
+        labelSpan.textContent = t('auth_loading');
+      } else {
+        button.dataset.origLabel = button.textContent;
+        button.textContent = t('auth_loading');
+      }
+      button.disabled = true;
+    } else {
+      if (button.dataset.origLabel !== undefined) {
+        if (labelSpan) {
+          labelSpan.textContent = button.dataset.origLabel;
+        } else {
+          button.textContent = button.dataset.origLabel;
+        }
+        delete button.dataset.origLabel;
+      }
+      button.disabled = false;
+    }
+  }
+
+  function syncBodyScrollLock() {
+    const anyOpen =
+      (loginModal && loginModal.classList.contains('active')) ||
+      (portalModal && portalModal.classList.contains('active'));
+    document.body.style.overflow = anyOpen ? 'hidden' : '';
+  }
+
+  // =========================================================================
+  // Auth Modal Views
+  // =========================================================================
+  function updateAuthModalHeader(view) {
+    if (!authModalTitle || !authModalSub) return;
+    if (view === 'signup') {
+      authModalTitle.textContent = t('auth_signup_title');
+      authModalSub.textContent = t('auth_signup_sub');
+    } else if (view === 'reset') {
+      authModalTitle.textContent = t('auth_reset_title');
+      authModalSub.textContent = t('auth_reset_sub');
+    } else if (view === 'updatePassword') {
+      authModalTitle.textContent = t('auth_update_pw_title');
+      authModalSub.textContent = t('auth_update_pw_sub');
+    } else {
+      authModalTitle.textContent = t('modal_title');
+      authModalSub.textContent = t('modal_sub');
+    }
+  }
+
+  function switchAuthView(view, options = {}) {
+    currentAuthView = views[view] ? view : 'login';
+
+    Object.entries(views).forEach(([name, el]) => {
+      if (el) el.classList.toggle('hidden', name !== currentAuthView);
+    });
+
+    const showTabs = currentAuthView === 'login' || currentAuthView === 'signup';
+    if (authTabs) authTabs.classList.toggle('hidden', !showTabs);
+
+    authTabBtns.forEach((btn) => {
+      const active = btn.getAttribute('data-auth-tab') === currentAuthView;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    updateAuthModalHeader(currentAuthView);
+
+    if (!options.preserveMessage) {
+      showAuthMessage('', 'info');
+    }
+
+    if (options.focusInput) {
+      setTimeout(() => {
+        const activeView = views[currentAuthView];
+        const firstInput = activeView ? activeView.querySelector('input') : null;
+        if (firstInput) firstInput.focus();
+      }, 160);
+    }
+  }
+
+  function openAuthModal(view = 'login', noticeMessage = '', noticeType = 'info', noticeKey = null) {
+    if (!loginModal) return;
+    switchAuthView(view, { preserveMessage: false, focusInput: true });
+    if (noticeMessage) {
+      showAuthMessage(noticeMessage, noticeType, noticeKey);
+    }
+    loginModal.classList.add('active');
+    syncBodyScrollLock();
+  }
+
+  function closeAuthModal() {
+    if (!loginModal) return;
+    loginModal.classList.remove('active');
+    syncBodyScrollLock();
+  }
+
+  // =========================================================================
+  // Portal Access Modal
+  // =========================================================================
+  function renderPortalModalContent(action) {
+    const meta = PORTAL_META[action];
+    if (!meta || !currentSession || !currentSession.user) return;
+
+    if (portalAccessIcon) {
+      portalAccessIcon.innerHTML = `<i class="${meta.iconClass}"></i>`;
+    }
+    if (portalAccessTitle) portalAccessTitle.textContent = t(meta.titleKey);
+    if (portalAccessSub) portalAccessSub.textContent = t(meta.subKey);
+    if (portalAccessRoleBadge) {
+      portalAccessRoleBadge.textContent = getRoleLabel(currentRole);
+      applyRoleBadgeClass(portalAccessRoleBadge, currentRole);
+    }
+    if (portalAccessUser) {
+      const email = currentSession.user.email || '';
+      portalAccessUser.textContent = currentDisplayName
+        ? `${currentDisplayName} (${email})`
+        : email;
+    }
+    if (portalAccessDesc) portalAccessDesc.textContent = t(meta.descKey);
+  }
+
+  function openPortalModal(action) {
+    if (!portalModal || !PORTAL_META[action]) return;
+    currentPortalAction = action;
+    renderPortalModalContent(action);
+    portalModal.classList.add('active');
+    syncBodyScrollLock();
+  }
+
+  function closePortalModal() {
+    if (!portalModal) return;
+    portalModal.classList.remove('active');
+    currentPortalAction = null;
+    syncBodyScrollLock();
+  }
+
+  // =========================================================================
+  // Role Resolution & UI Synchronization
+  // =========================================================================
+  async function resolveUserProfile(user) {
+    const fallbackName =
+      (user.user_metadata && user.user_metadata.full_name) ||
+      (user.email ? user.email.split('@')[0] : '');
+    const metaRole = user.user_metadata && user.user_metadata.role;
+    const fallbackRole =
+      metaRole === 'student' || metaRole === 'faculty' || metaRole === 'admin'
+        ? metaRole
+        : 'student';
+
+    if (!supabaseClient) {
+      return { role: fallbackRole, fullName: fallbackName };
+    }
+
+    try {
+      const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('role, full_name')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (error || !data) {
+        return { role: fallbackRole, fullName: fallbackName };
+      }
+
+      const dbRole =
+        data.role === 'student' || data.role === 'faculty' || data.role === 'admin'
+          ? data.role
+          : fallbackRole;
+
+      return {
+        role: dbRole,
+        fullName: data.full_name || fallbackName
+      };
+    } catch (_) {
+      return { role: fallbackRole, fullName: fallbackName };
+    }
+  }
+
+  function renderAuthUI() {
+    const isAuthenticated = Boolean(currentSession && currentSession.user);
+    const effectiveRole = isAuthenticated ? currentRole : 'guest';
+    const userRank = ROLE_RANK[effectiveRole] || 0;
+    const roleLabel = getRoleLabel(effectiveRole);
+    const userEmail = isAuthenticated ? currentSession.user.email || '' : '';
+
+    document.body.dataset.authState = isAuthenticated ? 'authenticated' : 'guest';
+    document.body.dataset.userRole = effectiveRole;
+
+    // Guest-only / Auth-only visibility
+    document.querySelectorAll('[data-guest-only]').forEach((el) => {
+      el.classList.toggle('hidden', isAuthenticated);
+    });
+    document.querySelectorAll('[data-auth-only]').forEach((el) => {
+      el.classList.toggle('hidden', !isAuthenticated);
+    });
+
+    // Minimum-role gated elements
+    document.querySelectorAll('[data-min-role]').forEach((el) => {
+      const requiredRole = el.getAttribute('data-min-role') || 'student';
+      const requiredRank = ROLE_RANK[requiredRole] || 1;
+      el.classList.toggle('hidden', !isAuthenticated || userRank < requiredRank);
+    });
+
+    // Top Utility Bar
+    if (topPortalLink) {
+      topPortalLink.classList.toggle('authenticated', isAuthenticated);
+    }
+    if (topPortalIcon) {
+      topPortalIcon.className = isAuthenticated
+        ? 'fa-solid fa-lock-open'
+        : 'fa-solid fa-lock';
+    }
+    if (topUserBadge) {
+      topUserBadge.classList.toggle('hidden', !isAuthenticated);
+      topUserBadge.textContent = isAuthenticated ? roleLabel : '';
+    }
+
+    // Main Header User Chip
+    if (headerRoleBadge) {
+      headerRoleBadge.textContent = roleLabel;
+      applyRoleBadgeClass(headerRoleBadge, effectiveRole);
+    }
+    if (headerUserName) {
+      headerUserName.textContent = isAuthenticated
+        ? currentDisplayName || userEmail
+        : '';
+      headerUserName.title = userEmail;
+    }
+
+    // Hero Portal Card Status Bar
+    if (portalStatusBadge) {
+      applyRoleBadgeClass(portalStatusBadge, effectiveRole);
+      portalStatusBadge.textContent = isAuthenticated
+        ? `${t('portal_status_auth')} · ${roleLabel}`
+        : t('portal_status_guest');
+    }
+    if (portalUserEmail) {
+      portalUserEmail.classList.toggle('hidden', !isAuthenticated);
+      portalUserEmail.textContent = userEmail;
+      portalUserEmail.title = userEmail;
+    }
+
+    // Quick Link Items Lock / Unlock State
+    document.querySelectorAll('.quick-link-item[data-portal-action]').forEach((item) => {
+      const action = item.getAttribute('data-portal-action');
+      const meta = PORTAL_META[action];
+      const requiredRank = meta ? ROLE_RANK[meta.minRole] || 1 : 1;
+      const unlocked = isAuthenticated && userRank >= requiredRank;
+
+      item.classList.toggle('unlocked', unlocked);
+      const badge = item.querySelector('.portal-lock-badge');
+      if (badge) {
+        badge.classList.toggle('unlocked', unlocked);
+        badge.classList.toggle('locked', !unlocked);
+        badge.innerHTML = unlocked
+          ? '<i class="fa-solid fa-arrow-up-right-from-square"></i>'
+          : '<i class="fa-solid fa-lock"></i>';
+      }
+    });
+
+    // Update open modals if language changes
+    updateAuthModalHeader(currentAuthView);
+    if (lastAuthNotice && lastAuthNotice.key) {
+      showAuthMessage(t(lastAuthNotice.key), lastAuthNotice.type, lastAuthNotice.key);
+    }
+    if (currentPortalAction && portalModal && portalModal.classList.contains('active')) {
+      renderPortalModalContent(currentPortalAction);
+    }
+  }
+
+  async function applyAuthState(session) {
+    currentSession = session || null;
+    if (currentSession && currentSession.user) {
+      const profile = await resolveUserProfile(currentSession.user);
+      currentRole = profile.role;
+      currentDisplayName = profile.fullName;
+    } else {
+      currentRole = 'guest';
+      currentDisplayName = '';
+      closePortalModal();
+    }
+    renderAuthUI();
+  }
+
+  // Exposed for i18n.js when user switches KR / EN / JP / ES
+  window.refreshAuthUI = renderAuthUI;
+
+  // =========================================================================
+  // Event Bindings: Navigation & Modals
+  // =========================================================================
   if (mobileToggle && mainNav) {
     mobileToggle.addEventListener('click', () => {
       mainNav.classList.toggle('mobile-active');
@@ -15,83 +449,331 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Student Login Modal Controls
-  const loginModal = document.getElementById('studentLoginModal');
-  const openModalBtns = document.querySelectorAll('.open-login-modal');
-  const closeModalBtn = document.getElementById('closeModalBtn');
-  const modalCancelBtn = document.getElementById('modalCancelBtn');
-
-  function openModal(e) {
-    if (e) e.preventDefault();
-    if (loginModal) {
-      loginModal.classList.add('active');
-      document.body.style.overflow = 'hidden';
-      // Focus on first input
-      setTimeout(() => {
-        const studentIdInput = document.getElementById('studentId');
-        if (studentIdInput) studentIdInput.focus();
-      }, 200);
-    }
-  }
-
-  function closeModal(e) {
-    if (e) e.preventDefault();
-    if (loginModal) {
-      loginModal.classList.remove('active');
-      document.body.style.overflow = '';
-    }
-  }
-
-  openModalBtns.forEach(btn => {
-    btn.addEventListener('click', openModal);
+  // Open login / portal triggers
+  document.querySelectorAll('.open-login-modal').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (currentSession && currentSession.user && !btn.matches('#headerLoginBtn')) {
+        openPortalModal('lms');
+      } else {
+        openAuthModal('login');
+      }
+    });
   });
 
-  if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
-  if (modalCancelBtn) modalCancelBtn.addEventListener('click', closeModal);
+  document.querySelectorAll('.open-signup-modal').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openAuthModal('signup');
+    });
+  });
 
-  // Close on outside click
+  document.querySelectorAll('.open-password-modal').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openAuthModal('updatePassword');
+    });
+  });
+
+  // Tab switchers
+  authTabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetTab = btn.getAttribute('data-auth-tab');
+      switchAuthView(targetTab, { focusInput: true });
+    });
+  });
+
+  const showResetViewBtn = document.getElementById('showResetViewBtn');
+  if (showResetViewBtn) {
+    showResetViewBtn.addEventListener('click', () => {
+      const loginEmailVal = document.getElementById('loginEmail')?.value.trim();
+      const resetEmailInput = document.getElementById('resetEmail');
+      if (loginEmailVal && resetEmailInput && !resetEmailInput.value) {
+        resetEmailInput.value = loginEmailVal;
+      }
+      switchAuthView('reset', { focusInput: true });
+    });
+  }
+
+  const backToLoginBtn = document.getElementById('backToLoginBtn');
+  if (backToLoginBtn) {
+    backToLoginBtn.addEventListener('click', () => {
+      switchAuthView('login', { focusInput: true });
+    });
+  }
+
+  // Close modal controls
+  if (closeModalBtn) closeModalBtn.addEventListener('click', closeAuthModal);
   if (loginModal) {
     loginModal.addEventListener('click', (e) => {
-      if (e.target === loginModal) {
-        closeModal();
+      if (e.target === loginModal) closeAuthModal();
+    });
+  }
+
+  if (closePortalModalBtn) closePortalModalBtn.addEventListener('click', closePortalModal);
+  if (portalModalConfirmBtn) portalModalConfirmBtn.addEventListener('click', closePortalModal);
+  if (portalModal) {
+    portalModal.addEventListener('click', (e) => {
+      if (e.target === portalModal) closePortalModal();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (portalModal && portalModal.classList.contains('active')) {
+        closePortalModal();
+      } else if (loginModal && loginModal.classList.contains('active')) {
+        closeAuthModal();
+      }
+    }
+  });
+
+  // Portal Quick Link items (role-gated)
+  function handlePortalItemActivation(action) {
+    const meta = PORTAL_META[action];
+    if (!meta) return;
+
+    if (!currentSession || !currentSession.user) {
+      openAuthModal('login', t('auth_login_required'), 'info', 'auth_login_required');
+      return;
+    }
+
+    const userRank = ROLE_RANK[currentRole] || 0;
+    const requiredRank = ROLE_RANK[meta.minRole] || 1;
+    if (userRank < requiredRank) {
+      openAuthModal('login', t('auth_no_permission'), 'error', 'auth_no_permission');
+      return;
+    }
+
+    openPortalModal(action);
+  }
+
+  document.querySelectorAll('.quick-link-item[data-portal-action]').forEach((item) => {
+    item.addEventListener('click', () => {
+      handlePortalItemActivation(item.getAttribute('data-portal-action'));
+    });
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handlePortalItemActivation(item.getAttribute('data-portal-action'));
+      }
+    });
+  });
+
+  // =========================================================================
+  // Event Bindings: Supabase Auth Forms
+  // =========================================================================
+  // 1. Login Form
+  if (forms.login) {
+    forms.login.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showAuthMessage(t('auth_sdk_missing'), 'error', 'auth_sdk_missing');
+        return;
+      }
+
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const submitBtn = forms.login.querySelector('button[type="submit"]');
+
+      showAuthMessage('', 'info');
+      setButtonLoading(submitBtn, true);
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) {
+          showAuthMessage(translateAuthError(error), 'error');
+          return;
+        }
+
+        await applyAuthState(data.session);
+        forms.login.reset();
+        showAuthMessage(t('auth_login_success'), 'success', 'auth_login_success');
+        setTimeout(closeAuthModal, 600);
+      } catch (err) {
+        showAuthMessage(translateAuthError(err), 'error');
+      } finally {
+        setButtonLoading(submitBtn, false);
       }
     });
   }
 
-  // Close on Escape key
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && loginModal && loginModal.classList.contains('active')) {
-      closeModal();
-    }
-  });
-
-  // Login Form Submission Mock / Notification
-  const loginForm = document.getElementById('studentLoginForm');
-  if (loginForm) {
-    loginForm.addEventListener('submit', (e) => {
+  // 2. Sign Up Form
+  if (forms.signup) {
+    forms.signup.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const id = document.getElementById('studentId').value;
-      const pw = document.getElementById('studentPw').value;
-      
-      const submitBtn = loginForm.querySelector('button[type="submit"]');
-      const originalText = submitBtn.innerText;
-      submitBtn.innerText = 'Connecting to LMS...';
-      submitBtn.disabled = true;
+      if (!supabaseClient) {
+        showAuthMessage(t('auth_sdk_missing'), 'error', 'auth_sdk_missing');
+        return;
+      }
 
-      setTimeout(() => {
-        alert(`[SRS Student Portal]\n환영합니다! (${id})\nLMS 온라인 강의실 및 학생 학사정보 시스템으로 안전하게 연결됩니다.`);
-        submitBtn.innerText = originalText;
-        submitBtn.disabled = false;
-        closeModal();
-      }, 900);
+      const fullName = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const confirmPassword = document.getElementById('signupPasswordConfirm').value;
+      const submitBtn = forms.signup.querySelector('button[type="submit"]');
+
+      if (password.length < 6) {
+        showAuthMessage(t('auth_err_pw_short'), 'error', 'auth_err_pw_short');
+        return;
+      }
+      if (password !== confirmPassword) {
+        showAuthMessage(t('auth_err_pw_mismatch'), 'error', 'auth_err_pw_mismatch');
+        return;
+      }
+
+      showAuthMessage('', 'info');
+      setButtonLoading(submitBtn, true);
+
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: getRedirectUrl(),
+            data: {
+              full_name: fullName,
+              role: 'student'
+            }
+          }
+        });
+
+        if (error) {
+          showAuthMessage(translateAuthError(error), 'error');
+          return;
+        }
+
+        forms.signup.reset();
+
+        if (data.session) {
+          await applyAuthState(data.session);
+          showAuthMessage(t('auth_signup_success_auto'), 'success', 'auth_signup_success_auto');
+          setTimeout(closeAuthModal, 900);
+        } else {
+          showAuthMessage(
+            t('auth_signup_success_confirm'),
+            'success',
+            'auth_signup_success_confirm'
+          );
+        }
+      } catch (err) {
+        showAuthMessage(translateAuthError(err), 'error');
+      } finally {
+        setButtonLoading(submitBtn, false);
+      }
     });
   }
 
-  // Smooth Scroll for Internal Anchors
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  // 3. Password Reset Request Form
+  if (forms.reset) {
+    forms.reset.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showAuthMessage(t('auth_sdk_missing'), 'error', 'auth_sdk_missing');
+        return;
+      }
+
+      const email = document.getElementById('resetEmail').value.trim();
+      const submitBtn = forms.reset.querySelector('button[type="submit"]');
+
+      showAuthMessage('', 'info');
+      setButtonLoading(submitBtn, true);
+
+      try {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: getRedirectUrl()
+        });
+
+        if (error) {
+          showAuthMessage(translateAuthError(error), 'error');
+          return;
+        }
+
+        showAuthMessage(t('auth_reset_sent'), 'success', 'auth_reset_sent');
+      } catch (err) {
+        showAuthMessage(translateAuthError(err), 'error');
+      } finally {
+        setButtonLoading(submitBtn, false);
+      }
+    });
+  }
+
+  // 4. Update Password Form
+  if (forms.updatePassword) {
+    forms.updatePassword.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showAuthMessage(t('auth_sdk_missing'), 'error', 'auth_sdk_missing');
+        return;
+      }
+
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('newPasswordConfirm').value;
+      const submitBtn = forms.updatePassword.querySelector('button[type="submit"]');
+
+      if (newPassword.length < 6) {
+        showAuthMessage(t('auth_err_pw_short'), 'error', 'auth_err_pw_short');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showAuthMessage(t('auth_err_pw_mismatch'), 'error', 'auth_err_pw_mismatch');
+        return;
+      }
+
+      showAuthMessage('', 'info');
+      setButtonLoading(submitBtn, true);
+
+      try {
+        const { error } = await supabaseClient.auth.updateUser({
+          password: newPassword
+        });
+
+        if (error) {
+          showAuthMessage(translateAuthError(error), 'error');
+          return;
+        }
+
+        forms.updatePassword.reset();
+        isRecoveryMode = false;
+        if (window.location.hash && window.location.hash.includes('access_token=')) {
+          window.history.replaceState(null, '', getRedirectUrl() + window.location.search);
+        }
+        showAuthMessage(t('auth_pw_updated'), 'success', 'auth_pw_updated');
+        setTimeout(closeAuthModal, 900);
+      } catch (err) {
+        showAuthMessage(translateAuthError(err), 'error');
+      } finally {
+        setButtonLoading(submitBtn, false);
+      }
+    });
+  }
+
+  // 5. Logout Buttons
+  document.querySelectorAll('.logout-trigger').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient) return;
+      try {
+        await supabaseClient.auth.signOut();
+      } catch (err) {
+        console.error('[SRS Auth] Sign out error:', err);
+      }
+      await applyAuthState(null);
+    });
+  });
+
+  // =========================================================================
+  // Smooth Scroll & Card Hover Interactions
+  // =========================================================================
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener('click', function (e) {
+      if (this.classList.contains('open-login-modal')) return;
       const targetId = this.getAttribute('href');
-      if (targetId.length > 1) {
+      if (targetId && targetId.length > 1) {
         const targetElement = document.querySelector(targetId);
         if (targetElement) {
           e.preventDefault();
@@ -99,7 +781,6 @@ document.addEventListener('DOMContentLoaded', () => {
             behavior: 'smooth',
             block: 'start'
           });
-          // Close mobile menu if open
           if (mainNav && mainNav.classList.contains('mobile-active')) {
             mainNav.classList.remove('mobile-active');
           }
@@ -108,9 +789,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Program Tab / Filter Interactions
   const programCards = document.querySelectorAll('.program-card');
-  programCards.forEach(card => {
+  programCards.forEach((card) => {
     card.addEventListener('mouseenter', () => {
       card.style.borderColor = 'var(--accent-gold)';
     });
@@ -118,4 +798,54 @@ document.addEventListener('DOMContentLoaded', () => {
       card.style.borderColor = 'var(--border-color)';
     });
   });
+
+  // =========================================================================
+  // Supabase Auth Initialization & Listener
+  // =========================================================================
+  renderAuthUI();
+
+  if (supabaseClient) {
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        isRecoveryMode = true;
+        applyAuthState(session).then(() => {
+          openAuthModal('updatePassword', t('auth_recovery_prompt'), 'info', 'auth_recovery_prompt');
+        });
+        return;
+      }
+
+      if (event === 'SIGNED_OUT') {
+        isRecoveryMode = false;
+        applyAuthState(null);
+        return;
+      }
+
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+        applyAuthState(session);
+      }
+    });
+
+    supabaseClient.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (error) {
+          console.error('[SRS Auth] Session error:', error);
+          applyAuthState(null);
+          return;
+        }
+        applyAuthState(data && data.session ? data.session : null);
+        if (
+          !isRecoveryMode &&
+          window.location.hash &&
+          window.location.hash.includes('type=recovery')
+        ) {
+          isRecoveryMode = true;
+          openAuthModal('updatePassword', t('auth_recovery_prompt'), 'info', 'auth_recovery_prompt');
+        }
+      })
+      .catch((err) => {
+        console.error('[SRS Auth] Initial session check failed:', err);
+        applyAuthState(null);
+      });
+  }
 });

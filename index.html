@@ -15,7 +15,7 @@
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-auth-state="guest" data-user-role="guest">
 
   <!-- =========================================================================
        1. Top Utility Bar (Covenant Style: Student Portal, Library, Multi-Lang)
@@ -28,9 +28,10 @@
       </div>
 
       <div class="top-links">
-        <a href="#portal" class="top-link portal-highlight open-login-modal">
-          <i class="fa-solid fa-lock"></i>
+        <a href="#portal" class="top-link portal-highlight open-login-modal" id="topPortalLink">
+          <i class="fa-solid fa-lock" id="topPortalIcon"></i>
           <span data-i18n="top_portal">학생 포털</span>
+          <span class="top-user-badge hidden" id="topUserBadge"></span>
         </a>
         <a href="#library" class="top-link">
           <i class="fa-solid fa-book-bible"></i>
@@ -118,10 +119,20 @@
       </nav>
 
       <div class="header-actions">
-        <button class="btn btn-outline open-login-modal" id="headerLoginBtn">
+        <button class="btn btn-outline open-login-modal" id="headerLoginBtn" data-guest-only>
           <i class="fa-solid fa-user-graduate"></i>
           <span data-i18n="nav_login_btn">학생 로그인</span>
         </button>
+
+        <div class="header-user-chip hidden" id="headerUserChip" data-auth-only>
+          <span class="role-badge role-student" id="headerRoleBadge" data-i18n="role_student">재학생</span>
+          <span class="header-user-name" id="headerUserName"></span>
+        </div>
+        <button class="btn btn-outline btn-logout hidden logout-trigger" id="headerLogoutBtn" data-auth-only type="button">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span data-i18n="auth_logout_btn">로그아웃</span>
+        </button>
+
         <a href="#admissions" class="btn btn-primary">
           <span data-i18n="nav_apply_btn">입학 지원</span>
           <i class="fa-solid fa-arrow-right"></i>
@@ -185,42 +196,87 @@
           </div>
         </div>
 
+        <div class="portal-status-bar" id="portalStatusBar">
+          <span class="role-badge role-guest" id="portalStatusBadge">방문자 모드 · 로그인 필요</span>
+          <span class="portal-user-email hidden" id="portalUserEmail"></span>
+        </div>
+
         <div class="quick-links-grid">
-          <div class="quick-link-item open-login-modal">
+          <div class="quick-link-item" data-portal-action="lms" role="button" tabindex="0">
             <div class="quick-item-icon">
               <i class="fa-solid fa-chalkboard-user"></i>
             </div>
-            <div>
+            <div class="quick-item-content">
               <div class="quick-item-title" data-i18n="quick_lms">LMS 온라인 강의실</div>
               <div class="quick-item-sub" data-i18n="quick_lms_desc">실시간 화상강의 및 녹화수업 수강</div>
             </div>
+            <span class="portal-lock-badge locked" aria-hidden="true">
+              <i class="fa-solid fa-lock"></i>
+            </span>
           </div>
 
-          <div class="quick-link-item open-login-modal">
+          <div class="quick-link-item" data-portal-action="records" role="button" tabindex="0">
             <div class="quick-item-icon">
               <i class="fa-solid fa-id-card-clip"></i>
             </div>
-            <div>
+            <div class="quick-item-content">
               <div class="quick-item-title" data-i18n="quick_records">학사정보 시스템</div>
               <div class="quick-item-sub" data-i18n="quick_records_desc">수강신청, 성적조회, 등록관리</div>
             </div>
+            <span class="portal-lock-badge locked" aria-hidden="true">
+              <i class="fa-solid fa-lock"></i>
+            </span>
           </div>
 
-          <div class="quick-link-item open-login-modal">
+          <div class="quick-link-item" data-portal-action="library" role="button" tabindex="0">
             <div class="quick-item-icon">
               <i class="fa-solid fa-book-bookmark"></i>
             </div>
-            <div>
+            <div class="quick-item-content">
               <div class="quick-item-title" data-i18n="quick_library">디지털 전자도서관</div>
               <div class="quick-item-sub" data-i18n="quick_library_desc">개혁주의 신학 저널 및 청교도 원전</div>
             </div>
+            <span class="portal-lock-badge locked" aria-hidden="true">
+              <i class="fa-solid fa-lock"></i>
+            </span>
+          </div>
+
+          <div class="quick-link-item hidden" data-portal-action="admin" data-min-role="faculty" role="button" tabindex="0">
+            <div class="quick-item-icon">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div class="quick-item-content">
+              <div class="quick-item-title" data-i18n="quick_admin">교수 · 관리자 전용 포털</div>
+              <div class="quick-item-sub" data-i18n="quick_admin_desc">강의 개설, 학생 명단 및 학사 관리</div>
+            </div>
+            <span class="portal-lock-badge unlocked" aria-hidden="true">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </span>
           </div>
         </div>
 
-        <button class="btn btn-primary portal-login-trigger open-login-modal">
-          <i class="fa-solid fa-right-to-bracket"></i>
-          <span data-i18n="hero_student_quick">학생 빠른 로그인</span>
-        </button>
+        <div data-guest-only>
+          <button class="btn btn-primary portal-login-trigger open-login-modal" type="button">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span data-i18n="hero_student_quick">학생 빠른 로그인</span>
+          </button>
+          <div class="portal-signup-hint">
+            <button type="button" class="auth-switch-link light open-signup-modal" data-i18n="portal_signup_prompt">
+              처음이신가요? 회원가입
+            </button>
+          </div>
+        </div>
+
+        <div class="portal-auth-actions hidden" data-auth-only>
+          <button type="button" class="btn btn-gold-outline open-password-modal">
+            <i class="fa-solid fa-key"></i>
+            <span data-i18n="auth_change_pw_btn">비밀번호 변경</span>
+          </button>
+          <button type="button" class="btn btn-primary logout-trigger">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span data-i18n="auth_logout_btn">로그아웃</span>
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -579,41 +635,126 @@
   </footer>
 
   <!-- =========================================================================
-       10. Student Login Modal (Clean, Modern, One-Click Access)
+       10. Supabase Auth Modal (Login / Sign Up / Password Reset / Update PW)
        ========================================================================= -->
-  <div class="modal-overlay" id="studentLoginModal" role="dialog" aria-modal="true">
+  <div class="modal-overlay" id="studentLoginModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <button class="modal-close-btn" id="closeModalBtn" aria-label="Close Modal">&times;</button>
-        <h3 class="modal-title" data-i18n="modal_title">SRS 학생 포털 로그인</h3>
-        <p class="modal-sub" data-i18n="modal_sub">수강 신청, 온라인 강의실(LMS), 성적 및 전자도서관 접속</p>
+        <button class="modal-close-btn" id="closeModalBtn" type="button" aria-label="Close Modal">&times;</button>
+        <h3 class="modal-title" id="authModalTitle" data-i18n="modal_title">SRS 학생 포털 로그인</h3>
+        <p class="modal-sub" id="authModalSub" data-i18n="modal_sub">수강 신청, 온라인 강의실(LMS), 성적 및 전자도서관 접속</p>
+      </div>
+
+      <div class="auth-tabs" id="authTabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true" data-i18n="auth_tab_login">로그인</button>
+        <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false" data-i18n="auth_tab_signup">회원가입</button>
       </div>
 
       <div class="modal-body">
-        <form id="studentLoginForm">
-          <div class="form-group">
-            <label for="studentId" class="form-label" data-i18n="modal_id_label">학번 또는 학교 이메일</label>
-            <input type="text" id="studentId" class="form-input" placeholder="student@srs.education 또는 학번" data-i18n-placeholder="modal_id_placeholder" required>
-          </div>
+        <div class="auth-alert hidden" id="authMessage" role="alert"></div>
 
-          <div class="form-group">
-            <label for="studentPw" class="form-label" data-i18n="modal_pw_label">비밀번호</label>
-            <input type="password" id="studentPw" class="form-input" placeholder="비밀번호를 입력하세요" data-i18n-placeholder="modal_pw_placeholder" required>
-          </div>
+        <!-- View 1: Email Login -->
+        <div class="auth-view" id="loginView">
+          <form id="studentLoginForm">
+            <div class="form-group">
+              <label for="loginEmail" class="form-label" data-i18n="auth_email_label">이메일 주소</label>
+              <input type="email" id="loginEmail" class="form-input" autocomplete="email" placeholder="student@srs.education" data-i18n-placeholder="auth_email_placeholder" required>
+            </div>
 
-          <div class="form-meta">
-            <label class="form-checkbox-label">
-              <input type="checkbox" id="rememberMe">
-              <span data-i18n="modal_remember">로그인 상태 유지</span>
-            </label>
-            <a href="#" class="form-forgot-link" data-i18n="modal_forgot">비밀번호 찾기</a>
-          </div>
+            <div class="form-group">
+              <label for="loginPassword" class="form-label" data-i18n="modal_pw_label">비밀번호</label>
+              <input type="password" id="loginPassword" class="form-input" autocomplete="current-password" placeholder="비밀번호를 입력하세요" data-i18n-placeholder="modal_pw_placeholder" required>
+            </div>
 
-          <button type="submit" class="btn btn-primary modal-btn-submit">
-            <i class="fa-solid fa-arrow-right-to-bracket"></i>
-            <span data-i18n="modal_submit">학생 포털 로그인</span>
-          </button>
-        </form>
+            <div class="form-meta">
+              <span class="auth-hint-text" data-i18n="auth_session_hint">브라우저에서 로그인 상태가 안전하게 유지됩니다.</span>
+              <button type="button" class="form-forgot-link auth-link-btn" id="showResetViewBtn" data-i18n="modal_forgot">비밀번호 찾기</button>
+            </div>
+
+            <button type="submit" class="btn btn-primary modal-btn-submit">
+              <i class="fa-solid fa-arrow-right-to-bracket"></i>
+              <span data-i18n="modal_submit">학생 포털 로그인</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- View 2: Sign Up -->
+        <div class="auth-view hidden" id="signupView">
+          <form id="signupForm">
+            <div class="form-group">
+              <label for="signupName" class="form-label" data-i18n="auth_name_label">이름 (성명)</label>
+              <input type="text" id="signupName" class="form-input" autocomplete="name" placeholder="홍길동" data-i18n-placeholder="auth_name_placeholder" required>
+            </div>
+
+            <div class="form-group">
+              <label for="signupEmail" class="form-label" data-i18n="auth_email_label">이메일 주소</label>
+              <input type="email" id="signupEmail" class="form-input" autocomplete="email" placeholder="student@srs.education" data-i18n-placeholder="auth_email_placeholder" required>
+            </div>
+
+            <div class="form-group">
+              <label for="signupPassword" class="form-label" data-i18n="modal_pw_label">비밀번호</label>
+              <input type="password" id="signupPassword" class="form-input" autocomplete="new-password" minlength="6" placeholder="6자 이상 입력하세요" data-i18n-placeholder="auth_pw_min_placeholder" required>
+            </div>
+
+            <div class="form-group">
+              <label for="signupPasswordConfirm" class="form-label" data-i18n="auth_pw_confirm_label">비밀번호 확인</label>
+              <input type="password" id="signupPasswordConfirm" class="form-input" autocomplete="new-password" minlength="6" placeholder="비밀번호를 다시 입력하세요" data-i18n-placeholder="auth_pw_confirm_placeholder" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary modal-btn-submit">
+              <i class="fa-solid fa-user-plus"></i>
+              <span data-i18n="auth_signup_submit">이메일로 간편 회원가입</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- View 3: Password Reset Request -->
+        <div class="auth-view hidden" id="resetView">
+          <form id="resetForm">
+            <p class="auth-view-desc" data-i18n="auth_reset_desc">
+              가입하신 이메일 주소를 입력하시면 비밀번호 재설정 링크를 보내드립니다.
+            </p>
+            <div class="form-group">
+              <label for="resetEmail" class="form-label" data-i18n="auth_email_label">이메일 주소</label>
+              <input type="email" id="resetEmail" class="form-input" autocomplete="email" placeholder="student@srs.education" data-i18n-placeholder="auth_email_placeholder" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary modal-btn-submit">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span data-i18n="auth_reset_submit">재설정 메일 보내기</span>
+            </button>
+
+            <div class="auth-back-wrap">
+              <button type="button" class="auth-switch-link" id="backToLoginBtn">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span data-i18n="auth_back_to_login">로그인으로 돌아가기</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- View 4: Update Password (Recovery Link or Logged-in Change) -->
+        <div class="auth-view hidden" id="updatePasswordView">
+          <form id="updatePasswordForm">
+            <p class="auth-view-desc" data-i18n="auth_update_pw_desc">
+              새로운 비밀번호를 입력해 주세요 (6자 이상).
+            </p>
+            <div class="form-group">
+              <label for="newPassword" class="form-label" data-i18n="auth_new_pw_label">새 비밀번호</label>
+              <input type="password" id="newPassword" class="form-input" autocomplete="new-password" minlength="6" placeholder="6자 이상 입력하세요" data-i18n-placeholder="auth_pw_min_placeholder" required>
+            </div>
+
+            <div class="form-group">
+              <label for="newPasswordConfirm" class="form-label" data-i18n="auth_new_pw_confirm_label">새 비밀번호 확인</label>
+              <input type="password" id="newPasswordConfirm" class="form-input" autocomplete="new-password" minlength="6" placeholder="비밀번호를 다시 입력하세요" data-i18n-placeholder="auth_pw_confirm_placeholder" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary modal-btn-submit">
+              <i class="fa-solid fa-key"></i>
+              <span data-i18n="auth_update_pw_submit">비밀번호 변경 완료</span>
+            </button>
+          </form>
+        </div>
       </div>
 
       <div class="modal-footer">
@@ -622,7 +763,48 @@
     </div>
   </div>
 
+  <!-- =========================================================================
+       11. Portal Resource Access Modal (Role-Verified View)
+       ========================================================================= -->
+  <div class="modal-overlay" id="portalAccessModal" role="dialog" aria-modal="true" aria-labelledby="portalAccessTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <button class="modal-close-btn" id="closePortalModalBtn" type="button" aria-label="Close Modal">&times;</button>
+        <div class="portal-modal-title-row">
+          <span class="portal-modal-icon" id="portalAccessIcon"><i class="fa-solid fa-chalkboard-user"></i></span>
+          <div>
+            <h3 class="modal-title" id="portalAccessTitle">LMS 온라인 강의실</h3>
+            <p class="modal-sub" id="portalAccessSub"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="portal-access-badge-row">
+          <span class="role-badge role-student" id="portalAccessRoleBadge"></span>
+          <span class="portal-access-granted">
+            <i class="fa-solid fa-circle-check"></i>
+            <span data-i18n="portal_access_granted">접속 허용됨</span>
+          </span>
+        </div>
+
+        <div class="portal-access-info-box">
+          <div class="portal-access-info-label" data-i18n="portal_account_label">현재 로그인 계정</div>
+          <div class="portal-access-info-value" id="portalAccessUser"></div>
+        </div>
+
+        <p class="portal-access-desc" id="portalAccessDesc"></p>
+
+        <div class="portal-access-actions">
+          <button type="button" class="btn btn-primary modal-btn-submit" id="portalModalConfirmBtn" data-i18n="modal_close">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/main.js"></script>
 </body>
