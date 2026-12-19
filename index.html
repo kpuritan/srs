@@ -905,7 +905,7 @@
        12. LMS Online Classroom Modal (Course Folders + Bunny Video Player)
        ========================================================================= -->
   <div class="modal-overlay" id="lmsClassroomModal" role="dialog" aria-modal="true" aria-labelledby="lmsModalTitle">
-    <div class="modal-card modal-card-wide">
+    <div class="modal-card modal-card-wide lms-modal-card">
       <div class="modal-header">
         <button class="modal-close-btn" id="closeLmsModalBtn" type="button" aria-label="Close Modal">&times;</button>
         <div class="portal-modal-title-row">
@@ -937,7 +937,7 @@
         </div>
 
         <div class="lms-layout" id="lmsClassroomLayout">
-          <!-- Left: Course Folders -->
+          <!-- Column 1: Course Folders Panel -->
           <aside class="lms-sidebar">
             <div class="lms-sidebar-header">
               <h4 data-i18n="lms_folders_title">과목 폴더</h4>
@@ -947,7 +947,7 @@
               </button>
             </div>
 
-            <form id="lmsAddCourseForm" class="lms-inline-form hidden" data-min-role="faculty">
+            <form id="lmsAddCourseForm" class="lms-inline-form hidden">
               <input type="text" id="lmsCourseCategoryInput" class="form-input" list="lmsCategorySuggestions" placeholder="분류 (예: 조직신학, 청교도신학)" data-i18n-placeholder="lms_folder_cat_ph" required>
               <datalist id="lmsCategorySuggestions">
                 <option value="조직신학">
@@ -962,14 +962,17 @@
               <button type="submit" class="btn btn-primary lms-mini-btn" style="width: 100%;" data-i18n="lms_create_folder_submit">폴더 만들기</button>
             </form>
 
+            <input type="search" id="lmsCourseSearch" class="form-input lms-course-search" placeholder="과목 검색..." data-i18n-placeholder="lms_search_course_ph">
+
             <div class="lms-category-filter" id="lmsCategoryFilter"></div>
 
             <div class="lms-course-list" id="lmsCourseList"></div>
           </aside>
 
-          <!-- Right: Video Player + Lecture Playlist -->
+          <!-- Column 2: Center Cinema Video Stage -->
           <main class="lms-main">
             <div class="lms-course-banner">
+              <span class="lms-course-cat-badge hidden" id="lmsActiveCourseCat"></span>
               <h4 id="lmsActiveCourseTitle">-</h4>
               <p id="lmsActiveCourseDesc"></p>
             </div>
@@ -977,7 +980,7 @@
             <div class="lms-player-wrap" id="lmsPlayerWrap">
               <div class="lms-player-empty" id="lmsPlayerEmpty">
                 <i class="fa-solid fa-circle-play"></i>
-                <p data-i18n="lms_select_lecture">왼쪽 폴더와 아래 강의 목록에서 시청할 강의를 선택하세요.</p>
+                <p data-i18n="lms_select_lecture">오른쪽 강의 목록에서 시청할 강의를 선택하세요.</p>
               </div>
               <iframe
                 id="lmsVideoFrame"
@@ -989,22 +992,45 @@
               </iframe>
             </div>
 
+            <div class="lms-now-playing-bar">
+              <div class="lms-now-playing-info">
+                <span class="lms-now-playing-label" data-i18n="lms_now_playing">현재 재생 중</span>
+                <strong class="lms-now-playing-title" id="lmsNowPlayingTitle" data-i18n="lms_ready_to_play">시청할 강의를 선택해 주세요</strong>
+              </div>
+              <div class="lms-now-playing-controls">
+                <button type="button" class="btn lms-nav-btn" id="lmsPrevLectureBtn" disabled>
+                  <i class="fa-solid fa-chevron-left"></i>
+                  <span data-i18n="lms_prev_lecture">이전 강의</span>
+                </button>
+                <button type="button" class="btn lms-nav-btn" id="lmsNextLectureBtn" disabled>
+                  <span data-i18n="lms_next_lecture">다음 강의</span>
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+          </main>
+
+          <!-- Column 3: Right Dedicated Lecture Playlist Sidebar -->
+          <aside class="lms-playlist-panel">
             <div class="lms-playlist-header">
-              <h4 data-i18n="lms_playlist_title">강의 재생목록</h4>
+              <div class="lms-playlist-title-group">
+                <h4 data-i18n="lms_playlist_title">강의 재생목록</h4>
+                <span class="lms-count-pill" id="lmsLectureCountBadge">0</span>
+              </div>
               <button type="button" class="btn btn-outline lms-mini-btn hidden" id="toggleAddLectureBtn" data-min-role="faculty">
                 <i class="fa-solid fa-plus"></i>
                 <span data-i18n="lms_add_lecture_btn">강의 추가</span>
               </button>
             </div>
 
-            <form id="lmsAddLectureForm" class="lms-inline-form hidden" data-min-role="faculty">
+            <form id="lmsAddLectureForm" class="lms-inline-form hidden">
               <input type="text" id="lmsLectureTitleInput" class="form-input" placeholder="강의 제목 (예: 1강. 성경의 영감)" data-i18n-placeholder="lms_lecture_title_ph" required>
               <input type="text" id="lmsLectureUrlInput" class="form-input" placeholder="Bunny Embed 주소 또는 <iframe> 코드 붙여넣기" data-i18n-placeholder="lms_lecture_url_ph" required>
               <button type="submit" class="btn btn-primary lms-mini-btn" style="width: 100%;" data-i18n="lms_create_lecture_submit">강의 등록하기</button>
             </form>
 
             <div class="lms-lecture-list" id="lmsLectureList"></div>
-          </main>
+          </aside>
         </div>
       </div>
     </div>
@@ -1067,7 +1093,7 @@
               <span data-i18n="acad_notice_add_btn">새 공지 작성</span>
             </button>
           </div>
-          <form id="acadNoticeForm" class="acad-inline-form hidden" data-min-role="faculty">
+          <form id="acadNoticeForm" class="acad-inline-form hidden">
             <input type="text" id="acadNoticeTitle" class="form-input" placeholder="공지 제목" data-i18n-placeholder="acad_post_title_ph" required>
             <textarea id="acadNoticeContent" class="form-input acad-textarea" rows="3" placeholder="공지 내용을 입력하세요" data-i18n-placeholder="acad_post_content_ph" required></textarea>
             <input type="url" id="acadNoticeUrl" class="form-input" placeholder="첨부/참고 링크 (선택, https://...)" data-i18n-placeholder="acad_post_url_ph">
@@ -1087,7 +1113,7 @@
               <span data-i18n="acad_calendar_add_btn">일정 추가</span>
             </button>
           </div>
-          <form id="acadCalendarForm" class="acad-inline-form hidden" data-min-role="faculty">
+          <form id="acadCalendarForm" class="acad-inline-form hidden">
             <input type="text" id="acadCalendarDate" class="form-input" placeholder="날짜 또는 기간 (예: 2026-09-07)" data-i18n-placeholder="acad_calendar_date_ph" required>
             <input type="text" id="acadCalendarTitle" class="form-input" placeholder="일정 제목" data-i18n-placeholder="acad_post_title_ph" required>
             <textarea id="acadCalendarContent" class="form-input acad-textarea" rows="2" placeholder="세부 안내 (선택)" data-i18n-placeholder="acad_post_content_ph"></textarea>
