@@ -158,6 +158,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const pdfExternalLink = document.getElementById('pdfExternalLink');
   const pdfViewerFrame = document.getElementById('pdfViewerFrame');
 
+  // Elements: Digital Theological Library Modal
+  const libModal = document.getElementById('digitalLibraryModal');
+  const closeLibModalBtn = document.getElementById('closeLibModalBtn');
+  const libMessage = document.getElementById('libMessage');
+  const libCategoryPills = document.querySelectorAll('#libCategoryPills [data-lib-cat]');
+  const libSearchInput = document.getElementById('libSearchInput');
+  const toggleLibUploadBtn = document.getElementById('toggleLibUploadBtn');
+  const libUploadForm = document.getElementById('libUploadForm');
+  const libBooksGrid = document.getElementById('libBooksGrid');
+  const libUploadSubmitBtn = document.getElementById('libUploadSubmitBtn');
+
+  let libBooks = [];
+  let activeLibCategory = 'ALL';
+
   const VALID_SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   const savedSpeedRaw = Number(localStorage.getItem('srs_playback_rate'));
   let currentPlaybackRate = VALID_SPEEDS.includes(savedSpeedRaw) ? savedSpeedRaw : 1;
@@ -550,6 +564,7 @@ document.addEventListener('DOMContentLoaded', () => {
       (lmsModal && lmsModal.classList.contains('active')) ||
       (acadModal && acadModal.classList.contains('active')) ||
       (adminModal && adminModal.classList.contains('active')) ||
+      (libModal && libModal.classList.contains('active')) ||
       (quizModal && quizModal.classList.contains('active')) ||
       (pdfModal && pdfModal.classList.contains('active')) ||
       (infoModal && infoModal.classList.contains('active'));
@@ -659,6 +674,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (action === 'admin') {
       openAdminModal('users');
+      return;
+    }
+    if (action === 'library') {
+      openLibraryModal();
       return;
     }
     if (!portalModal || !PORTAL_META[action]) return;
@@ -1218,6 +1237,244 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!pdfModal) return;
     pdfModal.classList.remove('active');
     if (pdfViewerFrame) pdfViewerFrame.src = '';
+    syncBodyScrollLock();
+  }
+
+  // =========================================================================
+  // Digital Theological Library Modal (Bookshelf + PDF Upload & Reader)
+  // =========================================================================
+  function showLibMessage(message, type = 'info') {
+    if (!libMessage) return;
+    if (!message) {
+      libMessage.classList.add('hidden');
+      libMessage.textContent = '';
+      libMessage.classList.remove('success', 'error', 'info');
+      return;
+    }
+    libMessage.textContent = message;
+    libMessage.classList.remove('hidden', 'success', 'error', 'info');
+    libMessage.classList.add(type);
+  }
+
+  function generateAutoBookCoverBlob(title, author, category) {
+    return new Promise((resolve) => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 360;
+        canvas.height = 480;
+        const ctx = canvas.getContext('2d');
+        const palettes = [
+          ['#09172A', '#17365D'],
+          ['#450A0A', '#7F1D1D'],
+          ['#064E3B', '#047857'],
+          ['#27272A', '#3F3F46']
+        ];
+        const idx = Math.abs(String(title || '').length + String(category || '').length) % palettes.length;
+        const [c1, c2] = palettes[idx];
+
+        const grad = ctx.createLinearGradient(0, 0, 360, 480);
+        grad.addColorStop(0, c1);
+        grad.addColorStop(1, c2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 360, 480);
+
+        // Spine shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.fillRect(0, 0, 22, 480);
+
+        // Gold border frame
+        ctx.strokeStyle = '#C5A059';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(32, 24, 304, 432);
+        ctx.lineWidth = 1;
+        ctx.strokeRect(40, 32, 288, 416);
+
+        // Category top label
+        ctx.fillStyle = '#E7C986';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(category || 'SRS LIBRARY').toUpperCase(), 184, 72);
+
+        // Wrapped Title
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 24px Georgia, serif';
+        const words = String(title || 'Theological Work').split(/\s+/);
+        const lines = [];
+        let line = '';
+        words.forEach((w) => {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width > 240 && line) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        });
+        if (line) lines.push(line);
+
+        let y = 175;
+        lines.slice(0, 5).forEach((ln) => {
+          ctx.fillText(ln, 184, y);
+          y += 34;
+        });
+
+        // Gold divider
+        ctx.strokeStyle = '#C5A059';
+        ctx.beginPath();
+        ctx.moveTo(110, 365);
+        ctx.lineTo(258, 365);
+        ctx.stroke();
+
+        // Author & Seminary footer
+        ctx.fillStyle = '#E2E8F0';
+        ctx.font = '600 16px sans-serif';
+        ctx.fillText(String(author || 'Southwestern Reformed Seminary').slice(0, 32), 184, 398);
+
+        ctx.fillStyle = '#C5A059';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('SOLI DEO GLORIA · SRS ARCHIVE', 184, 430);
+
+        canvas.toBlob((blob) => resolve(blob), 'image/png');
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  function renderLibraryBooks() {
+    if (!libBooksGrid) return;
+    libBooksGrid.innerHTML = '';
+
+    const q = (libSearchInput ? libSearchInput.value : '').trim().toLowerCase();
+    const filtered = libBooks.filter((b) => {
+      if (activeLibCategory !== 'ALL' && b.category !== activeLibCategory) return false;
+      if (!q) return true;
+      return (
+        String(b.title || '').toLowerCase().includes(q) ||
+        String(b.author || '').toLowerCase().includes(q) ||
+        String(b.category || '').toLowerCase().includes(q)
+      );
+    });
+
+    if (filtered.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'lms-empty-text';
+      empty.textContent = t('lib_empty');
+      libBooksGrid.appendChild(empty);
+      return;
+    }
+
+    const canManage = isLmsManager();
+    filtered.forEach((book) => {
+      const card = document.createElement('article');
+      card.className = 'lib-book-card';
+
+      const cover = document.createElement('div');
+      cover.className = 'lib-book-cover';
+      if (book.thumbnail_url) {
+        const img = document.createElement('img');
+        img.src = book.thumbnail_url;
+        img.alt = book.title;
+        img.loading = 'lazy';
+        cover.appendChild(img);
+      }
+      const catTag = document.createElement('span');
+      catTag.className = 'lib-book-cat-tag';
+      catTag.textContent = book.category || '기타';
+      cover.appendChild(catTag);
+
+      const info = document.createElement('div');
+      info.className = 'lib-book-info';
+      const titleEl = document.createElement('h5');
+      titleEl.className = 'lib-book-title';
+      titleEl.textContent = book.title;
+      const authorEl = document.createElement('p');
+      authorEl.className = 'lib-book-author';
+      authorEl.textContent = book.author || 'Southwestern Reformed Seminary';
+
+      const actions = document.createElement('div');
+      actions.className = 'lib-book-actions';
+
+      const readBtn = document.createElement('button');
+      readBtn.type = 'button';
+      readBtn.className = 'btn btn-primary';
+      readBtn.innerHTML = `<i class="fa-solid fa-book-open"></i> <span>${t('lib_read_btn')}</span>`;
+      readBtn.addEventListener('click', () => {
+        if (!pdfModal || !book.pdf_url) return;
+        if (pdfModalTitle) pdfModalTitle.textContent = book.title;
+        if (pdfModalSub) pdfModalSub.textContent = book.author || t('quick_library');
+        if (pdfExternalLink) pdfExternalLink.href = book.pdf_url;
+        if (pdfViewerFrame) pdfViewerFrame.src = book.pdf_url;
+        pdfModal.classList.add('active');
+        syncBodyScrollLock();
+      });
+      actions.appendChild(readBtn);
+
+      const dlLink = document.createElement('a');
+      dlLink.href = book.pdf_url;
+      dlLink.target = '_blank';
+      dlLink.rel = 'noopener noreferrer';
+      dlLink.className = 'btn btn-outline';
+      dlLink.innerHTML = `<i class="fa-solid fa-download"></i>`;
+      dlLink.title = t('lms_pdf_download_btn');
+      actions.appendChild(dlLink);
+
+      if (canManage) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'lms-delete-btn';
+        delBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+        delBtn.addEventListener('click', async () => {
+          if (!supabaseClient) return;
+          const { error } = await supabaseClient.from('library_books').delete().eq('id', book.id);
+          if (error) {
+            showLibMessage(error.message, 'error');
+            return;
+          }
+          libBooks = libBooks.filter((x) => x.id !== book.id);
+          renderLibraryBooks();
+        });
+        actions.appendChild(delBtn);
+      }
+
+      info.append(titleEl, authorEl, actions);
+      card.append(cover, info);
+      libBooksGrid.appendChild(card);
+    });
+  }
+
+  async function loadLibraryBooks() {
+    if (!supabaseClient) return;
+    showLibMessage('');
+    try {
+      const { data, error } = await supabaseClient
+        .from('library_books')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) {
+        showLibMessage(t('lib_setup_err'), 'error');
+        libBooks = [];
+      } else {
+        libBooks = data || [];
+      }
+    } catch (_) {
+      showLibMessage(t('lib_setup_err'), 'error');
+      libBooks = [];
+    }
+    renderLibraryBooks();
+  }
+
+  function openLibraryModal() {
+    if (!libModal) return;
+    libModal.classList.add('active');
+    syncBodyScrollLock();
+    loadLibraryBooks();
+  }
+
+  function closeLibraryModal() {
+    if (!libModal) return;
+    libModal.classList.remove('active');
+    if (libUploadForm) libUploadForm.classList.add('hidden');
     syncBodyScrollLock();
   }
 
@@ -4287,6 +4544,103 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
   if (closePdfModalBtn) closePdfModalBtn.addEventListener('click', closePdfModal);
+  if (closeLibModalBtn) closeLibModalBtn.addEventListener('click', closeLibraryModal);
+  libCategoryPills.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeLibCategory = btn.getAttribute('data-lib-cat') || 'ALL';
+      libCategoryPills.forEach((b) => b.classList.toggle('active', b === btn));
+      renderLibraryBooks();
+    });
+  });
+  if (libSearchInput) libSearchInput.addEventListener('input', renderLibraryBooks);
+  if (toggleLibUploadBtn && libUploadForm) {
+    toggleLibUploadBtn.addEventListener('click', () => {
+      libUploadForm.classList.toggle('hidden');
+    });
+  }
+  if (libUploadForm) {
+    libUploadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient || !isLmsManager()) return;
+      const title = document.getElementById('libBookTitle').value.trim();
+      const author = document.getElementById('libBookAuthor').value.trim();
+      const category = document.getElementById('libBookCategory').value || '청교도 원전';
+      const pdfFile = document.getElementById('libBookPdfFile').files[0];
+      const thumbFile = document.getElementById('libBookThumbFile').files[0];
+      const useAutoThumb = document.getElementById('libAutoThumbCheck').checked;
+      if (!title || !pdfFile) return;
+
+      showLibMessage(t('admin_upload_init'), 'info');
+      if (libUploadSubmitBtn) libUploadSubmitBtn.disabled = true;
+
+      try {
+        const ts = Date.now();
+        const safePdfName = `${ts}_${pdfFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const { error: pdfErr } = await supabaseClient.storage
+          .from('library-books')
+          .upload(`pdfs/${safePdfName}`, pdfFile, { contentType: 'application/pdf', upsert: false });
+        if (pdfErr) throw pdfErr;
+
+        const { data: pdfPub } = supabaseClient.storage
+          .from('library-books')
+          .getPublicUrl(`pdfs/${safePdfName}`);
+        const pdfUrl = pdfPub ? pdfPub.publicUrl : '';
+
+        let thumbnailUrl = '';
+        if (thumbFile) {
+          const safeThumb = `${ts}_${thumbFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+          const { error: thErr } = await supabaseClient.storage
+            .from('library-books')
+            .upload(`thumbs/${safeThumb}`, thumbFile, { upsert: false });
+          if (!thErr) {
+            const { data: thPub } = supabaseClient.storage
+              .from('library-books')
+              .getPublicUrl(`thumbs/${safeThumb}`);
+            if (thPub) thumbnailUrl = thPub.publicUrl;
+          }
+        } else if (useAutoThumb) {
+          const autoBlob = await generateAutoBookCoverBlob(title, author, category);
+          if (autoBlob) {
+            const autoName = `${ts}_cover.png`;
+            const { error: autoErr } = await supabaseClient.storage
+              .from('library-books')
+              .upload(`thumbs/${autoName}`, autoBlob, { contentType: 'image/png', upsert: false });
+            if (!autoErr) {
+              const { data: autoPub } = supabaseClient.storage
+                .from('library-books')
+                .getPublicUrl(`thumbs/${autoName}`);
+              if (autoPub) thumbnailUrl = autoPub.publicUrl;
+            }
+          }
+        }
+
+        const { data: row, error: insErr } = await supabaseClient
+          .from('library_books')
+          .insert([{
+            title,
+            author,
+            category,
+            pdf_url: pdfUrl,
+            thumbnail_url: thumbnailUrl,
+            uploaded_by: currentSession && currentSession.user ? currentSession.user.id : null
+          }])
+          .select()
+          .single();
+        if (insErr) throw insErr;
+
+        libBooks.unshift(row);
+        libUploadForm.reset();
+        document.getElementById('libAutoThumbCheck').checked = true;
+        libUploadForm.classList.add('hidden');
+        showLibMessage(t('lib_saved_ok'), 'success');
+        renderLibraryBooks();
+      } catch (err) {
+        showLibMessage((err && err.message) || t('lib_setup_err'), 'error');
+      } finally {
+        if (libUploadSubmitBtn) libUploadSubmitBtn.disabled = false;
+      }
+    });
+  }
   if (adminQuizLectureSelect) {
     adminQuizLectureSelect.addEventListener('change', loadSelectedLectureIntoQuizEditor);
   }

@@ -1760,6 +1760,102 @@
     </div>
   </div>
 
+  <!-- =========================================================================
+       18. Digital Theological Library Modal (Bookshelf + PDF Upload & Reader)
+       ========================================================================= -->
+  <div class="modal-overlay" id="digitalLibraryModal" role="dialog" aria-modal="true" aria-labelledby="libModalTitle">
+    <div class="modal-card modal-card-wide lib-modal-card">
+      <!-- Grand Bookshelf Hero Header -->
+      <div class="lib-hero-banner">
+        <button class="modal-close-btn" id="closeLibModalBtn" type="button" aria-label="Close Modal">&times;</button>
+        <div class="lib-hero-overlay"></div>
+        <div class="lib-hero-content">
+          <div class="lib-hero-badge">
+            <i class="fa-solid fa-book-bookmark"></i>
+            <span>SRS DIGITAL THEOLOGICAL LIBRARY</span>
+          </div>
+          <h3 class="lib-hero-title" id="libModalTitle" data-i18n="quick_library">디지털 전자도서관</h3>
+          <p class="lib-hero-sub" data-i18n="lib_hero_sub">개혁주의 신학 원전, 청교도 고전, 주석 및 학술 저널 아카이브</p>
+        </div>
+      </div>
+
+      <div class="modal-body lib-modal-body">
+        <div class="auth-alert hidden" id="libMessage" role="alert"></div>
+
+        <!-- Toolbar: Category Pills + Search + Staff Upload Toggle -->
+        <div class="lib-toolbar">
+          <div class="acad-sub-pills" id="libCategoryPills">
+            <button type="button" class="lms-cat-pill active" data-lib-cat="ALL" data-i18n="lms_cat_all">전체</button>
+            <button type="button" class="lms-cat-pill" data-lib-cat="청교도 원전" data-i18n="lib_cat_puritan">청교도 원전</button>
+            <button type="button" class="lms-cat-pill" data-lib-cat="개혁주의 신학" data-i18n="lib_cat_reformed">개혁주의 신학</button>
+            <button type="button" class="lms-cat-pill" data-lib-cat="성경주석" data-i18n="lib_cat_commentary">성경주석</button>
+            <button type="button" class="lms-cat-pill" data-lib-cat="교회사" data-i18n="lib_cat_history">교회사</button>
+            <button type="button" class="lms-cat-pill" data-lib-cat="선교학" data-i18n="lib_cat_mission">선교학</button>
+          </div>
+          <div class="lib-toolbar-right">
+            <input type="search" id="libSearchInput" class="form-input admin-search-input" placeholder="도서명, 저자 검색..." data-i18n-placeholder="lib_search_ph">
+            <button type="button" class="btn btn-primary lms-mini-btn hidden" id="toggleLibUploadBtn" data-min-role="faculty">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span data-i18n="lib_upload_btn">원서 PDF 올리기</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Staff Upload Form (Collapsible) -->
+        <form id="libUploadForm" class="lib-upload-form hidden">
+          <div class="lib-upload-grid">
+            <div>
+              <label class="form-label" for="libBookTitle" data-i18n="lib_field_title">도서명 (원서 제목)</label>
+              <input type="text" id="libBookTitle" class="form-input" placeholder="예: 기독교 강요 (Institutes)" data-i18n-placeholder="lib_title_ph" required>
+            </div>
+            <div>
+              <label class="form-label" for="libBookAuthor" data-i18n="lib_field_author">저자</label>
+              <input type="text" id="libBookAuthor" class="form-input" placeholder="예: 존 칼빈 (John Calvin)" data-i18n-placeholder="lib_author_ph">
+            </div>
+            <div>
+              <label class="form-label" for="libBookCategory" data-i18n="lib_field_category">분류</label>
+              <select id="libBookCategory" class="form-input">
+                <option value="청교도 원전">청교도 원전</option>
+                <option value="개혁주의 신학">개혁주의 신학</option>
+                <option value="성경주석">성경주석</option>
+                <option value="교회사">교회사</option>
+                <option value="선교학">선교학</option>
+                <option value="기타">기타</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="libBookPdfFile" data-i18n="lib_field_pdf">PDF 파일 선택</label>
+              <input type="file" id="libBookPdfFile" class="form-input" accept="application/pdf,.pdf" required>
+            </div>
+          </div>
+
+          <div class="lib-thumb-row">
+            <div class="lib-thumb-col">
+              <label class="form-label" for="libBookThumbFile" data-i18n="lib_field_thumb">표지 썸네일 이미지 (선택 · 미선택 시 자동 생성)</label>
+              <input type="file" id="libBookThumbFile" class="form-input" accept="image/*">
+            </div>
+            <div class="lib-thumb-auto-col">
+              <label class="admin-caption-chip" style="margin-top: 1.55rem;">
+                <input type="checkbox" id="libAutoThumbCheck" checked>
+                <span data-i18n="lib_auto_thumb">자동 표지 생성 사용</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="acad-form-actions" style="gap: 0.5rem;">
+            <button type="submit" class="btn btn-primary" id="libUploadSubmitBtn">
+              <i class="fa-solid fa-upload"></i>
+              <span data-i18n="lib_submit_btn">도서관에 등록하기</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Bookshelf Grid -->
+        <div class="lib-books-grid" id="libBooksGrid"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
   <script src="https://assets.mediadelivery.net/playerjs/player-0.1.0.min.js"></script>
