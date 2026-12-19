@@ -47,6 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Auth State
   let currentSession = null;
   let currentRole = 'guest';
+  let currentApprovalStatus = 'pending'; // 'pending' | 'approved' | 'rejected'
   let currentDisplayName = '';
   let currentAuthView = 'login';
   let currentPortalAction = null;
@@ -110,10 +111,11 @@ document.addEventListener('DOMContentLoaded', () => {
     return t('role_guest');
   }
 
-  function applyRoleBadgeClass(el, role) {
+  function applyRoleBadgeClass(el, badgeType) {
     if (!el) return;
-    el.classList.remove('role-guest', 'role-student', 'role-faculty', 'role-admin');
-    el.classList.add(`role-${role in ROLE_RANK ? role : 'guest'}`);
+    el.classList.remove('role-guest', 'role-student', 'role-faculty', 'role-admin', 'role-pending', 'role-rejected');
+    const valid = ['guest', 'student', 'faculty', 'admin', 'pending', 'rejected'];
+    el.classList.add(`role-${valid.includes(badgeType) ? badgeType : 'guest'}`);
   }
 
   function getRedirectUrl() {
@@ -301,43 +303,63 @@ document.addEventListener('DOMContentLoaded', () => {
         : 'student';
 
     if (!supabaseClient) {
-      return { role: fallbackRole, fullName: fallbackName };
+      return { role: fallbackRole, status: 'pending', fullName: fallbackName };
     }
 
     try {
       const { data, error } = await supabaseClient
         .from('profiles')
-        .select('role, full_name')
+        .select('role, status, full_name')
         .eq('id', user.id)
         .maybeSingle();
 
       if (error || !data) {
-        return { role: fallbackRole, fullName: fallbackName };
+        return { role: fallbackRole, status: 'pending', fullName: fallbackName };
       }
 
       const dbRole =
         data.role === 'student' || data.role === 'faculty' || data.role === 'admin'
           ? data.role
           : fallbackRole;
+      const dbStatus =
+        data.status === 'approved' || data.status === 'rejected' || data.status === 'pending'
+          ? data.status
+          : 'pending';
 
       return {
         role: dbRole,
+        status: dbStatus,
         fullName: data.full_name || fallbackName
       };
     } catch (_) {
-      return { role: fallbackRole, fullName: fallbackName };
+      return { role: fallbackRole, status: 'pending', fullName: fallbackName };
     }
   }
 
   function renderAuthUI() {
     const isAuthenticated = Boolean(currentSession && currentSession.user);
-    const effectiveRole = isAuthenticated ? currentRole : 'guest';
+    const isApproved = isAuthenticated && currentApprovalStatus === 'approved';
+    const effectiveRole = isApproved ? currentRole : 'guest';
     const userRank = ROLE_RANK[effectiveRole] || 0;
-    const roleLabel = getRoleLabel(effectiveRole);
+    const roleLabel = isAuthenticated
+      ? isApproved
+        ? getRoleLabel(effectiveRole)
+        : currentApprovalStatus === 'rejected'
+          ? t('role_rejected')
+          : t('role_pending')
+      : t('role_guest');
+    const badgeStyleKey = isAuthenticated
+      ? isApproved
+        ? effectiveRole
+        : currentApprovalStatus === 'rejected'
+          ? 'rejected'
+          : 'pending'
+      : 'guest';
     const userEmail = isAuthenticated ? currentSession.user.email || '' : '';
 
     document.body.dataset.authState = isAuthenticated ? 'authenticated' : 'guest';
     document.body.dataset.userRole = effectiveRole;
+    document.body.dataset.approvalStatus = isAuthenticated ? currentApprovalStatus : 'guest';
 
     // Guest-only / Auth-only visibility
     document.querySelectorAll('[data-guest-only]').forEach((el) => {
@@ -371,7 +393,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Main Header User Chip
     if (headerRoleBadge) {
       headerRoleBadge.textContent = roleLabel;
-      applyRoleBadgeClass(headerRoleBadge, effectiveRole);
+      applyRoleBadgeClass(headerRoleBadge, badgeStyleKey);
     }
     if (headerUserName) {
       headerUserName.textContent = isAuthenticated
@@ -382,10 +404,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Hero Portal Card Status Bar
     if (portalStatusBadge) {
-      applyRoleBadgeClass(portalStatusBadge, effectiveRole);
-      portalStatusBadge.textContent = isAuthenticated
-        ? `${t('portal_status_auth')} · ${roleLabel}`
-        : t('portal_status_guest');
+      applyRoleBadgeClass(portalStatusBadge, badgeStyleKey);
+      if (!isAuthenticated) {
+        portalStatusBadge.textContent = t('portal_status_guest');
+      } else if (isApproved) {
+        portalStatusBadge.textContent = `${t('portal_status_auth')} · ${roleLabel}`;
+      } else {
+        portalStatusBadge.textContent = t('portal_status_pending');
+      }
     }
     if (portalUserEmail) {
       portalUserEmail.classList.toggle('hidden', !isAuthenticated);
@@ -426,9 +452,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentSession && currentSession.user) {
       const profile = await resolveUserProfile(currentSession.user);
       currentRole = profile.role;
+      currentApprovalStatus = profile.status;
       currentDisplayName = profile.fullName;
     } else {
       currentRole = 'guest';
+      currentApprovalStatus = 'pending';
       currentDisplayName = '';
       closePortalModal();
     }
@@ -535,6 +563,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!currentSession || !currentSession.user) {
       openAuthModal('login', t('auth_login_required'), 'info', 'auth_login_required');
+      return;
+    }
+
+    if (currentApprovalStatus === 'pending') {
+      openAuthModal('login', t('auth_pending_notice'), 'info', 'auth_pending_notice');
+      return;
+    }
+
+    if (currentApprovalStatus === 'rejected') {
+      openAuthModal('login', t('auth_rejected_notice'), 'error', 'auth_rejected_notice');
       return;
     }
 
