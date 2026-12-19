@@ -1666,6 +1666,38 @@ img {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.lms-category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.lms-cat-pill {
+  padding: 0.22rem 0.6rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: #FFFFFF;
+  color: var(--slate-text);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.lms-cat-pill:hover {
+  border-color: var(--accent-gold);
+  color: var(--primary-navy);
+}
+
+.lms-cat-pill.active {
+  background: var(--accent-gold);
+  color: var(--deep-blue);
+  border-color: var(--accent-gold);
 }
 
 .lms-course-item {

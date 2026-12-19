@@ -97,6 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const closeLmsModalBtn = document.getElementById('closeLmsModalBtn');
   const lmsRoleBadge = document.getElementById('lmsRoleBadge');
   const lmsMessage = document.getElementById('lmsMessage');
+  const lmsCategoryFilter = document.getElementById('lmsCategoryFilter');
   const lmsCourseList = document.getElementById('lmsCourseList');
   const lmsActiveCourseTitle = document.getElementById('lmsActiveCourseTitle');
   const lmsActiveCourseDesc = document.getElementById('lmsActiveCourseDesc');
@@ -110,6 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let lmsCourses = [];
   let lmsLectures = [];
+  let activeCategory = 'ALL';
   let activeCourseId = null;
   let activeLectureId = null;
 
@@ -417,11 +419,48 @@ document.addEventListener('DOMContentLoaded', () => {
     renderLmsPlayer();
   }
 
+  function renderLmsCategories() {
+    if (!lmsCategoryFilter) return;
+    lmsCategoryFilter.innerHTML = '';
+
+    const categories = ['ALL'];
+    lmsCourses.forEach((c) => {
+      const cat = (c.category || '').trim();
+      if (cat && !categories.includes(cat)) {
+        categories.push(cat);
+      }
+    });
+
+    if (activeCategory !== 'ALL' && !categories.includes(activeCategory)) {
+      activeCategory = 'ALL';
+    }
+
+    categories.forEach((cat) => {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = `lms-cat-pill${activeCategory === cat ? ' active' : ''}`;
+      pill.textContent = cat === 'ALL' ? t('lms_cat_all') : cat;
+      pill.addEventListener('click', () => {
+        activeCategory = cat;
+        activeCourseId = null;
+        activeLectureId = null;
+        renderLmsCategories();
+        renderLmsCourses();
+      });
+      lmsCategoryFilter.appendChild(pill);
+    });
+  }
+
   function renderLmsCourses() {
     if (!lmsCourseList) return;
     lmsCourseList.innerHTML = '';
 
-    if (lmsCourses.length === 0) {
+    const filteredCourses =
+      activeCategory === 'ALL'
+        ? lmsCourses
+        : lmsCourses.filter((c) => (c.category || '').trim() === activeCategory);
+
+    if (filteredCourses.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'lms-empty-text';
       empty.textContent = t('lms_no_courses');
@@ -432,16 +471,16 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (!activeCourseId || !lmsCourses.some((c) => c.id === activeCourseId)) {
-      activeCourseId = lmsCourses[0].id;
+    if (!activeCourseId || !filteredCourses.some((c) => c.id === activeCourseId)) {
+      activeCourseId = filteredCourses[0].id;
     }
 
-    const activeCourse = lmsCourses.find((c) => c.id === activeCourseId);
+    const activeCourse = filteredCourses.find((c) => c.id === activeCourseId);
     if (lmsActiveCourseTitle) lmsActiveCourseTitle.textContent = activeCourse ? activeCourse.title : '-';
     if (lmsActiveCourseDesc) lmsActiveCourseDesc.textContent = activeCourse ? activeCourse.description || '' : '';
 
     const canManage = isLmsManager();
-    lmsCourses.forEach((course) => {
+    filteredCourses.forEach((course) => {
       const item = document.createElement('div');
       item.className = `lms-course-item${course.id === activeCourseId ? ' active' : ''}`;
 
@@ -500,6 +539,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showLmsMessage(t('lms_err_setup_required'), 'error');
     }
 
+    renderLmsCategories();
     renderLmsCourses();
   }
 
@@ -831,13 +871,14 @@ document.addEventListener('DOMContentLoaded', () => {
     lmsAddCourseForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!supabaseClient || !isLmsManager()) return;
+      const category = (document.getElementById('lmsCourseCategoryInput').value || '').trim() || '조직신학';
       const title = document.getElementById('lmsCourseTitleInput').value.trim();
       const description = document.getElementById('lmsCourseDescInput').value.trim();
       if (!title) return;
 
       const { data, error } = await supabaseClient
         .from('courses')
-        .insert([{ title, description, sort_order: lmsCourses.length + 1 }])
+        .insert([{ title, description, category, sort_order: lmsCourses.length + 1 }])
         .select()
         .single();
 
@@ -848,6 +889,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       lmsAddCourseForm.reset();
       lmsAddCourseForm.classList.add('hidden');
+      activeCategory = category;
       activeCourseId = data.id;
       activeLectureId = null;
       await loadLmsData();

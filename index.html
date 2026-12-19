@@ -834,10 +834,21 @@
             </div>
 
             <form id="lmsAddCourseForm" class="lms-inline-form hidden" data-min-role="faculty">
+              <input type="text" id="lmsCourseCategoryInput" class="form-input" list="lmsCategorySuggestions" placeholder="분류 (예: 조직신학, 청교도신학)" data-i18n-placeholder="lms_folder_cat_ph" required>
+              <datalist id="lmsCategorySuggestions">
+                <option value="조직신학">
+                <option value="청교도신학">
+                <option value="역사신학">
+                <option value="성경신학">
+                <option value="선교학">
+                <option value="실천·논문">
+              </datalist>
               <input type="text" id="lmsCourseTitleInput" class="form-input" placeholder="과목명 (예: 조직신학)" data-i18n-placeholder="lms_folder_name_ph" required>
               <input type="text" id="lmsCourseDescInput" class="form-input" placeholder="간단 설명 (선택)" data-i18n-placeholder="lms_folder_desc_ph">
               <button type="submit" class="btn btn-primary lms-mini-btn" style="width: 100%;" data-i18n="lms_create_folder_submit">폴더 만들기</button>
             </form>
+
+            <div class="lms-category-filter" id="lmsCategoryFilter"></div>
 
             <div class="lms-course-list" id="lmsCourseList"></div>
           </aside>
