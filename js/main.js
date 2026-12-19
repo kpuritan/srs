@@ -120,6 +120,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const lmsRestartBtn = document.getElementById('lmsRestartBtn');
   const lmsPlayerProgressFill = document.getElementById('lmsPlayerProgressFill');
   const lmsSpeedControls = document.getElementById('lmsSpeedControls');
+  const lmsPdfBtn = document.getElementById('lmsPdfBtn');
+  const lmsQuizBtn = document.getElementById('lmsQuizBtn');
+  const lmsQuizBtnIcon = document.getElementById('lmsQuizBtnIcon');
+  const lmsQuizBtnText = document.getElementById('lmsQuizBtnText');
+  const lmsQuizStatusHint = document.getElementById('lmsQuizStatusHint');
   const lmsPrevLectureBtn = document.getElementById('lmsPrevLectureBtn');
   const lmsNextLectureBtn = document.getElementById('lmsNextLectureBtn');
   const toggleAddCourseBtn = document.getElementById('toggleAddCourseBtn');
@@ -127,14 +132,159 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggleAddLectureBtn = document.getElementById('toggleAddLectureBtn');
   const lmsAddLectureForm = document.getElementById('lmsAddLectureForm');
 
+  // Elements: Quiz & PDF Viewer Modals
+  const quizModal = document.getElementById('lectureQuizModal');
+  const closeQuizModalBtn = document.getElementById('closeQuizModalBtn');
+  const quizCloseFooterBtn = document.getElementById('quizCloseFooterBtn');
+  const quizModalTitle = document.getElementById('quizModalTitle');
+  const quizModalSub = document.getElementById('quizModalSub');
+  const quizModalScoreBadge = document.getElementById('quizModalScoreBadge');
+  const quizMessage = document.getElementById('quizMessage');
+  const quizResultBanner = document.getElementById('quizResultBanner');
+  const quizQuestionsContainer = document.getElementById('quizQuestionsContainer');
+  const quizRetryBtn = document.getElementById('quizRetryBtn');
+  const quizSubmitBtn = document.getElementById('quizSubmitBtn');
+
+  const pdfModal = document.getElementById('pdfViewerModal');
+  const closePdfModalBtn = document.getElementById('closePdfModalBtn');
+  const pdfModalTitle = document.getElementById('pdfModalTitle');
+  const pdfModalSub = document.getElementById('pdfModalSub');
+  const pdfExternalLink = document.getElementById('pdfExternalLink');
+  const pdfViewerFrame = document.getElementById('pdfViewerFrame');
+
   const VALID_SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   const savedSpeedRaw = Number(localStorage.getItem('srs_playback_rate'));
   let currentPlaybackRate = VALID_SPEEDS.includes(savedSpeedRaw) ? savedSpeedRaw : 1;
 
+  // Built-in default Acts 1:1-3 summary PDF & 10Q quiz (also usable as admin 1-click template)
+  const DEFAULT_ACTS_01_PDF = 'docs/acts-01-summary.pdf';
+  const DEFAULT_ACTS_01_QUIZ = {
+    title: '사도행전 1강 퀴즈: 그리스도의 핵심사역 (행 1:1–3)',
+    pass_score: 70,
+    questions: [
+      {
+        question: '사도행전 1:1–3이 앞선 누가복음(특히 24장)의 내용을 종합 요약하여 도입부에 배치한 신학적 목적은 무엇입니까?',
+        options: [
+          '누가복음의 역사적 오류를 수정하기 위해',
+          '승천하신 예수님께서 하늘 보좌 우편에서 지상 사역을 계속 이어가심을 설명하기 위해',
+          '구약 율법의 의식 규례를 다시 복원하기 위해',
+          '사도들의 개인적인 전기를 자세히 기록하기 위해'
+        ],
+        answer: 1,
+        explanation: '사도행전 1:1–3은 승천하신 그리스도께서 하늘 보좌 우편에 살아 계셔서 지상에서 하시던 사역을 지금도 계속 수행하신다는 사실을 밝히기 위해 누가복음의 핵심을 요약합니다.'
+      },
+      {
+        question: '강의에 따르면, 승천하신 예수 그리스도께서 하늘 보좌 우편에서 지상 사역을 이어가실 때 사용하시는 두 가지 도구(수단)는 무엇입니까?',
+        options: [
+          '로마 제국의 법과 군대',
+          '성전 제사장들과 레위인들',
+          '보내신 성령 하나님과 사도들 및 제자들',
+          '철학자들과 당대의 서기관들'
+        ],
+        answer: 2,
+        explanation: '예수님은 승천하신 뒤에도 친히 보내신 성령 하나님과 사도들 및 제자들(교회)을 도구로 삼아 재림하실 때까지 교회를 통치하고 돌보십니다.'
+      },
+      {
+        question: '사도행전 1:1에서 누가가 요약한 예수님 지상 공생애 사역의 첫 번째 핵심 두 축은 무엇입니까?',
+        options: [
+          '행하심(Doing)과 가르치심(Teaching)',
+          '건축하심과 통치하심',
+          '심판하심과 침묵하심',
+          '기록하심과 은둔하심'
+        ],
+        answer: 0,
+        explanation: '행 1:1은 “예수께서 행하시며 가르치시기를 시작하심부터”라고 요약하며, 말뿐 아니라 행동과 말씀이 결합된 핵심 사역을 제시합니다.'
+      },
+      {
+        question: '강의에서 마가복음 2장 중풍병자 치유 사건을 통해 예수님께서 행동으로 직접 계시하신 핵심 진리는 무엇입니까?',
+        options: [
+          '정치적 메시아로서 로마로부터 해방시키시는 왕이심',
+          '죄를 사하시고 죄로 인한 질병을 고치시는 구주이자 하나님이심',
+          '인간의 도덕적 노력만으로 구원을 얻을 수 있음',
+          '기적은 오직 구약 시대 선지자들에게만 허용됨'
+        ],
+        answer: 1,
+        explanation: '예수님은 중풍병자를 고치시며 “네 죄 사함을 받았느니라” 선포하심으로, 죄를 사하시고 죄로 인한 질병을 치유하시는 하나님이심을 행동으로 드러내셨습니다.'
+      },
+      {
+        question: '강의에서 설명한 영어 ‘Church’의 어원(스코틀랜드어 Kirk, 요 15:19)과 한자어 ‘교회(敎會)’가 보여주는 의미로 가장 바른 것은?',
+        options: [
+          'Kirk는 건축물을 뜻하고, 교회는 상업적 모임을 뜻한다',
+          'Kirk는 국가 기관을 뜻하고, 교회는 정치 집회를 뜻한다',
+          'Kirk는 세상에서 구별된 백성을 뜻하고, 교회는 가르치고 배우는 모임을 강조한다',
+          'Kirk와 교회 모두 헬라어 에클레시아의 완전한 직역이다'
+        ],
+        answer: 2,
+        explanation: '영어 Church는 요 15:19의 ‘세상에서 구별된 백성’을 뜻하는 스코틀랜드어 Kirk에서 유래했고, 한자어 ‘교회(敎會)’는 원어 직역은 아니지만 끊임없이 가르침을 받고 배우는 모임이라는 본질을 보여줍니다.'
+      },
+      {
+        question: '사도행전 1:2에서 예수님께서 단순히 말씀하시지 않고 “성령으로 명하시고” 기록하게 하신 이유로 강의에서 강조한 것은 무엇입니까?',
+        options: [
+          '성령의 역사와 은혜 없이는 계명에 순종하거나 말씀을 바르게 깨달을 수 없기 때문',
+          '사도들의 기억력이 부족해 속기를 대신 맡기셨기 때문',
+          '성경은 2,000년 전 유대인들만을 위한 역사 기록이기 때문',
+          '인간의 이성과 학문만으로 충분하다는 것을 보이시기 위해'
+        ],
+        answer: 0,
+        explanation: '행 1:2의 ‘성령으로 명하심’은 성경 기록이 성령의 역사로 이루어졌을 뿐 아니라, 사도와 성도가 명령에 순종하려면 성령의 은혜와 인도하심이 절대적으로 필요함을 가르칩니다.'
+      },
+      {
+        question: '김홍만 총장이 본 강의에서 ‘사도 바울의 지상명령’이라 부르며 인용한 로마서 16:25–27의 핵심 목적은 무엇입니까?',
+        options: [
+          '모든 이방인이 할례를 받고 유대교로 개종하게 함',
+          '영세 전 비밀의 계시와 성경을 통해 만국에 알려져 믿어 순종하게 하며 성도를 견고하게 함',
+          '예루살렘 성전을 재건하여 제사를 회복함',
+          '단순히 교리 지식을 암기하는 학술 단체를 세움'
+        ],
+        answer: 1,
+        explanation: '롬 16:25–27은 복음과 선지자들의 글(성경)이 성령으로 역사하여 만국에 알려져 ‘믿어 순종하게’ 하며 성도의 믿음과 확신을 견고하게 하는 목적을 선언합니다.'
+      },
+      {
+        question: '사도행전 1:3에서 부활하신 예수님께서 40일 동안 많은 확실한 증거로 나타나셔서 집중적으로 말씀하신 주제는 무엇입니까?',
+        options: [
+          '이스라엘의 독립 전쟁 전략',
+          '성전 건축의 세부 치수',
+          '하나님 나라의 일',
+          '헬라 철학과의 논쟁 방법'
+        ],
+        answer: 2,
+        explanation: '행 1:3은 예수님께서 부활 후 40일 동안 친히 살아 계심을 나타내시며 ‘하나님 나라의 일’을 말씀하셨다고 기록합니다.'
+      },
+      {
+        question: '강의에서 제시한 ‘나라(Kingdom)’의 3요소와 에베소서 1:22이 밝히는 그리스도의 통치 목적을 바르게 짝지은 것은?',
+        options: [
+          '자본·군사력·영토 / 세속 제국을 위하여',
+          '주권·영역·백성 / 교회를 위하여',
+          '법률·법관·감옥 / 철학자들을 위하여',
+          '제사·율법·할례 / 레위 지파를 위하여'
+        ],
+        answer: 1,
+        explanation: '나라의 3요소는 주권(예수 그리스도)·영역(온 우주)·백성(교회와 성도)이며, 엡 1:22은 하나님께서 만물을 그리스도의 발 아래 복종하게 하시고 ‘교회를 위하여’ 만물 위의 머리로 삼으셨다고 선언합니다.'
+      },
+      {
+        question: '사도행전 28:31의 결론과 연결하여 강의에서 언급한 ‘사도행전 29장’ 표현이 의미하는 바는 무엇입니까?',
+        options: [
+          '누가가 분실한 사도행전의 실제 29번째 장이 발견되었다는 뜻',
+          '하나님 나라의 사역은 사도 시대로 완전히 끝났다는 뜻',
+          '바울의 순교 이후 복음 전파가 중단되었다는 뜻',
+          '성경에 29장은 없으나 하나님 나라의 사역이 오늘날 우리 교회를 통해 계속 이어지고 있다는 뜻'
+        ],
+        answer: 3,
+        explanation: '행 1:3에서 시작된 하나님 나라 사역은 행 28:31에서 ‘담대하게 거침없이’ 전파됨으로 맺어지며, 이는 오늘날도 살아 계신 그리스도를 통해 우리 교회에서 ‘사도행전 29장’처럼 계속 이어짐을 뜻합니다.'
+      }
+    ]
+  };
+
   let lmsCourses = [];
   let lmsLectures = [];
   let lmsMyProgress = {}; // { [lectureId]: progressRow }
+  let lmsQuizzes = {}; // { [lectureId]: quizRow }
+  let lmsMyQuizAttempts = {}; // { [lectureId]: attemptRow }
   let lmsProgressTableReady = true;
+  let lmsQuizTablesReady = true;
+  let activeQuizLecture = null;
+  let activeQuizData = null;
+  let activeQuizSubmitted = false;
   let activeCategory = 'ALL';
   let activeCourseId = null;
   let activeLectureId = null;
@@ -247,6 +397,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const adminAttendRefreshBtn = document.getElementById('adminAttendRefreshBtn');
   const adminDashAttendanceBody = document.getElementById('adminDashAttendanceBody');
 
+  // Elements: Admin Quiz & PDF Editor
+  const adminQuizLectureSelect = document.getElementById('adminQuizLectureSelect');
+  const adminQuizPdfUrl = document.getElementById('adminQuizPdfUrl');
+  const adminQuizTitle = document.getElementById('adminQuizTitle');
+  const adminQuizPassScore = document.getElementById('adminQuizPassScore');
+  const adminQuizLoadSampleBtn = document.getElementById('adminQuizLoadSampleBtn');
+  const adminQuizToggleJsonBtn = document.getElementById('adminQuizToggleJsonBtn');
+  const adminQuizJsonWrap = document.getElementById('adminQuizJsonWrap');
+  const adminQuizJsonInput = document.getElementById('adminQuizJsonInput');
+  const adminQuizApplyJsonBtn = document.getElementById('adminQuizApplyJsonBtn');
+  const adminQuizEditorList = document.getElementById('adminQuizEditorList');
+  const adminQuizSaveBtn = document.getElementById('adminQuizSaveBtn');
+
   let activeAdminTab = 'users';
   let adminUserFilter = 'all';
   let adminAttendanceFilter = 'all';
@@ -256,6 +419,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let adminPosts = [];
   let adminEnrollments = [];
   let adminProgressRows = [];
+  let adminQuizzesMap = {};
+  let adminQuizAttempts = [];
   let adminProgressSetupMissing = false;
   let lastAdminNotice = null;
 
@@ -361,6 +526,8 @@ document.addEventListener('DOMContentLoaded', () => {
       (lmsModal && lmsModal.classList.contains('active')) ||
       (acadModal && acadModal.classList.contains('active')) ||
       (adminModal && adminModal.classList.contains('active')) ||
+      (quizModal && quizModal.classList.contains('active')) ||
+      (pdfModal && pdfModal.classList.contains('active')) ||
       (infoModal && infoModal.classList.contains('active'));
     document.body.style.overflow = anyOpen ? 'hidden' : '';
   }
@@ -596,6 +763,388 @@ document.addEventListener('DOMContentLoaded', () => {
     lmsCourseProgressSummary.classList.remove('hidden');
   }
 
+  function isMissingQuizTableError(error) {
+    if (!error) return false;
+    const code = String(error.code || '');
+    const msg = String(error.message || '').toLowerCase();
+    return (
+      code === '42P01' ||
+      code === 'PGRST205' ||
+      code === '42703' ||
+      msg.includes('lecture_quizzes') ||
+      msg.includes('quiz_attempts') ||
+      msg.includes('summary_pdf_url')
+    );
+  }
+
+  function isActsLessonOne(lecture) {
+    if (!lecture) return false;
+    const tStr = String(lecture.title || '');
+    const uStr = String(lecture.embed_url || '');
+    return /사도행전.*(1|01)|행\s*1\s*:\s*1/i.test(tStr) || uStr.includes('f02dddb7');
+  }
+
+  function sanitizePdfUrl(raw) {
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) return '';
+    if (/^https?:\/\/[a-z0-9.-]+/i.test(trimmed)) return trimmed;
+    if (/^[a-z0-9._/-]+\.pdf(\?.*)?$/i.test(trimmed) && !trimmed.includes('..')) return trimmed;
+    return '';
+  }
+
+  function getLecturePdfUrl(lecture) {
+    if (!lecture) return '';
+    const dbUrl = sanitizePdfUrl(lecture.summary_pdf_url);
+    if (dbUrl) return dbUrl;
+    if (isActsLessonOne(lecture)) return DEFAULT_ACTS_01_PDF;
+    return '';
+  }
+
+  function getLectureQuiz(lecture) {
+    if (!lecture) return null;
+    const dbQuiz = lmsQuizzes[lecture.id];
+    if (dbQuiz && Array.isArray(dbQuiz.questions) && dbQuiz.questions.length > 0) {
+      return dbQuiz;
+    }
+    if (isActsLessonOne(lecture)) {
+      return {
+        lecture_id: lecture.id,
+        title: DEFAULT_ACTS_01_QUIZ.title,
+        pass_score: DEFAULT_ACTS_01_QUIZ.pass_score,
+        questions: DEFAULT_ACTS_01_QUIZ.questions
+      };
+    }
+    return null;
+  }
+
+  function updateStudyActionsUI(lecture) {
+    if (!lmsPdfBtn || !lmsQuizBtn) return;
+
+    if (!lecture) {
+      lmsPdfBtn.disabled = true;
+      lmsQuizBtn.disabled = true;
+      lmsQuizBtn.classList.remove('unlocked', 'passed');
+      lmsQuizBtn.classList.add('locked');
+      if (lmsQuizBtnIcon) lmsQuizBtnIcon.className = 'fa-solid fa-lock';
+      if (lmsQuizBtnText) lmsQuizBtnText.textContent = t('lms_quiz_btn');
+      if (lmsQuizStatusHint) {
+        lmsQuizStatusHint.textContent = '';
+        lmsQuizStatusHint.className = 'lms-quiz-status-hint';
+      }
+      return;
+    }
+
+    const pdfUrl = getLecturePdfUrl(lecture);
+    lmsPdfBtn.disabled = !pdfUrl;
+
+    const quiz = getLectureQuiz(lecture);
+    const prog = lmsMyProgress[lecture.id] || {};
+    const pct = Math.min(100, Math.max(0, Number(prog.progress_percent) || 0));
+    const attempt = lmsMyQuizAttempts[lecture.id] || null;
+    const staff = isLmsManager();
+
+    lmsQuizBtn.classList.remove('locked', 'unlocked', 'passed');
+
+    if (!quiz) {
+      lmsQuizBtn.disabled = true;
+      lmsQuizBtn.classList.add('locked');
+      if (lmsQuizBtnIcon) lmsQuizBtnIcon.className = 'fa-solid fa-circle-minus';
+      if (lmsQuizBtnText) lmsQuizBtnText.textContent = t('lms_quiz_no_quiz');
+      if (lmsQuizStatusHint) {
+        lmsQuizStatusHint.textContent = '';
+        lmsQuizStatusHint.className = 'lms-quiz-status-hint';
+      }
+      return;
+    }
+
+    lmsQuizBtn.disabled = false;
+    const qCount = quiz.questions.length;
+    const quizLabel = `${t('lms_quiz_btn').replace(/\s*\([^)]*\)/, '')} (${qCount})`;
+
+    if (attempt && attempt.passed) {
+      lmsQuizBtn.classList.add('passed');
+      if (lmsQuizBtnIcon) lmsQuizBtnIcon.className = 'fa-solid fa-circle-check';
+      if (lmsQuizBtnText) lmsQuizBtnText.textContent = `${quizLabel} · ${attempt.score}${t('quiz_score_fmt')}`;
+      if (lmsQuizStatusHint) {
+        lmsQuizStatusHint.textContent = `${t('lms_quiz_passed_hint')} (${attempt.correct_count}/${attempt.total_questions})`;
+        lmsQuizStatusHint.className = 'lms-quiz-status-hint passed';
+      }
+    } else if (pct >= 100 || staff) {
+      lmsQuizBtn.classList.add('unlocked');
+      if (lmsQuizBtnIcon) lmsQuizBtnIcon.className = 'fa-solid fa-clipboard-question';
+      if (lmsQuizBtnText) {
+        lmsQuizBtnText.textContent = attempt
+          ? `${quizLabel} · ${attempt.score}${t('quiz_score_fmt')}`
+          : quizLabel;
+      }
+      if (lmsQuizStatusHint) {
+        lmsQuizStatusHint.textContent =
+          pct >= 100 ? t('lms_quiz_unlocked_hint') : t('lms_quiz_preview_hint');
+        lmsQuizStatusHint.className = 'lms-quiz-status-hint ready';
+      }
+    } else {
+      lmsQuizBtn.classList.add('locked');
+      if (lmsQuizBtnIcon) lmsQuizBtnIcon.className = 'fa-solid fa-lock';
+      if (lmsQuizBtnText) lmsQuizBtnText.textContent = quizLabel;
+      if (lmsQuizStatusHint) {
+        lmsQuizStatusHint.textContent = `${t('lms_quiz_locked_hint')} (${pct}%)`;
+        lmsQuizStatusHint.className = 'lms-quiz-status-hint';
+      }
+    }
+  }
+
+  function showQuizMessage(message, type = 'info') {
+    if (!quizMessage) return;
+    if (!message) {
+      quizMessage.classList.add('hidden');
+      quizMessage.textContent = '';
+      quizMessage.classList.remove('success', 'error', 'info');
+      return;
+    }
+    quizMessage.textContent = message;
+    quizMessage.classList.remove('hidden', 'success', 'error', 'info');
+    quizMessage.classList.add(type);
+  }
+
+  function renderQuizQuestions(quiz, previousAnswers = null, graded = false) {
+    if (!quizQuestionsContainer || !quiz) return;
+    quizQuestionsContainer.innerHTML = '';
+
+    quiz.questions.forEach((q, idx) => {
+      const card = document.createElement('div');
+      card.className = 'quiz-q-card';
+      card.setAttribute('data-q-index', String(idx));
+
+      const selectedVal =
+        Array.isArray(previousAnswers) && typeof previousAnswers[idx] === 'number'
+          ? previousAnswers[idx]
+          : null;
+      const isCorrect = graded && selectedVal === Number(q.answer);
+      if (graded) {
+        card.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+      }
+
+      const title = document.createElement('div');
+      title.className = 'quiz-q-title';
+      const numBadge = document.createElement('span');
+      numBadge.className = 'quiz-q-num';
+      numBadge.textContent = String(idx + 1);
+      const qText = document.createElement('span');
+      qText.textContent = q.question || '';
+      title.append(numBadge, qText);
+      card.appendChild(title);
+
+      const optsWrap = document.createElement('div');
+      optsWrap.className = 'quiz-options-list';
+      (Array.isArray(q.options) ? q.options : []).forEach((optText, optIdx) => {
+        const label = document.createElement('label');
+        label.className = 'quiz-opt-label';
+        if (graded) {
+          if (optIdx === Number(q.answer)) label.classList.add('correct');
+          else if (selectedVal === optIdx && optIdx !== Number(q.answer)) label.classList.add('wrong');
+        }
+
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = `srs_quiz_q_${idx}`;
+        radio.value = String(optIdx);
+        if (selectedVal === optIdx) radio.checked = true;
+        if (graded) radio.disabled = true;
+
+        const txt = document.createElement('span');
+        txt.textContent = optText;
+        label.append(radio, txt);
+        optsWrap.appendChild(label);
+      });
+      card.appendChild(optsWrap);
+
+      if (graded && q.explanation) {
+        const exp = document.createElement('div');
+        exp.className = 'quiz-explanation-box';
+        const strong = document.createElement('strong');
+        strong.textContent = `${t('quiz_explanation_label')}: `;
+        const body = document.createElement('span');
+        body.textContent = q.explanation;
+        exp.append(strong, body);
+        card.appendChild(exp);
+      }
+
+      quizQuestionsContainer.appendChild(card);
+    });
+  }
+
+  function openQuizModal(lecture) {
+    if (!quizModal || !lecture) return;
+    const quiz = getLectureQuiz(lecture);
+    if (!quiz) return;
+
+    const prog = lmsMyProgress[lecture.id] || {};
+    const pct = Math.min(100, Math.max(0, Number(prog.progress_percent) || 0));
+    if (pct < 100 && !isLmsManager()) {
+      showLmsMessage(t('lms_quiz_need_100_alert'), 'info');
+      return;
+    }
+
+    activeQuizLecture = lecture;
+    activeQuizData = quiz;
+    activeQuizSubmitted = false;
+    showQuizMessage('');
+
+    if (quizModalTitle) quizModalTitle.textContent = quiz.title || lecture.title;
+    if (quizModalSub) {
+      quizModalSub.textContent =
+        pct >= 100 ? t('quiz_modal_sub') : t('lms_quiz_preview_hint');
+    }
+
+    const prevAttempt = lmsMyQuizAttempts[lecture.id] || null;
+    if (quizModalScoreBadge) {
+      if (prevAttempt) {
+        quizModalScoreBadge.textContent = `${prevAttempt.score}${t('quiz_score_fmt')} · ${prevAttempt.passed ? t('quiz_pass_badge') : t('quiz_fail_badge')}`;
+        quizModalScoreBadge.className = `role-badge lms-header-role ${prevAttempt.passed ? 'role-faculty' : 'role-pending'}`;
+        quizModalScoreBadge.classList.remove('hidden');
+      } else {
+        quizModalScoreBadge.classList.add('hidden');
+      }
+    }
+
+    if (quizResultBanner) {
+      quizResultBanner.classList.add('hidden');
+      quizResultBanner.className = 'quiz-result-banner hidden';
+      quizResultBanner.innerHTML = '';
+    }
+    if (quizSubmitBtn) quizSubmitBtn.classList.remove('hidden');
+    if (quizRetryBtn) quizRetryBtn.classList.add('hidden');
+
+    renderQuizQuestions(quiz, null, false);
+    quizModal.classList.add('active');
+    syncBodyScrollLock();
+  }
+
+  function closeQuizModal() {
+    if (!quizModal) return;
+    quizModal.classList.remove('active');
+    activeQuizLecture = null;
+    activeQuizData = null;
+    syncBodyScrollLock();
+  }
+
+  async function submitActiveQuiz() {
+    if (!activeQuizData || !activeQuizLecture || !quizQuestionsContainer) return;
+    showQuizMessage('');
+
+    const total = activeQuizData.questions.length;
+    const answers = [];
+    let firstUnanswered = null;
+
+    for (let i = 0; i < total; i += 1) {
+      const checked = quizQuestionsContainer.querySelector(`input[name="srs_quiz_q_${i}"]:checked`);
+      const card = quizQuestionsContainer.querySelector(`.quiz-q-card[data-q-index="${i}"]`);
+      if (!checked) {
+        if (card) card.classList.add('unanswered');
+        if (!firstUnanswered) firstUnanswered = card;
+        answers.push(null);
+      } else {
+        if (card) card.classList.remove('unanswered');
+        answers.push(Number(checked.value));
+      }
+    }
+
+    if (firstUnanswered) {
+      showQuizMessage(t('quiz_answer_all_warn'), 'error');
+      firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    let correctCount = 0;
+    activeQuizData.questions.forEach((q, i) => {
+      if (answers[i] === Number(q.answer)) correctCount += 1;
+    });
+    const score = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+    const passScore = Number(activeQuizData.pass_score) || 70;
+    const passed = score >= passScore;
+
+    activeQuizSubmitted = true;
+    renderQuizQuestions(activeQuizData, answers, true);
+
+    if (quizResultBanner) {
+      quizResultBanner.className = `quiz-result-banner ${passed ? 'passed' : 'failed'}`;
+      quizResultBanner.innerHTML = '';
+      const left = document.createElement('div');
+      const badge = document.createElement('span');
+      badge.className = `grade-pill${passed ? ' done' : ' warn'}`;
+      badge.textContent = passed ? t('quiz_pass_badge') : t('quiz_fail_badge');
+      const msg = document.createElement('span');
+      msg.style.marginLeft = '0.5rem';
+      msg.textContent = `${correctCount} / ${total} (${passScore}${t('quiz_score_fmt')}+)`;
+      left.append(badge, msg);
+      const scoreEl = document.createElement('div');
+      scoreEl.className = 'quiz-result-score';
+      scoreEl.textContent = `${score}${t('quiz_score_fmt')}`;
+      quizResultBanner.append(left, scoreEl);
+      quizResultBanner.classList.remove('hidden');
+      quizResultBanner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    if (quizModalScoreBadge) {
+      quizModalScoreBadge.textContent = `${score}${t('quiz_score_fmt')} · ${passed ? t('quiz_pass_badge') : t('quiz_fail_badge')}`;
+      quizModalScoreBadge.className = `role-badge lms-header-role ${passed ? 'role-faculty' : 'role-pending'}`;
+      quizModalScoreBadge.classList.remove('hidden');
+    }
+    if (quizSubmitBtn) quizSubmitBtn.classList.add('hidden');
+    if (quizRetryBtn) quizRetryBtn.classList.remove('hidden');
+
+    if (currentSession && currentSession.user) {
+      const prev = lmsMyQuizAttempts[activeQuizLecture.id];
+      const keepBest = prev && Number(prev.score) > score;
+      const attemptRow = {
+        user_id: currentSession.user.id,
+        lecture_id: activeQuizLecture.id,
+        course_id: activeQuizLecture.course_id,
+        score: keepBest ? prev.score : score,
+        correct_count: keepBest ? prev.correct_count : correctCount,
+        total_questions: total,
+        passed: Boolean(passed || (prev && prev.passed)),
+        answers,
+        submitted_at: new Date().toISOString()
+      };
+      lmsMyQuizAttempts[activeQuizLecture.id] = attemptRow;
+
+      if (supabaseClient && lmsQuizTablesReady) {
+        try {
+          const { error } = await supabaseClient
+            .from('quiz_attempts')
+            .upsert(attemptRow, { onConflict: 'user_id,lecture_id' });
+          if (error) {
+            if (isMissingQuizTableError(error)) lmsQuizTablesReady = false;
+          } else {
+            showQuizMessage(t('quiz_saved_ok'), 'success');
+          }
+        } catch (_) {}
+      }
+    }
+
+    updateStudyActionsUI(activeQuizLecture);
+  }
+
+  function openPdfModal(lecture) {
+    if (!pdfModal || !lecture) return;
+    const pdfUrl = getLecturePdfUrl(lecture);
+    if (!pdfUrl) return;
+    if (pdfModalTitle) pdfModalTitle.textContent = `${lecture.title} · ${t('lms_summary_pdf_btn')}`;
+    if (pdfModalSub) pdfModalSub.textContent = t('pdf_modal_sub');
+    if (pdfExternalLink) pdfExternalLink.href = pdfUrl;
+    if (pdfViewerFrame) pdfViewerFrame.src = pdfUrl;
+    pdfModal.classList.add('active');
+    syncBodyScrollLock();
+  }
+
+  function closePdfModal() {
+    if (!pdfModal) return;
+    pdfModal.classList.remove('active');
+    if (pdfViewerFrame) pdfViewerFrame.src = '';
+    syncBodyScrollLock();
+  }
+
   function updateNowPlayingProgressUI(lecture) {
     if (!lecture) {
       if (lmsPlayerProgressFill) lmsPlayerProgressFill.style.width = '0%';
@@ -608,6 +1157,7 @@ document.addEventListener('DOMContentLoaded', () => {
         lmsResumeHint.textContent = '';
       }
       if (lmsRestartBtn) lmsRestartBtn.classList.add('hidden');
+      updateStudyActionsUI(null);
       return;
     }
 
@@ -627,6 +1177,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (lmsCompletedPill) lmsCompletedPill.classList.toggle('hidden', !row.completed);
     if (lmsRestartBtn) lmsRestartBtn.classList.remove('hidden');
+    updateStudyActionsUI(lecture);
   }
 
   function updatePlaylistItemProgressUI(lectureId) {
@@ -670,9 +1221,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (safeDur <= 0 && !options.forceCompleted) return;
 
     const prev = lmsMyProgress[lecture.id] || {};
-    const rawPct = safeDur > 0 ? Math.min(100, Math.max(0, Math.round((safeSec / safeDur) * 100))) : 0;
+    let rawPct = safeDur > 0 ? Math.min(100, Math.max(0, Math.round((safeSec / safeDur) * 100))) : 0;
     const prevPct = Number(prev.progress_percent) || 0;
-    const progressPercent = options.forceCompleted ? 100 : Math.max(prevPct, rawPct);
+    // Snap to 100% within the last 3 seconds or at 98%+ so the quiz reliably unlocks
+    if (options.forceCompleted || (safeDur > 0 && (safeSec >= safeDur - 3 || rawPct >= 98))) {
+      rawPct = 100;
+    }
+    const progressPercent = Math.max(prevPct, rawPct);
+    const justHit100 = prevPct < 100 && progressPercent >= 100;
     const wasCompleted = Boolean(prev.completed);
     const completed = wasCompleted || Boolean(options.forceCompleted) || progressPercent >= 80;
     const justCompleted = !wasCompleted && completed;
@@ -704,7 +1260,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const now = Date.now();
     const shouldPersist =
-      Boolean(options.immediate) || justCompleted || now - lastProgressSaveTs >= 12000;
+      Boolean(options.immediate) || justCompleted || justHit100 || now - lastProgressSaveTs >= 12000;
     if (!shouldPersist) return;
 
     lastProgressSaveTs = now;
@@ -978,6 +1534,20 @@ document.addEventListener('DOMContentLoaded', () => {
       doneBadge.innerHTML = `<i class="fa-solid fa-check"></i> ${t('lms_completed_badge')}`;
       metaLine.appendChild(doneBadge);
 
+      if (getLecturePdfUrl(lecture)) {
+        const pdfChip = document.createElement('span');
+        pdfChip.className = 'lms-lec-badge-pdf';
+        pdfChip.textContent = t('lms_lec_pdf_chip');
+        metaLine.appendChild(pdfChip);
+      }
+
+      if (getLectureQuiz(lecture)) {
+        const qChip = document.createElement('span');
+        qChip.className = 'lms-lec-badge-quiz';
+        qChip.textContent = t('lms_lec_quiz_chip');
+        metaLine.appendChild(qChip);
+      }
+
       body.append(titleSpan, progRow, metaLine);
       left.append(numBadge, body);
       item.appendChild(left);
@@ -1225,11 +1795,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const myId = currentSession && currentSession.user ? currentSession.user.id : null;
-      const [coursesRes, lecturesRes, progressRes] = await Promise.all([
+      const [coursesRes, lecturesRes, progressRes, quizzesRes, attemptsRes] = await Promise.all([
         supabaseClient.from('courses').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
         supabaseClient.from('lectures').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
         myId
           ? supabaseClient.from('lecture_progress').select('*').eq('user_id', myId)
+          : Promise.resolve({ data: [], error: null }),
+        supabaseClient.from('lecture_quizzes').select('*'),
+        myId
+          ? supabaseClient.from('quiz_attempts').select('*').eq('user_id', myId)
           : Promise.resolve({ data: [], error: null })
       ]);
 
@@ -1250,6 +1824,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       } else if (progressRes && progressRes.error && isMissingProgressTableError(progressRes.error)) {
         lmsProgressTableReady = false;
+      }
+
+      lmsQuizzes = {};
+      lmsMyQuizAttempts = {};
+      if (quizzesRes && !quizzesRes.error && Array.isArray(quizzesRes.data)) {
+        lmsQuizTablesReady = true;
+        quizzesRes.data.forEach((q) => {
+          if (q && q.lecture_id) lmsQuizzes[q.lecture_id] = q;
+        });
+      } else if (quizzesRes && quizzesRes.error && isMissingQuizTableError(quizzesRes.error)) {
+        lmsQuizTablesReady = false;
+      }
+      if (attemptsRes && !attemptsRes.error && Array.isArray(attemptsRes.data)) {
+        attemptsRes.data.forEach((a) => {
+          if (a && a.lecture_id) lmsMyQuizAttempts[a.lecture_id] = a;
+        });
       }
     } catch (_) {
       showLmsMessage(t('lms_err_setup_required'), 'error');
@@ -2540,7 +3130,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (filtered.length === 0) {
       const tr = document.createElement('tr');
       const td = document.createElement('td');
-      td.colSpan = 7;
+      td.colSpan = 8;
       td.className = 'acad-empty-cell';
       td.textContent = t('admin_attend_empty');
       tr.appendChild(td);
@@ -2552,6 +3142,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const prof = adminProfiles.find((p) => p.id === row.user_id);
       const course = adminCourses.find((c) => c.id === row.course_id);
       const lecture = adminLectures.find((l) => l.id === row.lecture_id);
+      const attempt = adminQuizAttempts.find(
+        (a) => a.user_id === row.user_id && a.lecture_id === row.lecture_id
+      );
       const pct = Math.min(100, Math.max(0, Number(row.progress_percent) || 0));
       const completed = Boolean(row.completed);
 
@@ -2598,19 +3191,185 @@ document.addEventListener('DOMContentLoaded', () => {
       pill.textContent = completed ? t('admin_attend_done') : t('admin_attend_watching');
       tdStatus.appendChild(pill);
 
+      const tdQuiz = document.createElement('td');
+      tdQuiz.style.whiteSpace = 'nowrap';
+      if (attempt) {
+        const qPill = document.createElement('span');
+        qPill.className = `grade-pill${attempt.passed ? ' done' : ' warn'}`;
+        qPill.textContent = `${attempt.score}${t('quiz_score_fmt')} (${attempt.passed ? t('quiz_pass_badge') : t('quiz_fail_badge')})`;
+        tdQuiz.appendChild(qPill);
+      } else {
+        const none = document.createElement('span');
+        none.style.color = '#94A3B8';
+        none.style.fontSize = '0.78rem';
+        none.textContent = t('admin_quiz_not_taken');
+        tdQuiz.appendChild(none);
+      }
+
       const tdUpdated = document.createElement('td');
       tdUpdated.style.whiteSpace = 'nowrap';
       tdUpdated.textContent = formatDateTimeShort(row.updated_at);
 
-      tr.append(tdUser, tdCourse, tdLecture, tdProgress, tdTime, tdStatus, tdUpdated);
+      tr.append(tdUser, tdCourse, tdLecture, tdProgress, tdTime, tdStatus, tdQuiz, tdUpdated);
       adminDashAttendanceBody.appendChild(tr);
     });
+  }
+
+  function renderAdminQuizEditorCards(questionsArr) {
+    if (!adminQuizEditorList) return;
+    adminQuizEditorList.innerHTML = '';
+    const src = Array.isArray(questionsArr) ? questionsArr : [];
+
+    for (let i = 0; i < 10; i += 1) {
+      const q = src[i] || { question: '', options: ['', '', '', ''], answer: 0, explanation: '' };
+      const opts = Array.isArray(q.options) ? q.options : ['', '', '', ''];
+
+      const card = document.createElement('div');
+      card.className = 'admin-quiz-q-card';
+      card.setAttribute('data-editor-idx', String(i));
+
+      const head = document.createElement('div');
+      head.className = 'admin-quiz-q-head';
+      head.textContent = `Q${i + 1}`;
+      card.appendChild(head);
+
+      const qInput = document.createElement('input');
+      qInput.type = 'text';
+      qInput.className = 'form-input';
+      qInput.setAttribute('data-field', 'question');
+      qInput.placeholder = `${i + 1}번 문제 내용을 입력하세요`;
+      qInput.value = q.question || '';
+      card.appendChild(qInput);
+
+      const optsGrid = document.createElement('div');
+      optsGrid.className = 'admin-quiz-opts-grid';
+      for (let oi = 0; oi < 4; oi += 1) {
+        const oInput = document.createElement('input');
+        oInput.type = 'text';
+        oInput.className = 'form-input';
+        oInput.setAttribute('data-field', `opt-${oi}`);
+        oInput.placeholder = `보기 ${oi + 1}`;
+        oInput.value = opts[oi] || '';
+        optsGrid.appendChild(oInput);
+      }
+      card.appendChild(optsGrid);
+
+      const ansRow = document.createElement('div');
+      ansRow.className = 'admin-quiz-answer-row';
+      const ansSel = document.createElement('select');
+      ansSel.className = 'form-input';
+      ansSel.setAttribute('data-field', 'answer');
+      for (let oi = 0; oi < 4; oi += 1) {
+        const opt = document.createElement('option');
+        opt.value = String(oi);
+        opt.textContent = `정답: 보기 ${oi + 1}`;
+        ansSel.appendChild(opt);
+      }
+      ansSel.value = String(Number(q.answer) >= 0 && Number(q.answer) < 4 ? Number(q.answer) : 0);
+
+      const expInput = document.createElement('input');
+      expInput.type = 'text';
+      expInput.className = 'form-input';
+      expInput.setAttribute('data-field', 'explanation');
+      expInput.placeholder = '해설 (선택)';
+      expInput.value = q.explanation || '';
+
+      ansRow.append(ansSel, expInput);
+      card.appendChild(ansRow);
+
+      adminQuizEditorList.appendChild(card);
+    }
+  }
+
+  function loadSelectedLectureIntoQuizEditor() {
+    if (!adminQuizLectureSelect) return;
+    const lecId = adminQuizLectureSelect.value;
+    const lec = adminLectures.find((l) => l.id === lecId);
+    if (!lec) {
+      if (adminQuizPdfUrl) adminQuizPdfUrl.value = '';
+      if (adminQuizTitle) adminQuizTitle.value = '';
+      if (adminQuizPassScore) adminQuizPassScore.value = '70';
+      renderQuizEditorEmpty();
+      return;
+    }
+
+    const dbQuiz = adminQuizzesMap[lecId];
+    const fallbackActs = isActsLessonOne(lec);
+    if (adminQuizPdfUrl) {
+      adminQuizPdfUrl.value = lec.summary_pdf_url || (fallbackActs ? DEFAULT_ACTS_01_PDF : '');
+    }
+    if (dbQuiz) {
+      if (adminQuizTitle) adminQuizTitle.value = dbQuiz.title || `${lec.title} 퀴즈`;
+      if (adminQuizPassScore) adminQuizPassScore.value = String(Number(dbQuiz.pass_score) || 70);
+      renderAdminQuizEditorCards(dbQuiz.questions || []);
+    } else if (fallbackActs) {
+      if (adminQuizTitle) adminQuizTitle.value = DEFAULT_ACTS_01_QUIZ.title;
+      if (adminQuizPassScore) adminQuizPassScore.value = String(DEFAULT_ACTS_01_QUIZ.pass_score);
+      renderAdminQuizEditorCards(DEFAULT_ACTS_01_QUIZ.questions);
+    } else {
+      if (adminQuizTitle) adminQuizTitle.value = `${lec.title} 퀴즈`;
+      if (adminQuizPassScore) adminQuizPassScore.value = '70';
+      renderAdminQuizEditorCards([]);
+    }
+  }
+
+  function renderQuizEditorEmpty() {
+    renderAdminQuizEditorCards([]);
+  }
+
+  function renderAdminQuizManager() {
+    if (!adminQuizLectureSelect) return;
+    const prev = adminQuizLectureSelect.value;
+    adminQuizLectureSelect.innerHTML = '';
+
+    if (adminLectures.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = t('lms_no_lectures');
+      adminQuizLectureSelect.appendChild(opt);
+      renderQuizEditorEmpty();
+      return;
+    }
+
+    adminLectures.forEach((lec) => {
+      const course = adminCourses.find((c) => c.id === lec.course_id);
+      const opt = document.createElement('option');
+      opt.value = lec.id;
+      opt.textContent = course ? `[${course.title}] ${lec.title}` : lec.title;
+      adminQuizLectureSelect.appendChild(opt);
+    });
+    if (prev && adminLectures.some((l) => l.id === prev)) {
+      adminQuizLectureSelect.value = prev;
+    }
+    loadSelectedLectureIntoQuizEditor();
+  }
+
+  function collectQuizQuestionsFromEditor() {
+    if (!adminQuizEditorList) return [];
+    const cards = adminQuizEditorList.querySelectorAll('.admin-quiz-q-card');
+    const result = [];
+    cards.forEach((card) => {
+      const qVal = (card.querySelector('[data-field="question"]').value || '').trim();
+      const opts = [0, 1, 2, 3].map((oi) => (card.querySelector(`[data-field="opt-${oi}"]`).value || '').trim());
+      const ans = Number(card.querySelector('[data-field="answer"]').value) || 0;
+      const exp = (card.querySelector('[data-field="explanation"]').value || '').trim();
+      if (qVal && opts.some(Boolean)) {
+        result.push({
+          question: qVal,
+          options: opts.map((o, idx) => o || `보기 ${idx + 1}`),
+          answer: ans >= 0 && ans < 4 ? ans : 0,
+          explanation: exp
+        });
+      }
+    });
+    return result;
   }
 
   function renderAdminAll() {
     updateAdminKpis();
     renderAdminUsers();
     renderAdminLms();
+    renderAdminQuizManager();
     renderAdminPosts();
     renderAdminGrades();
     renderAdminAttendance();
@@ -2624,14 +3383,17 @@ document.addEventListener('DOMContentLoaded', () => {
     showAdminMessage('');
 
     try {
-      const [profRes, courseRes, lecRes, postRes, enrollRes, progRes] = await Promise.all([
-        supabaseClient.from('profiles').select('*').order('created_at', { ascending: false }),
-        supabaseClient.from('courses').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
-        supabaseClient.from('lectures').select('*').order('created_at', { ascending: true }),
-        supabaseClient.from('portal_posts').select('*').order('created_at', { ascending: false }),
-        supabaseClient.from('enrollments').select('*').order('created_at', { ascending: false }),
-        supabaseClient.from('lecture_progress').select('*').order('updated_at', { ascending: false })
-      ]);
+      const [profRes, courseRes, lecRes, postRes, enrollRes, progRes, quizzesRes, attemptsRes] =
+        await Promise.all([
+          supabaseClient.from('profiles').select('*').order('created_at', { ascending: false }),
+          supabaseClient.from('courses').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
+          supabaseClient.from('lectures').select('*').order('created_at', { ascending: true }),
+          supabaseClient.from('portal_posts').select('*').order('created_at', { ascending: false }),
+          supabaseClient.from('enrollments').select('*').order('created_at', { ascending: false }),
+          supabaseClient.from('lecture_progress').select('*').order('updated_at', { ascending: false }),
+          supabaseClient.from('lecture_quizzes').select('*'),
+          supabaseClient.from('quiz_attempts').select('*').order('submitted_at', { ascending: false })
+        ]);
 
       adminProfiles = profRes.error ? [] : profRes.data || [];
       adminCourses = courseRes.error ? [] : courseRes.data || [];
@@ -2646,6 +3408,14 @@ document.addEventListener('DOMContentLoaded', () => {
         adminProgressRows = [];
         adminProgressSetupMissing = true;
       }
+
+      adminQuizzesMap = {};
+      if (quizzesRes && !quizzesRes.error && Array.isArray(quizzesRes.data)) {
+        quizzesRes.data.forEach((q) => {
+          if (q && q.lecture_id) adminQuizzesMap[q.lecture_id] = q;
+        });
+      }
+      adminQuizAttempts = attemptsRes && !attemptsRes.error ? attemptsRes.data || [] : [];
 
       if (postRes.error || enrollRes.error) {
         showAdminMessage(t('acad_err_setup_required'), 'error', 'acad_err_setup_required');
@@ -3390,6 +4160,114 @@ document.addEventListener('DOMContentLoaded', () => {
       saveLectureProgress(currentPlayingLecture, 0, currentPlaybackState.duration, { immediate: true });
     });
   }
+  if (lmsPdfBtn) {
+    lmsPdfBtn.addEventListener('click', () => {
+      const lecture = lmsLectures.find((l) => l.id === activeLectureId);
+      if (lecture) openPdfModal(lecture);
+    });
+  }
+  if (lmsQuizBtn) {
+    lmsQuizBtn.addEventListener('click', () => {
+      const lecture = lmsLectures.find((l) => l.id === activeLectureId);
+      if (lecture) openQuizModal(lecture);
+    });
+  }
+  if (closeQuizModalBtn) closeQuizModalBtn.addEventListener('click', closeQuizModal);
+  if (quizCloseFooterBtn) quizCloseFooterBtn.addEventListener('click', closeQuizModal);
+  if (quizModal) {
+    quizModal.addEventListener('click', (e) => {
+      if (e.target === quizModal) closeQuizModal();
+    });
+  }
+  if (quizSubmitBtn) quizSubmitBtn.addEventListener('click', submitActiveQuiz);
+  if (quizRetryBtn) {
+    quizRetryBtn.addEventListener('click', () => {
+      if (!activeQuizData) return;
+      activeQuizSubmitted = false;
+      showQuizMessage('');
+      if (quizResultBanner) quizResultBanner.classList.add('hidden');
+      if (quizSubmitBtn) quizSubmitBtn.classList.remove('hidden');
+      if (quizRetryBtn) quizRetryBtn.classList.add('hidden');
+      renderQuizQuestions(activeQuizData, null, false);
+      if (quizQuestionsContainer) quizQuestionsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  if (closePdfModalBtn) closePdfModalBtn.addEventListener('click', closePdfModal);
+  if (pdfModal) {
+    pdfModal.addEventListener('click', (e) => {
+      if (e.target === pdfModal) closePdfModal();
+    });
+  }
+  if (adminQuizLectureSelect) {
+    adminQuizLectureSelect.addEventListener('change', loadSelectedLectureIntoQuizEditor);
+  }
+  if (adminQuizLoadSampleBtn) {
+    adminQuizLoadSampleBtn.addEventListener('click', () => {
+      if (adminQuizPdfUrl) adminQuizPdfUrl.value = DEFAULT_ACTS_01_PDF;
+      if (adminQuizTitle) adminQuizTitle.value = DEFAULT_ACTS_01_QUIZ.title;
+      if (adminQuizPassScore) adminQuizPassScore.value = String(DEFAULT_ACTS_01_QUIZ.pass_score);
+      renderAdminQuizEditorCards(DEFAULT_ACTS_01_QUIZ.questions);
+    });
+  }
+  if (adminQuizToggleJsonBtn && adminQuizJsonWrap) {
+    adminQuizToggleJsonBtn.addEventListener('click', () => {
+      adminQuizJsonWrap.classList.toggle('hidden');
+    });
+  }
+  if (adminQuizApplyJsonBtn && adminQuizJsonInput) {
+    adminQuizApplyJsonBtn.addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(adminQuizJsonInput.value.trim());
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error('Not array');
+        }
+        renderAdminQuizEditorCards(parsed);
+        if (adminQuizJsonWrap) adminQuizJsonWrap.classList.add('hidden');
+      } catch (_) {
+        showAdminMessage(t('admin_quiz_invalid_json'), 'error', 'admin_quiz_invalid_json');
+      }
+    });
+  }
+  if (adminQuizSaveBtn) {
+    adminQuizSaveBtn.addEventListener('click', async () => {
+      if (!supabaseClient || !isLmsManager()) return;
+      const lectureId = adminQuizLectureSelect ? adminQuizLectureSelect.value : '';
+      if (!lectureId) return;
+      const pdfUrl = sanitizePdfUrl(adminQuizPdfUrl ? adminQuizPdfUrl.value : '');
+      const title = (adminQuizTitle ? adminQuizTitle.value : '').trim();
+      const passScore = Math.min(100, Math.max(0, Number(adminQuizPassScore ? adminQuizPassScore.value : 70) || 70));
+      const questions = collectQuizQuestionsFromEditor();
+
+      const pdfRes = await supabaseClient
+        .from('lectures')
+        .update({ summary_pdf_url: pdfUrl })
+        .eq('id', lectureId);
+      if (pdfRes.error) {
+        showAdminMessage(pdfRes.error.message, 'error');
+        return;
+      }
+      const lecObj = adminLectures.find((l) => l.id === lectureId);
+      if (lecObj) lecObj.summary_pdf_url = pdfUrl;
+
+      if (questions.length > 0) {
+        const { data, error } = await supabaseClient
+          .from('lecture_quizzes')
+          .upsert(
+            { lecture_id: lectureId, title, pass_score: passScore, questions, updated_at: new Date().toISOString() },
+            { onConflict: 'lecture_id' }
+          )
+          .select()
+          .single();
+        if (error) {
+          showAdminMessage(error.message, 'error');
+          return;
+        }
+        adminQuizzesMap[lectureId] = data;
+      }
+
+      showAdminMessage(t('admin_quiz_saved_ok'), 'success', 'admin_quiz_saved_ok');
+    });
+  }
   window.addEventListener('pagehide', () => {
     flushActiveLectureProgress(true);
   });
@@ -3449,9 +4327,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const courseLectures = adminLectures.filter((l) => l.course_id === courseId);
+      const pdfEl = document.getElementById('adminLecturePdfUrl');
+      const summaryPdfUrl = sanitizePdfUrl(pdfEl ? pdfEl.value : '');
+      const payload = { course_id: courseId, title, embed_url: embedUrl, sort_order: courseLectures.length + 1 };
+      if (summaryPdfUrl) payload.summary_pdf_url = summaryPdfUrl;
       const { data, error } = await supabaseClient
         .from('lectures')
-        .insert([{ course_id: courseId, title, embed_url: embedUrl, sort_order: courseLectures.length + 1 }])
+        .insert([payload])
         .select()
         .single();
       if (error) {
@@ -3464,6 +4346,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showAdminMessage(t('admin_lecture_created_ok'), 'success', 'admin_lecture_created_ok');
       updateAdminKpis();
       renderAdminLms();
+      renderAdminQuizManager();
     });
   }
   if (adminPostForm) {
@@ -3789,9 +4672,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const courseLectures = lmsLectures.filter((l) => l.course_id === activeCourseId);
+      const pdfInputEl = document.getElementById('lmsLecturePdfInput');
+      const summaryPdfUrl = sanitizePdfUrl(pdfInputEl ? pdfInputEl.value : '');
+      const payload = { course_id: activeCourseId, title, embed_url: embedUrl, sort_order: courseLectures.length + 1 };
+      if (summaryPdfUrl) payload.summary_pdf_url = summaryPdfUrl;
       const { data, error } = await supabaseClient
         .from('lectures')
-        .insert([{ course_id: activeCourseId, title, embed_url: embedUrl, sort_order: courseLectures.length + 1 }])
+        .insert([payload])
         .select()
         .single();
 
@@ -3809,7 +4696,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (infoModal && infoModal.classList.contains('active')) {
+      if (pdfModal && pdfModal.classList.contains('active')) {
+        closePdfModal();
+      } else if (quizModal && quizModal.classList.contains('active')) {
+        closeQuizModal();
+      } else if (infoModal && infoModal.classList.contains('active')) {
         closeInfoModal();
       } else if (adminModal && adminModal.classList.contains('active')) {
         closeAdminModal();

@@ -1033,6 +1033,17 @@
                   </button>
                 </div>
               </div>
+              <div class="lms-study-actions-bar">
+                <button type="button" class="btn lms-study-btn lms-pdf-btn" id="lmsPdfBtn" disabled>
+                  <i class="fa-solid fa-file-pdf"></i>
+                  <span data-i18n="lms_summary_pdf_btn">핵심 요약 PDF</span>
+                </button>
+                <button type="button" class="btn lms-study-btn lms-quiz-btn locked" id="lmsQuizBtn">
+                  <i class="fa-solid fa-lock" id="lmsQuizBtnIcon"></i>
+                  <span id="lmsQuizBtnText" data-i18n="lms_quiz_btn">강의 퀴즈 (10문항)</span>
+                </button>
+                <span class="lms-quiz-status-hint" id="lmsQuizStatusHint"></span>
+              </div>
             </div>
           </main>
 
@@ -1053,6 +1064,7 @@
             <form id="lmsAddLectureForm" class="lms-inline-form hidden">
               <input type="text" id="lmsLectureTitleInput" class="form-input" placeholder="강의 제목 (예: 1강. 성경의 영감)" data-i18n-placeholder="lms_lecture_title_ph" required>
               <input type="text" id="lmsLectureUrlInput" class="form-input" placeholder="Bunny Embed 주소 또는 <iframe> 코드 붙여넣기" data-i18n-placeholder="lms_lecture_url_ph" required>
+              <input type="text" id="lmsLecturePdfInput" class="form-input" placeholder="핵심 요약 PDF 경로 또는 링크 (선택, 예: docs/acts-01-summary.pdf)" data-i18n-placeholder="lms_lecture_pdf_ph">
               <button type="submit" class="btn btn-primary lms-mini-btn" style="width: 100%;" data-i18n="lms_create_lecture_submit">강의 등록하기</button>
             </form>
 
@@ -1424,6 +1436,7 @@
               <select id="adminLectureCourseSelect" class="form-input" required></select>
               <input type="text" id="adminLectureTitle" class="form-input" placeholder="강의 제목 (예: 1강. 성경의 영감)" data-i18n-placeholder="lms_lecture_title_ph" required>
               <input type="text" id="adminLectureUrl" class="form-input" placeholder="Bunny Embed 주소 또는 <iframe> 코드 붙여넣기" data-i18n-placeholder="lms_lecture_url_ph" required>
+              <input type="text" id="adminLecturePdfUrl" class="form-input" placeholder="핵심 요약 PDF 경로 또는 링크 (선택, 예: docs/acts-01-summary.pdf)" data-i18n-placeholder="lms_lecture_pdf_ph">
               <button type="submit" class="btn btn-primary lms-mini-btn" style="width: 100%;" data-i18n="lms_create_lecture_submit">강의 등록하기</button>
             </form>
           </div>
@@ -1431,6 +1444,55 @@
           <div class="admin-list-section">
             <h5 class="admin-list-heading" data-i18n="admin_recent_lectures">최근 등록된 강의 영상</h5>
             <div class="admin-mini-list" id="adminRecentLectures"></div>
+          </div>
+
+          <!-- Per-Lecture Quiz (10Q) & Summary PDF Editor -->
+          <div class="admin-quiz-section" id="adminQuizManagerSection">
+            <div class="acad-toolbar acad-toolbar-wrap">
+              <h5 class="admin-list-heading" style="margin: 0;">
+                <i class="fa-solid fa-clipboard-question" style="color:#DC2626; margin-right:0.35rem;"></i>
+                <span data-i18n="admin_quiz_section_title">강의별 퀴즈(10문항) · 요약 PDF 관리</span>
+              </h5>
+              <div class="admin-quiz-toolbar-btns">
+                <button type="button" class="btn btn-outline lms-mini-btn" id="adminQuizLoadSampleBtn" data-i18n="admin_quiz_load_sample">사도행전 1강 기본 10문항 불러오기</button>
+                <button type="button" class="btn btn-outline lms-mini-btn" id="adminQuizToggleJsonBtn" data-i18n="admin_quiz_toggle_json">JSON 일괄 입력</button>
+              </div>
+            </div>
+
+            <div class="admin-quiz-meta-grid">
+              <div>
+                <label class="form-label" for="adminQuizLectureSelect" data-i18n="admin_quiz_select_lecture">대상 강의 선택</label>
+                <select id="adminQuizLectureSelect" class="form-input"></select>
+              </div>
+              <div>
+                <label class="form-label" for="adminQuizPdfUrl" data-i18n="admin_quiz_pdf_label">핵심 요약 PDF 경로/링크</label>
+                <input type="text" id="adminQuizPdfUrl" class="form-input" placeholder="docs/acts-01-summary.pdf 또는 https://..." data-i18n-placeholder="lms_lecture_pdf_ph">
+              </div>
+              <div>
+                <label class="form-label" for="adminQuizTitle" data-i18n="lms_quiz_btn">강의 퀴즈 (10문항)</label>
+                <input type="text" id="adminQuizTitle" class="form-input" placeholder="퀴즈 제목 (예: 사도행전 1강 퀴즈)" data-i18n-placeholder="admin_quiz_title_ph">
+              </div>
+              <div>
+                <label class="form-label" for="adminQuizPassScore" data-i18n="admin_quiz_pass_label">합격 기준 점수</label>
+                <input type="number" id="adminQuizPassScore" class="form-input" value="70" min="0" max="100">
+              </div>
+            </div>
+
+            <div class="admin-quiz-json-wrap hidden" id="adminQuizJsonWrap">
+              <textarea id="adminQuizJsonInput" class="form-input acad-textarea" rows="5" placeholder='[{"question":"문제","options":["보기1","보기2","보기3","보기4"],"answer":0,"explanation":"해설"}]' data-i18n-placeholder="admin_quiz_json_ph"></textarea>
+              <div class="acad-form-actions" style="margin-top:0.45rem;">
+                <button type="button" class="btn btn-outline lms-mini-btn" id="adminQuizApplyJsonBtn" data-i18n="admin_quiz_apply_json">JSON 적용</button>
+              </div>
+            </div>
+
+            <div class="admin-quiz-editor-list" id="adminQuizEditorList"></div>
+
+            <div class="acad-form-actions" style="margin-top:0.85rem;">
+              <button type="button" class="btn btn-primary" id="adminQuizSaveBtn">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span data-i18n="admin_quiz_save_btn">퀴즈 · 요약 PDF 저장</span>
+              </button>
+            </div>
           </div>
         </section>
 
@@ -1528,6 +1590,7 @@
                   <th data-i18n="admin_attend_col_progress">진도율</th>
                   <th data-i18n="admin_attend_col_time">시청 위치</th>
                   <th data-i18n="admin_attend_col_status">출석 상태</th>
+                  <th data-i18n="admin_attend_col_quiz">퀴즈 점수</th>
                   <th data-i18n="admin_attend_col_updated">최근 시청일</th>
                 </tr>
               </thead>
@@ -1562,6 +1625,71 @@
           <aside class="info-sidebar" id="infoSidebarList"></aside>
           <article class="info-article" id="infoArticleBody"></article>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       16. Lecture 10-Question Quiz Modal (Unlocked at 100% Completion)
+       ========================================================================= -->
+  <div class="modal-overlay" id="lectureQuizModal" role="dialog" aria-modal="true" aria-labelledby="quizModalTitle">
+    <div class="modal-card modal-card-wide quiz-modal-card">
+      <div class="modal-header quiz-modal-header">
+        <button class="modal-close-btn" id="closeQuizModalBtn" type="button" aria-label="Close Modal">&times;</button>
+        <div class="portal-modal-title-row">
+          <span class="portal-modal-icon quiz-modal-icon"><i class="fa-solid fa-clipboard-check"></i></span>
+          <div>
+            <h3 class="modal-title" id="quizModalTitle" data-i18n="lms_quiz_btn">강의 퀴즈 (10문항)</h3>
+            <p class="modal-sub" id="quizModalSub" data-i18n="quiz_modal_sub">강의를 100% 시청하셨습니다. 핵심 내용을 점검해 보세요.</p>
+          </div>
+          <span class="role-badge role-student lms-header-role hidden" id="quizModalScoreBadge"></span>
+        </div>
+      </div>
+
+      <div class="modal-body quiz-modal-body">
+        <div class="auth-alert hidden" id="quizMessage" role="alert"></div>
+        <div class="quiz-result-banner hidden" id="quizResultBanner"></div>
+        <div class="quiz-questions-list" id="quizQuestionsContainer"></div>
+      </div>
+
+      <div class="modal-footer quiz-modal-footer">
+        <button type="button" class="btn btn-outline" id="quizCloseFooterBtn" data-i18n="modal_close">닫기</button>
+        <div class="quiz-footer-right">
+          <button type="button" class="btn btn-gold-outline hidden" id="quizRetryBtn">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span data-i18n="quiz_retry_btn">다시 풀기</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="quizSubmitBtn">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span data-i18n="quiz_submit_btn">채점 및 제출하기</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       17. Summary PDF Study Guide Viewer Modal
+       ========================================================================= -->
+  <div class="modal-overlay" id="pdfViewerModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
+    <div class="modal-card modal-card-wide pdf-modal-card">
+      <div class="modal-header">
+        <button class="modal-close-btn" id="closePdfModalBtn" type="button" aria-label="Close Modal">&times;</button>
+        <div class="portal-modal-title-row">
+          <span class="portal-modal-icon"><i class="fa-solid fa-file-pdf"></i></span>
+          <div>
+            <h3 class="modal-title" id="pdfModalTitle" data-i18n="lms_summary_pdf_btn">핵심 요약 PDF</h3>
+            <p class="modal-sub" id="pdfModalSub" data-i18n="pdf_modal_sub">강의 핵심 내용을 정리한 학습 요약 노트입니다.</p>
+          </div>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gold-outline lms-mini-btn pdf-ext-btn" id="pdfExternalLink">
+            <i class="fa-solid fa-up-right-from-square"></i>
+            <span data-i18n="pdf_open_new_tab">새 창 · 다운로드</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="modal-body pdf-modal-body">
+        <iframe id="pdfViewerFrame" class="pdf-viewer-frame" title="Lecture Summary PDF Viewer"></iframe>
       </div>
     </div>
   </div>

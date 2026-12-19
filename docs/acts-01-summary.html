@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>[NT515] 사도행전 제1강 핵심 요약 노트 — 그리스도의 핵심사역 (행 1:1–3)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 15mm 15mm 15mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      color: #1E293B;
+      background: #FFFFFF;
+      font-size: 9.8pt;
+      line-height: 1.62;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Header Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, #09172A 0%, #0F233C 72%, #1C3A60 100%);
+      color: #FFFFFF;
+      border-radius: 10px;
+      padding: 20px 24px 18px 24px;
+      border-bottom: 4px solid #C5A059;
+      margin-bottom: 14px;
+    }
+
+    .hero-eyebrow {
+      font-size: 7.8pt;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      color: #E7C986;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-family: "Batang", "Noto Serif KR", Georgia, serif;
+      font-size: 17.5pt;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 6px;
+      letter-spacing: -0.2px;
+    }
+
+    .hero-subtitle {
+      font-size: 10.2pt;
+      color: #E2E8F0;
+      font-weight: 500;
+    }
+
+    .hero-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 8.4pt;
+      color: #CBD5E1;
+    }
+
+    .hero-meta-row strong {
+      color: #FFFFFF;
+    }
+
+    /* Scripture Box */
+    .scripture-box {
+      background: #FBF9F5;
+      border: 1px solid #E5D5B2;
+      border-left: 4px solid #C5A059;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 13px;
+      break-inside: avoid;
+    }
+
+    .scripture-label {
+      font-size: 8pt;
+      font-weight: 700;
+      color: #8C6D2F;
+      letter-spacing: 0.6px;
+      margin-bottom: 4px;
+    }
+
+    .scripture-text {
+      font-family: "Batang", "Noto Serif KR", serif;
+      font-size: 9.4pt;
+      color: #0F233C;
+      line-height: 1.65;
+    }
+
+    .scripture-text sup {
+      color: #9A7735;
+      font-weight: 700;
+      margin-right: 2px;
+    }
+
+    /* Overview Strip */
+    .overview-box {
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 11px 15px;
+      margin-bottom: 14px;
+      break-inside: avoid;
+    }
+
+    .overview-title {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #0F233C;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .overview-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #C5A059;
+    }
+
+    .overview-box p {
+      font-size: 9.1pt;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .overview-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Key Flow Badges */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 15px;
+      break-inside: avoid;
+    }
+
+    .flow-card {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-top: 3px solid #0F233C;
+      border-radius: 7px;
+      padding: 9px 11px;
+    }
+
+    .flow-card.gold {
+      border-top-color: #C5A059;
+    }
+
+    .flow-card-num {
+      font-size: 7.4pt;
+      font-weight: 800;
+      color: #9A7735;
+      letter-spacing: 0.7px;
+      margin-bottom: 2px;
+    }
+
+    .flow-card-title {
+      font-size: 9.6pt;
+      font-weight: 700;
+      color: #0F233C;
+      margin-bottom: 3px;
+    }
+
+    .flow-card-desc {
+      font-size: 8.2pt;
+      color: #475569;
+      line-height: 1.48;
+    }
+
+    /* Main Sections */
+    .section {
+      margin-bottom: 15px;
+      break-inside: avoid;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border-bottom: 2px solid #0F233C;
+      padding-bottom: 5px;
+      margin-bottom: 9px;
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #0F233C;
+      color: #E7C986;
+      font-size: 10pt;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-family: "Batang", "Noto Serif KR", serif;
+      font-size: 12.2pt;
+      font-weight: 700;
+      color: #0F233C;
+    }
+
+    .section-ref {
+      margin-left: auto;
+      font-size: 8.1pt;
+      font-weight: 700;
+      color: #8C6D2F;
+      background: #FBF6EA;
+      border: 1px solid #E5D5B2;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .sub-card {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 7px;
+      padding: 10px 12px;
+      break-inside: avoid;
+    }
+
+    .sub-card h4 {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #0F233C;
+      margin-bottom: 5px;
+      border-bottom: 1px dashed #CBD5E1;
+      padding-bottom: 3px;
+    }
+
+    ul.bullet-list {
+      padding-left: 15px;
+      margin: 0;
+    }
+
+    ul.bullet-list li {
+      font-size: 9pt;
+      color: #334155;
+      margin-bottom: 4px;
+      line-height: 1.54;
+    }
+
+    ul.bullet-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    ul.bullet-list li strong {
+      color: #0F233C;
+    }
+
+    /* Callout Notes */
+    .term-callout {
+      background: #FFFDF7;
+      border: 1px solid #E5D5B2;
+      border-left: 4px solid #0F233C;
+      border-radius: 7px;
+      padding: 9px 13px;
+      margin-top: 8px;
+      font-size: 8.9pt;
+      color: #334155;
+      break-inside: avoid;
+    }
+
+    .term-callout strong {
+      color: #0F233C;
+    }
+
+    .term-badge {
+      display: inline-block;
+      background: #0F233C;
+      color: #E7C986;
+      font-size: 7.4pt;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 4px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .verse-quote {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-left: 4px solid #1E40AF;
+      border-radius: 7px;
+      padding: 9px 13px;
+      margin-top: 8px;
+      font-size: 8.9pt;
+      color: #1E3A8A;
+      break-inside: avoid;
+    }
+
+    .verse-quote strong {
+      color: #0F233C;
+    }
+
+    /* Comparison Table */
+    table.study-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 8.8pt;
+      break-inside: avoid;
+    }
+
+    table.study-table th {
+      background: #0F233C;
+      color: #FFFFFF;
+      text-align: left;
+      padding: 6px 10px;
+      font-weight: 700;
+      border: 1px solid #0F233C;
+    }
+
+    table.study-table td {
+      padding: 6px 10px;
+      border: 1px solid #CBD5E1;
+      color: #334155;
+      vertical-align: top;
+    }
+
+    table.study-table tr:nth-child(even) td {
+      background: #F8FAFC;
+    }
+
+    /* Kingdom 3 Elements */
+    .kingdom-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin: 8px 0;
+      break-inside: avoid;
+    }
+
+    .kingdom-pill-card {
+      background: #0F233C;
+      color: #FFFFFF;
+      border-radius: 7px;
+      padding: 9px 11px;
+      text-align: center;
+    }
+
+    .kingdom-pill-card .kp-label {
+      font-size: 7.5pt;
+      color: #E7C986;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .kingdom-pill-card .kp-main {
+      font-size: 10.4pt;
+      font-weight: 700;
+      margin: 2px 0;
+    }
+
+    .kingdom-pill-card .kp-sub {
+      font-size: 7.9pt;
+      color: #CBD5E1;
+      line-height: 1.4;
+    }
+
+    /* Checklist Box */
+    .checklist-box {
+      background: #FBF9F5;
+      border: 1.5px solid #C5A059;
+      border-radius: 9px;
+      padding: 12px 16px;
+      margin-top: 12px;
+      break-inside: avoid;
+    }
+
+    .checklist-title {
+      font-family: "Batang", "Noto Serif KR", serif;
+      font-size: 10.6pt;
+      font-weight: 700;
+      color: #0F233C;
+      margin-bottom: 7px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #E5D5B2;
+    }
+
+    .checklist-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .checklist-list li {
+      font-size: 8.9pt;
+      color: #1E293B;
+      margin-bottom: 4.5px;
+      padding-left: 18px;
+      position: relative;
+      line-height: 1.52;
+    }
+
+    .checklist-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: #047857;
+      font-weight: 800;
+    }
+
+    .checklist-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Footer */
+    .doc-footer {
+      margin-top: 14px;
+      padding-top: 7px;
+      border-top: 1px solid #CBD5E1;
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.8pt;
+      color: #64748B;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Banner -->
+  <header class="hero-banner">
+    <div class="hero-eyebrow">Southwestern Reformed Seminary · Online LMS Study Guide</div>
+    <h1 class="hero-title">사도행전 1강 핵심 요약: 그리스도의 핵심사역</h1>
+    <div class="hero-subtitle">[NT515] 사도행전 · 본문: 사도행전 1장 1–3절</div>
+    <div class="hero-meta-row">
+      <span>담당 교수: <strong>김홍만 총장 (Dr. Hong-Man Kim)</strong></span>
+      <span>과정: <strong>성경신학 · 신약강해 (M.Div. / M.A.)</strong></span>
+      <span>학습 시간: <strong>약 33분 · 퀴즈 10문항</strong></span>
+    </div>
+  </header>
+
+  <!-- Scripture Passage -->
+  <div class="scripture-box">
+    <div class="scripture-label">핵심 본문 · 사도행전 1:1–3 (개역개정)</div>
+    <p class="scripture-text">
+      <sup>1</sup>데오빌로여 내가 먼저 쓴 글에는 무릇 예수께서 행하시며 가르치시기를 시작하심부터
+      <sup>2</sup>그가 택하신 사도들에게 성령으로 명하시고 승천하신 날까지의 일을 기록하였노라
+      <sup>3</sup>그가 고난 받으신 후에 또한 그들에게 확실한 많은 증거로 친히 살아 계심을 나타내사
+      사십 일 동안 그들에게 보이시며 하나님 나라의 일을 말씀하시니라
+    </p>
+  </div>
+
+  <!-- Lecture Overview -->
+  <div class="overview-box">
+    <div class="overview-title"><span class="overview-dot"></span> 강의 서론 · 누가복음과 사도행전의 연속성</div>
+    <p>
+      사도행전 1:1–3은 앞선 <strong>누가복음 전체(특히 부활·승천을 다루는 24장)</strong>를 종합 요약하며 사도행전으로 연결하는 서론입니다.
+      누가가 승천 직전까지 예수님의 지상 사역을 3가지 핵심으로 정리하여 배치한 이유는,
+      <strong>승천하신 예수 그리스도께서 하늘 보좌 우편에 살아 계시며 지금도 지상 사역을 계속 수행하신다</strong>는 사실을 밝히기 위함입니다.
+    </p>
+    <p>
+      그리스도께서 하늘 보좌 우편에서 사역을 이어가실 때 사용하시는 두 가지 도구(수단)는 바로
+      <strong>① 보내신 성령 하나님</strong>과 <strong>② 사도들 및 제자들(오늘날의 교회)</strong>입니다.
+      따라서 사도행전 전체는 살아 계신 주님께서 재림하실 때까지 교회를 통치하시고 돌보시며 양육하고 복 주시는 역사입니다.
+    </p>
+  </div>
+
+  <!-- Three Core Pillars -->
+  <div class="flow-grid">
+    <div class="flow-card">
+      <div class="flow-card-num">POINT 01 · 행 1:1</div>
+      <div class="flow-card-title">행하시며 가르치심</div>
+      <div class="flow-card-desc">행동(치유·기도·십자가)으로 자신을 계시하시고, 말씀으로 끝까지 가르치시는 구주</div>
+    </div>
+    <div class="flow-card gold">
+      <div class="flow-card-num">POINT 02 · 행 1:2</div>
+      <div class="flow-card-title">성령으로 명하심</div>
+      <div class="flow-card-desc">성령의 역사로 기록된 살아 있는 말씀(Living Word)과 성령의 은혜로 이루는 순종</div>
+    </div>
+    <div class="flow-card">
+      <div class="flow-card-num">POINT 03 · 행 1:3</div>
+      <div class="flow-card-title">하나님 나라의 일</div>
+      <div class="flow-card-desc">부활 후 40일간의 확실한 증거와 교회(성도)를 위해 만물을 다스리시는 왕의 통치</div>
+    </div>
+  </div>
+
+  <!-- Section 1 -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">1</span>
+      <h2 class="section-title">행하시며 가르치심 (Doing &amp; Teaching)</h2>
+      <span class="section-ref">사도행전 1:1</span>
+    </div>
+
+    <p style="font-size:9.1pt; color:#334155; margin-bottom:8px;">
+      누가가 데오빌로에게 언급한 “먼저 쓴 글”은 <strong>누가복음</strong>이며, 후속편이 <strong>사도행전</strong>입니다.
+      예수님의 지상 공생애 사역의 첫 번째 핵심은 말뿐이 아니라 직접 <strong>행하심(Doing)</strong>과 <strong>가르치심(Teaching)</strong>의 결합입니다.
+    </p>
+
+    <div class="two-col">
+      <div class="sub-card">
+        <h4>① 행하심 (Ministry of Action)</h4>
+        <ul class="bullet-list">
+          <li><strong>구주의 계시:</strong> 성부께서 보내신 메시아로서 자신의 정체성을 행동으로 직접 증명하셨습니다.</li>
+          <li><strong>치유와 죄 사함 (막 2장):</strong> 중풍병자를 고치시며 “네 죄 사함을 받았느니라” 선포하심으로, 죄를 사하시고 죄로 인한 질병을 치유하시는 하나님이심을 드러내셨습니다.</li>
+          <li><strong>기도의 본:</strong> 제자들을 두고 산에 올라 밤새 철야 기도하시며 행동으로 사역의 본질을 보이셨습니다.</li>
+          <li><strong>십자가 순종:</strong> 인간의 몸으로 십자가의 죽음에 이르기까지 말씀하신 바를 친히 행하셨습니다.</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h4>② 가르치심 (Ministry of Teaching)</h4>
+        <ul class="bullet-list">
+          <li><strong>승천 직전까지의 사역:</strong> 공생애 시작부터 승천 직전까지 끊임없이 말씀을 가르치셨습니다.</li>
+          <li><strong>마태복음의 핵심 강론:</strong> 산상수훈(마 5–7장), 천국 비유 모음(마 13·25장), 종말 교훈(마 24장).</li>
+          <li><strong>요한복음의 다락방 강화 (요 13–17장):</strong> 성령님, 성부 하나님과의 관계, 대제사장적 기도를 통해 깊이 가르치셨습니다.</li>
+          <li><strong>계속되는 현재형 사역:</strong> 지금도 하늘 보좌 우편에서 성경과 성령, 사역자들을 통해 계속 가르치십니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="term-callout">
+      <span class="term-badge">신학 용어 노트</span>
+      <strong>왜 ‘교회(敎會)’라고 부르는가?</strong>
+      성경 원어 헬라어는 <em>에클레시아(ekklesia)</em>이며, 영어 <em>Church</em>는 스코틀랜드어 <strong><em>Kirk</em></strong>(요 15:19, 세상에서 구별된 주의 백성)에서 유래했습니다.
+      따라서 한자어 <strong>‘교회(敎會)’</strong>는 원어나 영어의 직역은 아니지만, “예수님께 끊임없이 가르침을 받고 배우는 모임”이라는 교회의 중요한 본질을 잘 담아냅니다.
+      그러므로 말씀의 사역자는 끊임없이 연구·기도·강해해야 하며, 모든 성도는 “다 안다”고 귀를 막지 말고 평생 배우는 제자(Learner)로 살아가야 합니다.
+    </div>
+  </section>
+
+  <!-- Page Break for Clean 2-Page A4 Layout -->
+  <div class="page-break"></div>
+
+  <!-- Section 2 -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">2</span>
+      <h2 class="section-title">성령으로 명하시고 기록하게 하심</h2>
+      <span class="section-ref">사도행전 1:2</span>
+    </div>
+
+    <p style="font-size:9.1pt; color:#334155; margin-bottom:8px;">
+      예수님은 하나님이시기에 직접 말씀하셔도 하나님의 말씀입니다. 그런데도 본문이 굳이 <strong>“성령으로 명하시고”</strong> 기록하게 하셨다고 강조하는 데는 두 가지 중대한 신학적 이유가 있습니다.
+    </p>
+
+    <table class="study-table">
+      <thead>
+        <tr>
+          <th style="width:27%;">핵심 구분</th>
+          <th>강의 핵심 해설</th>
+          <th style="width:25%;">성도의 적용</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>① 순종을 위한<br>성령의 은혜</strong></td>
+          <td>예수님의 명령에는 사도와 제자들에게 주신 사명뿐 아니라 성도의 삶의 방식, 믿음과 회개의 원리가 포함됩니다. 인간 스스로의 힘으로는 순종할 수 없기에 <strong>성령의 은혜와 인도하심</strong>이 절대적으로 필요합니다.</td>
+          <td>말씀을 듣고 실천할 때마다 성령님의 도우심을 간절히 구해야 합니다.</td>
+        </tr>
+        <tr>
+          <td><strong>② 성경 기록의<br>성령 역사</strong></td>
+          <td>“승천하신 날까지의 일을 기록하였노라”는 말씀은 성경 기록 자체가 성령의 역사로 이루어졌음을 보여줍니다. 그러므로 오늘날 성경을 읽고 해석할 때도 성령의 조명하심이 필수입니다.</td>
+          <td>2,000년 전 옛 문서가 아닌, <strong>주님이 내게 직접 하시는 말씀</strong>으로 들어야 합니다.</td>
+        </tr>
+        <tr>
+          <td><strong>③ 살아 있는 말씀<br>(Living Word)</strong></td>
+          <td>예수님께서 하늘 보좌 우편에 살아 계시기 때문에 기록된 성경은 단순한 소설이나 문제집이 아니라, <strong>능력으로 역사하시는 살아 있는 말씀</strong>이 되어 믿음과 확신을 견고하게 합니다.</td>
+          <td>입술로만 “아멘” 하지 말고 순종과 삶으로 응답하며 주님의 역사를 경험해야 합니다.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="verse-quote">
+      <strong>핵심 연결 본문 · 로마서 16:25–27 (“사도 바울의 지상명령”)</strong><br>
+      김홍만 총장은 본 강론에서 롬 16:25–27을 “사도 바울의 지상명령”으로 강조했습니다.
+      영세 전부터 감추어졌던 비밀의 계시가 선지자들의 글(구약성경)로 나타나 만국에 알려진 목적은
+      <strong>“믿어 순종하게 하시며”</strong> 성도를 복음 안에서 능히 <strong>견고하게 하시기 위함</strong>입니다.
+      성령께서 말씀 속에서 역사하실 때 믿음이 생겨나고, 그 믿음은 반드시 순종으로 이어집니다.
+    </div>
+  </section>
+
+  <!-- Section 3 -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">3</span>
+      <h2 class="section-title">부활의 확실한 증거와 하나님 나라의 일</h2>
+      <span class="section-ref">사도행전 1:3</span>
+    </div>
+
+    <p style="font-size:9.1pt; color:#334155; margin-bottom:7px;">
+      고난 받으신 예수님은 <strong>40일 동안 많은 확실한 증거</strong>로 친히 살아 계심을 나타내시며 <strong>“하나님 나라의 일”</strong>을 말씀하셨습니다.
+      십자가 이전의 비유, 부활 후 40일간의 강론, 그리고 승천 후 하늘 보좌 우편에서의 현재 사역까지 모두 <strong>하나님 나라</strong>를 중심으로 통일됩니다.
+    </p>
+
+    <div class="kingdom-grid">
+      <div class="kingdom-pill-card">
+        <div class="kp-label">ELEMENT 01 · 주권</div>
+        <div class="kp-main">왕 되신 예수 그리스도</div>
+        <div class="kp-sub">온 우주와 모든 권세 위에 뛰어나신 유일한 주권자</div>
+      </div>
+      <div class="kingdom-pill-card">
+        <div class="kp-label">ELEMENT 02 · 영역</div>
+        <div class="kp-main">온 우주의 보이지 않는 통치</div>
+        <div class="kp-sub">육안으로 보이지 않으나 모든 나라와 역사를 다스림</div>
+      </div>
+      <div class="kingdom-pill-card">
+        <div class="kp-label">ELEMENT 03 · 백성</div>
+        <div class="kp-main">교회와 구원받은 성도</div>
+        <div class="kp-sub">주께서 끊임없이 세우시고 돌보시는 면류관의 보석</div>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:9px;">
+      <div class="sub-card">
+        <h4>에베소서 1:10, 20–23의 증언</h4>
+        <ul class="bullet-list">
+          <li><strong>만물의 통일 (엡 1:10):</strong> 성부 하나님께서 하늘과 땅에 있는 모든 것을 그리스도 안에서 통일하게 하셨습니다.</li>
+          <li><strong>최고의 권위 (엡 1:20–21):</strong> 부활 후 하늘 우편에 앉히사 이 세상과 오는 세상의 모든 통치·권세·능력·주권 위에 뛰어나게 하셨습니다.</li>
+          <li><strong>교회를 위하여 (엡 1:22–23):</strong> 만물을 그 발 아래 복종하게 하시고, <strong>“교회를 위하여”</strong> 만물 위의 머리로 삼으셨습니다. 교회는 곧 그리스도의 몸입니다.</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h4>사도행전 28:31과 ‘사도행전 29장’</h4>
+        <ul class="bullet-list">
+          <li><strong>수미상관 구조:</strong> 사도행전 1:3(하나님 나라의 일)에서 시작한 책이 28:31(“하나님의 나라를 전파하며 주 예수 그리스도에 관한 모든 것을 담대하게 거침없이 가르치더라”)로 끝맺습니다.</li>
+          <li><strong>끝나지 않은 역사:</strong> 일부 교회가 주보 등에 “사도행전 29장”이라 적는 이유는, 성경의 29장은 없지만 <strong>오늘날 우리 교회를 통해 하나님 나라 사역이 계속 이어짐</strong>을 뜻합니다.</li>
+          <li><strong>성도의 정체성:</strong> 세상의 부귀가 없어도 우리는 왕 되신 그리스도의 보호와 통치를 받는 최고 권위의 하나님 나라 백성입니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="term-callout">
+      <span class="term-badge">결론 · 기도 적용</span>
+      육신의 눈으로 예수님을 직접 볼 수는 없지만, 오늘날도 말씀과 성령과 예배를 통해 살아 계신 주님의 음성을 영적으로 듣고
+      <strong>“아멘”과 순종으로 응답</strong>할 때, 우리는 하나님 나라의 신실한 백성으로서 그리스도의 보호와 복 아래 굳건히 서게 됩니다.
+    </div>
+  </section>
+
+  <!-- Quiz Prep Checklist -->
+  <div class="checklist-box">
+    <div class="checklist-title">핵심 복습 체크리스트 (10문항 퀴즈 대비 필수 5포인트)</div>
+    <ul class="checklist-list">
+      <li>사도행전 1:1–3은 <strong>누가복음(특히 24장)</strong>을 요약하며, 승천하신 예수님이 <strong>성령과 사도·제자들</strong>을 통해 지금도 지상 사역을 계속하심을 선언한다.</li>
+      <li>행 1:1의 두 핵심 축은 <strong>행하심(막 2장 치유·기도·십자가)</strong>과 <strong>가르치심(산상수훈·비유·요 13–17장)</strong>이며, 영어 Church의 어원 <strong>Kirk(요 15:19)</strong>와 한자어 ‘교회(敎會)’의 의미를 구분하여 이해한다.</li>
+      <li>행 1:2에서 <strong>성령으로 명하시고 기록하게 하심</strong>은 순종에 성령의 은혜가 필수이며, 성경이 성령으로 역사하는 <strong>살아 있는 말씀(Living Word)</strong>임을 가르친다.</li>
+      <li><strong>로마서 16:25–27(“사도 바울의 지상명령”)</strong>의 핵심은 복음과 성경을 통해 만국에 알려져 <strong>믿어 순종하게 하고 성도를 견고하게 함</strong>이다.</li>
+      <li>행 1:3의 중심 주제인 <strong>하나님 나라(주권·영역·백성)</strong>는 <strong>에베소서 1:22(“교회를 위하여”)</strong>와 <strong>사도행전 28:31(사도행전 29장의 연속성)</strong>로 완성된다.</li>
+    </ul>
+  </div>
+
+  <footer class="doc-footer">
+    <span>© 2026 Southwestern Reformed Seminary (SRS) · Soli Deo Gloria</span>
+    <span>[NT515] 사도행전 제1강 핵심 요약 노트 (행 1:1–3)</span>
+  </footer>
+
+</body>
+</html>
