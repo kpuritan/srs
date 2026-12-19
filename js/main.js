@@ -92,6 +92,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const portalAccessUser = document.getElementById('portalAccessUser');
   const portalAccessDesc = document.getElementById('portalAccessDesc');
 
+  // Elements: LMS Classroom Modal
+  const lmsModal = document.getElementById('lmsClassroomModal');
+  const closeLmsModalBtn = document.getElementById('closeLmsModalBtn');
+  const lmsRoleBadge = document.getElementById('lmsRoleBadge');
+  const lmsMessage = document.getElementById('lmsMessage');
+  const lmsCourseList = document.getElementById('lmsCourseList');
+  const lmsActiveCourseTitle = document.getElementById('lmsActiveCourseTitle');
+  const lmsActiveCourseDesc = document.getElementById('lmsActiveCourseDesc');
+  const lmsPlayerEmpty = document.getElementById('lmsPlayerEmpty');
+  const lmsVideoFrame = document.getElementById('lmsVideoFrame');
+  const lmsLectureList = document.getElementById('lmsLectureList');
+  const toggleAddCourseBtn = document.getElementById('toggleAddCourseBtn');
+  const lmsAddCourseForm = document.getElementById('lmsAddCourseForm');
+  const toggleAddLectureBtn = document.getElementById('toggleAddLectureBtn');
+  const lmsAddLectureForm = document.getElementById('lmsAddLectureForm');
+
+  let lmsCourses = [];
+  let lmsLectures = [];
+  let activeCourseId = null;
+  let activeLectureId = null;
+
   // Elements: Header & Portal Status
   const topPortalLink = document.getElementById('topPortalLink');
   const topPortalIcon = document.getElementById('topPortalIcon');
@@ -178,7 +199,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function syncBodyScrollLock() {
     const anyOpen =
       (loginModal && loginModal.classList.contains('active')) ||
-      (portalModal && portalModal.classList.contains('active'));
+      (portalModal && portalModal.classList.contains('active')) ||
+      (lmsModal && lmsModal.classList.contains('active'));
     document.body.style.overflow = anyOpen ? 'hidden' : '';
   }
 
@@ -275,6 +297,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function openPortalModal(action) {
+    if (action === 'lms') {
+      openLmsModal();
+      return;
+    }
     if (!portalModal || !PORTAL_META[action]) return;
     currentPortalAction = action;
     renderPortalModalContent(action);
@@ -286,6 +312,241 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!portalModal) return;
     portalModal.classList.remove('active');
     currentPortalAction = null;
+    syncBodyScrollLock();
+  }
+
+  // =========================================================================
+  // LMS Classroom (Course Folders + Bunny Video Player)
+  // =========================================================================
+  function isLmsManager() {
+    return (
+      Boolean(currentSession && currentSession.user) &&
+      currentApprovalStatus === 'approved' &&
+      (currentRole === 'faculty' || currentRole === 'admin')
+    );
+  }
+
+  function showLmsMessage(message, type = 'error') {
+    if (!lmsMessage) return;
+    if (!message) {
+      lmsMessage.classList.add('hidden');
+      lmsMessage.textContent = '';
+      lmsMessage.classList.remove('success', 'error', 'info');
+      return;
+    }
+    lmsMessage.textContent = message;
+    lmsMessage.classList.remove('hidden', 'success', 'error', 'info');
+    lmsMessage.classList.add(type);
+  }
+
+  function extractEmbedUrl(rawInput) {
+    const trimmed = (rawInput || '').trim();
+    const srcMatch = trimmed.match(/src=["'](https:\/\/[^"']+)["']/i);
+    const candidate = srcMatch ? srcMatch[1] : trimmed;
+    if (/^https:\/\/[a-z0-9.-]+/i.test(candidate)) {
+      return candidate;
+    }
+    return null;
+  }
+
+  function renderLmsPlayer() {
+    const lecture = lmsLectures.find((l) => l.id === activeLectureId);
+    if (!lecture) {
+      if (lmsVideoFrame) {
+        lmsVideoFrame.src = '';
+        lmsVideoFrame.classList.add('hidden');
+      }
+      if (lmsPlayerEmpty) lmsPlayerEmpty.classList.remove('hidden');
+      return;
+    }
+    if (lmsPlayerEmpty) lmsPlayerEmpty.classList.add('hidden');
+    if (lmsVideoFrame) {
+      lmsVideoFrame.src = lecture.embed_url;
+      lmsVideoFrame.classList.remove('hidden');
+    }
+  }
+
+  function renderLmsLectures() {
+    if (!lmsLectureList) return;
+    const courseLectures = lmsLectures.filter((l) => l.course_id === activeCourseId);
+    lmsLectureList.innerHTML = '';
+
+    if (courseLectures.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'lms-empty-text';
+      empty.textContent = t('lms_no_lectures');
+      lmsLectureList.appendChild(empty);
+      renderLmsPlayer();
+      return;
+    }
+
+    const canManage = isLmsManager();
+    courseLectures.forEach((lecture) => {
+      const item = document.createElement('div');
+      item.className = `lms-lecture-item${lecture.id === activeLectureId ? ' active' : ''}`;
+
+      const left = document.createElement('div');
+      left.className = 'lms-lecture-left';
+      left.innerHTML = '<i class="fa-solid fa-circle-play"></i>';
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = lecture.title;
+      left.appendChild(titleSpan);
+      item.appendChild(left);
+
+      if (canManage) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'lms-delete-btn';
+        delBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+        delBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await deleteLmsLecture(lecture.id);
+        });
+        item.appendChild(delBtn);
+      }
+
+      item.addEventListener('click', () => {
+        activeLectureId = lecture.id;
+        renderLmsLectures();
+        renderLmsPlayer();
+      });
+
+      lmsLectureList.appendChild(item);
+    });
+
+    renderLmsPlayer();
+  }
+
+  function renderLmsCourses() {
+    if (!lmsCourseList) return;
+    lmsCourseList.innerHTML = '';
+
+    if (lmsCourses.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'lms-empty-text';
+      empty.textContent = t('lms_no_courses');
+      lmsCourseList.appendChild(empty);
+      if (lmsActiveCourseTitle) lmsActiveCourseTitle.textContent = '-';
+      if (lmsActiveCourseDesc) lmsActiveCourseDesc.textContent = '';
+      renderLmsLectures();
+      return;
+    }
+
+    if (!activeCourseId || !lmsCourses.some((c) => c.id === activeCourseId)) {
+      activeCourseId = lmsCourses[0].id;
+    }
+
+    const activeCourse = lmsCourses.find((c) => c.id === activeCourseId);
+    if (lmsActiveCourseTitle) lmsActiveCourseTitle.textContent = activeCourse ? activeCourse.title : '-';
+    if (lmsActiveCourseDesc) lmsActiveCourseDesc.textContent = activeCourse ? activeCourse.description || '' : '';
+
+    const canManage = isLmsManager();
+    lmsCourses.forEach((course) => {
+      const item = document.createElement('div');
+      item.className = `lms-course-item${course.id === activeCourseId ? ' active' : ''}`;
+
+      const left = document.createElement('div');
+      left.className = 'lms-course-item-title';
+      left.innerHTML = '<i class="fa-solid fa-folder"></i>';
+      const span = document.createElement('span');
+      span.textContent = course.title;
+      left.appendChild(span);
+      item.appendChild(left);
+
+      if (canManage) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'lms-delete-btn';
+        delBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+        delBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await deleteLmsCourse(course.id);
+        });
+        item.appendChild(delBtn);
+      }
+
+      item.addEventListener('click', () => {
+        activeCourseId = course.id;
+        activeLectureId = null;
+        renderLmsCourses();
+        renderLmsLectures();
+      });
+
+      lmsCourseList.appendChild(item);
+    });
+
+    renderLmsLectures();
+  }
+
+  async function loadLmsData() {
+    if (!supabaseClient) return;
+    showLmsMessage('');
+
+    try {
+      const [coursesRes, lecturesRes] = await Promise.all([
+        supabaseClient.from('courses').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
+        supabaseClient.from('lectures').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })
+      ]);
+
+      if (coursesRes.error || lecturesRes.error) {
+        showLmsMessage(t('lms_err_setup_required'), 'error');
+        lmsCourses = [];
+        lmsLectures = [];
+      } else {
+        lmsCourses = coursesRes.data || [];
+        lmsLectures = lecturesRes.data || [];
+      }
+    } catch (_) {
+      showLmsMessage(t('lms_err_setup_required'), 'error');
+    }
+
+    renderLmsCourses();
+  }
+
+  async function deleteLmsCourse(courseId) {
+    if (!supabaseClient || !isLmsManager()) return;
+    const { error } = await supabaseClient.from('courses').delete().eq('id', courseId);
+    if (error) {
+      showLmsMessage(error.message, 'error');
+      return;
+    }
+    if (activeCourseId === courseId) {
+      activeCourseId = null;
+      activeLectureId = null;
+    }
+    await loadLmsData();
+  }
+
+  async function deleteLmsLecture(lectureId) {
+    if (!supabaseClient || !isLmsManager()) return;
+    const { error } = await supabaseClient.from('lectures').delete().eq('id', lectureId);
+    if (error) {
+      showLmsMessage(error.message, 'error');
+      return;
+    }
+    if (activeLectureId === lectureId) activeLectureId = null;
+    await loadLmsData();
+  }
+
+  function openLmsModal() {
+    if (!lmsModal) return;
+    if (lmsRoleBadge) {
+      lmsRoleBadge.textContent = getRoleLabel(currentRole);
+      applyRoleBadgeClass(lmsRoleBadge, currentRole);
+    }
+    lmsModal.classList.add('active');
+    syncBodyScrollLock();
+    loadLmsData();
+  }
+
+  function closeLmsModal() {
+    if (!lmsModal) return;
+    lmsModal.classList.remove('active');
+    if (lmsVideoFrame) {
+      lmsVideoFrame.src = '';
+      lmsVideoFrame.classList.add('hidden');
+    }
+    if (lmsPlayerEmpty) lmsPlayerEmpty.classList.remove('hidden');
     syncBodyScrollLock();
   }
 
@@ -459,6 +720,7 @@ document.addEventListener('DOMContentLoaded', () => {
       currentApprovalStatus = 'pending';
       currentDisplayName = '';
       closePortalModal();
+      closeLmsModal();
     }
     renderAuthUI();
   }
@@ -546,9 +808,89 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  if (closeLmsModalBtn) closeLmsModalBtn.addEventListener('click', closeLmsModal);
+  if (lmsModal) {
+    lmsModal.addEventListener('click', (e) => {
+      if (e.target === lmsModal) closeLmsModal();
+    });
+  }
+
+  if (toggleAddCourseBtn && lmsAddCourseForm) {
+    toggleAddCourseBtn.addEventListener('click', () => {
+      lmsAddCourseForm.classList.toggle('hidden');
+    });
+  }
+
+  if (toggleAddLectureBtn && lmsAddLectureForm) {
+    toggleAddLectureBtn.addEventListener('click', () => {
+      lmsAddLectureForm.classList.toggle('hidden');
+    });
+  }
+
+  if (lmsAddCourseForm) {
+    lmsAddCourseForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient || !isLmsManager()) return;
+      const title = document.getElementById('lmsCourseTitleInput').value.trim();
+      const description = document.getElementById('lmsCourseDescInput').value.trim();
+      if (!title) return;
+
+      const { data, error } = await supabaseClient
+        .from('courses')
+        .insert([{ title, description, sort_order: lmsCourses.length + 1 }])
+        .select()
+        .single();
+
+      if (error) {
+        showLmsMessage(error.message, 'error');
+        return;
+      }
+
+      lmsAddCourseForm.reset();
+      lmsAddCourseForm.classList.add('hidden');
+      activeCourseId = data.id;
+      activeLectureId = null;
+      await loadLmsData();
+    });
+  }
+
+  if (lmsAddLectureForm) {
+    lmsAddLectureForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient || !isLmsManager() || !activeCourseId) return;
+      const title = document.getElementById('lmsLectureTitleInput').value.trim();
+      const rawUrl = document.getElementById('lmsLectureUrlInput').value;
+      const embedUrl = extractEmbedUrl(rawUrl);
+
+      if (!embedUrl) {
+        showLmsMessage(t('lms_err_invalid_url'), 'error');
+        return;
+      }
+
+      const courseLectures = lmsLectures.filter((l) => l.course_id === activeCourseId);
+      const { data, error } = await supabaseClient
+        .from('lectures')
+        .insert([{ course_id: activeCourseId, title, embed_url: embedUrl, sort_order: courseLectures.length + 1 }])
+        .select()
+        .single();
+
+      if (error) {
+        showLmsMessage(error.message, 'error');
+        return;
+      }
+
+      lmsAddLectureForm.reset();
+      lmsAddLectureForm.classList.add('hidden');
+      activeLectureId = data.id;
+      await loadLmsData();
+    });
+  }
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (portalModal && portalModal.classList.contains('active')) {
+      if (lmsModal && lmsModal.classList.contains('active')) {
+        closeLmsModal();
+      } else if (portalModal && portalModal.classList.contains('active')) {
         closePortalModal();
       } else if (loginModal && loginModal.classList.contains('active')) {
         closeAuthModal();

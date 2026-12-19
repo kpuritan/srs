@@ -1590,3 +1590,236 @@ img {
   line-height: 1.65;
   margin-bottom: 1.5rem;
 }
+
+/* ==========================================================================
+   LMS Classroom Modal (Course Folders + Bunny Video Player)
+   ========================================================================== */
+.modal-card-wide {
+  max-width: 980px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.lms-modal-body {
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+.lms-header-role {
+  margin-left: auto;
+  margin-right: 2rem;
+}
+
+.lms-layout {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.lms-sidebar {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+
+.lms-sidebar-header,
+.lms-playlist-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.lms-sidebar-header h4,
+.lms-playlist-header h4 {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--primary-navy);
+}
+
+.lms-mini-btn {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+.lms-inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem;
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.85rem;
+}
+
+.lms-inline-form .form-input {
+  padding: 0.55rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.lms-course-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.lms-course-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: left;
+}
+
+.lms-course-item:hover {
+  border-color: var(--accent-gold);
+}
+
+.lms-course-item.active {
+  background: var(--primary-navy);
+  color: #FFFFFF;
+  border-color: var(--primary-navy);
+}
+
+.lms-course-item-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.lms-course-item-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lms-course-banner {
+  margin-bottom: 0.85rem;
+}
+
+.lms-course-banner h4 {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  color: var(--primary-navy);
+}
+
+.lms-course-banner p {
+  font-size: 0.85rem;
+  color: var(--slate-text);
+}
+
+.lms-player-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #09172A;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: 1.15rem;
+  border: 1px solid var(--border-color);
+}
+
+.lms-player-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.lms-player-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  color: #CBD5E1;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.lms-player-empty i {
+  font-size: 2.5rem;
+  color: var(--gold-light);
+}
+
+.lms-lecture-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.lms-lecture-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.lms-lecture-item:hover {
+  border-color: var(--accent-gold);
+}
+
+.lms-lecture-item.active {
+  background: rgba(197, 160, 89, 0.16);
+  border-color: var(--accent-gold);
+}
+
+.lms-lecture-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--primary-navy);
+  min-width: 0;
+}
+
+.lms-lecture-left i {
+  color: var(--gold-dark);
+}
+
+.lms-delete-btn {
+  background: none;
+  border: none;
+  color: #94A3B8;
+  cursor: pointer;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.82rem;
+}
+
+.lms-delete-btn:hover {
+  color: #DC2626;
+}
+
+.lms-empty-text {
+  font-size: 0.85rem;
+  color: var(--slate-light);
+  padding: 0.75rem 0;
+}
+
+@media (max-width: 820px) {
+  .lms-layout {
+    grid-template-columns: 1fr;
+  }
+}

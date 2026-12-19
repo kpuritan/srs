@@ -802,6 +802,89 @@
     </div>
   </div>
 
+  <!-- =========================================================================
+       12. LMS Online Classroom Modal (Course Folders + Bunny Video Player)
+       ========================================================================= -->
+  <div class="modal-overlay" id="lmsClassroomModal" role="dialog" aria-modal="true" aria-labelledby="lmsModalTitle">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <button class="modal-close-btn" id="closeLmsModalBtn" type="button" aria-label="Close Modal">&times;</button>
+        <div class="portal-modal-title-row">
+          <span class="portal-modal-icon"><i class="fa-solid fa-chalkboard-user"></i></span>
+          <div>
+            <h3 class="modal-title" id="lmsModalTitle" data-i18n="quick_lms">LMS 온라인 강의실</h3>
+            <p class="modal-sub" data-i18n="quick_lms_desc">실시간 화상강의 및 녹화수업 수강</p>
+          </div>
+          <span class="role-badge role-student lms-header-role" id="lmsRoleBadge"></span>
+        </div>
+      </div>
+
+      <div class="modal-body lms-modal-body">
+        <div class="auth-alert hidden" id="lmsMessage" role="alert"></div>
+
+        <div class="lms-layout">
+          <!-- Left: Course Folders -->
+          <aside class="lms-sidebar">
+            <div class="lms-sidebar-header">
+              <h4 data-i18n="lms_folders_title">과목 폴더</h4>
+              <button type="button" class="btn btn-primary lms-mini-btn hidden" id="toggleAddCourseBtn" data-min-role="faculty">
+                <i class="fa-solid fa-folder-plus"></i>
+                <span data-i18n="lms_add_folder_btn">새 폴더</span>
+              </button>
+            </div>
+
+            <form id="lmsAddCourseForm" class="lms-inline-form hidden" data-min-role="faculty">
+              <input type="text" id="lmsCourseTitleInput" class="form-input" placeholder="과목명 (예: 조직신학)" data-i18n-placeholder="lms_folder_name_ph" required>
+              <input type="text" id="lmsCourseDescInput" class="form-input" placeholder="간단 설명 (선택)" data-i18n-placeholder="lms_folder_desc_ph">
+              <button type="submit" class="btn btn-primary lms-mini-btn" style="width: 100%;" data-i18n="lms_create_folder_submit">폴더 만들기</button>
+            </form>
+
+            <div class="lms-course-list" id="lmsCourseList"></div>
+          </aside>
+
+          <!-- Right: Video Player + Lecture Playlist -->
+          <main class="lms-main">
+            <div class="lms-course-banner">
+              <h4 id="lmsActiveCourseTitle">-</h4>
+              <p id="lmsActiveCourseDesc"></p>
+            </div>
+
+            <div class="lms-player-wrap" id="lmsPlayerWrap">
+              <div class="lms-player-empty" id="lmsPlayerEmpty">
+                <i class="fa-solid fa-circle-play"></i>
+                <p data-i18n="lms_select_lecture">왼쪽 폴더와 아래 강의 목록에서 시청할 강의를 선택하세요.</p>
+              </div>
+              <iframe
+                id="lmsVideoFrame"
+                class="hidden"
+                loading="lazy"
+                allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+                allowfullscreen="true"
+                title="SRS Lecture Video Player">
+              </iframe>
+            </div>
+
+            <div class="lms-playlist-header">
+              <h4 data-i18n="lms_playlist_title">강의 재생목록</h4>
+              <button type="button" class="btn btn-outline lms-mini-btn hidden" id="toggleAddLectureBtn" data-min-role="faculty">
+                <i class="fa-solid fa-plus"></i>
+                <span data-i18n="lms_add_lecture_btn">강의 추가</span>
+              </button>
+            </div>
+
+            <form id="lmsAddLectureForm" class="lms-inline-form hidden" data-min-role="faculty">
+              <input type="text" id="lmsLectureTitleInput" class="form-input" placeholder="강의 제목 (예: 1강. 성경의 영감)" data-i18n-placeholder="lms_lecture_title_ph" required>
+              <input type="text" id="lmsLectureUrlInput" class="form-input" placeholder="Bunny Embed 주소 또는 <iframe> 코드 붙여넣기" data-i18n-placeholder="lms_lecture_url_ph" required>
+              <button type="submit" class="btn btn-primary lms-mini-btn" style="width: 100%;" data-i18n="lms_create_lecture_submit">강의 등록하기</button>
+            </form>
+
+            <div class="lms-lecture-list" id="lmsLectureList"></div>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js"></script>

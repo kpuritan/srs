@@ -199,7 +199,22 @@
     portal_modal_lms_desc: "로그인 권한이 확인되어 LMS 온라인 강의실 접근이 허용되었습니다. 실시간 화상 강의, 녹화 수업 및 과제 제출 기능은 본 포털을 통해 연결됩니다.",
     portal_modal_records_desc: "로그인 권한이 확인되어 학사정보 시스템 접근이 허용되었습니다. 수강 신청, 성적 조회, 등록 및 학적 관리를 이용하실 수 있습니다.",
     portal_modal_library_desc: "로그인 권한이 확인되어 디지털 전자도서관 접근이 허용되었습니다. 개혁주의 신학 저널과 청교도 원전 자료를 열람하실 수 있습니다.",
-    portal_modal_admin_desc: "교수진 및 관리자 권한이 확인되었습니다. 강의 개설, 수강생 관리, 학사 공지 및 권한 설정 메뉴에 접근하실 수 있습니다."
+    portal_modal_admin_desc: "교수진 및 관리자 권한이 확인되었습니다. 강의 개설, 수강생 관리, 학사 공지 및 권한 설정 메뉴에 접근하실 수 있습니다.",
+    lms_folders_title: "과목 폴더",
+    lms_add_folder_btn: "새 폴더",
+    lms_folder_name_ph: "과목명 (예: 조직신학)",
+    lms_folder_desc_ph: "간단 설명 (선택)",
+    lms_create_folder_submit: "폴더 만들기",
+    lms_select_lecture: "왼쪽 폴더와 아래 강의 목록에서 시청할 강의를 선택하세요.",
+    lms_playlist_title: "강의 재생목록",
+    lms_add_lecture_btn: "강의 추가",
+    lms_lecture_title_ph: "강의 제목 (예: 1강. 성경의 영감)",
+    lms_lecture_url_ph: "Bunny Embed 주소 또는 <iframe> 코드 붙여넣기",
+    lms_create_lecture_submit: "강의 등록하기",
+    lms_no_courses: "등록된 과목 폴더가 없습니다.",
+    lms_no_lectures: "이 과목에 등록된 강의가 아직 없습니다.",
+    lms_err_invalid_url: "올바른 Bunny Embed 주소(https://...) 또는 <iframe> 코드를 입력해 주세요.",
+    lms_err_setup_required: "Supabase SQL Editor에서 supabase_lms_setup.sql을 먼저 실행해 주세요."
   },
 
   en: {
@@ -402,7 +417,22 @@
     portal_modal_lms_desc: "Your access to the LMS Online Classroom is verified. Live lectures, recorded classes, and assignment submissions connect through this portal.",
     portal_modal_records_desc: "Your access to the Student Information System is verified. You can view course registration, grades, tuition, and academic records.",
     portal_modal_library_desc: "Your access to the Digital Theological Library is verified. Browse Reformed theology journals and Puritan classic resources.",
-    portal_modal_admin_desc: "Faculty/Admin permissions verified. You have access to course management, student rosters, academic notices, and role settings."
+    portal_modal_admin_desc: "Faculty/Admin permissions verified. You have access to course management, student rosters, academic notices, and role settings.",
+    lms_folders_title: "Course Folders",
+    lms_add_folder_btn: "New Folder",
+    lms_folder_name_ph: "Course title (e.g. Systematic Theology)",
+    lms_folder_desc_ph: "Short description (optional)",
+    lms_create_folder_submit: "Create Folder",
+    lms_select_lecture: "Select a course folder and lecture below to start watching.",
+    lms_playlist_title: "Lecture Playlist",
+    lms_add_lecture_btn: "Add Lecture",
+    lms_lecture_title_ph: "Lecture title (e.g. Lesson 1)",
+    lms_lecture_url_ph: "Paste Bunny Embed URL or <iframe> code",
+    lms_create_lecture_submit: "Save Lecture",
+    lms_no_courses: "No course folders yet.",
+    lms_no_lectures: "No lectures added to this course yet.",
+    lms_err_invalid_url: "Please enter a valid Bunny Embed URL (https://...) or <iframe> code.",
+    lms_err_setup_required: "Please run supabase_lms_setup.sql in Supabase SQL Editor first."
   },
 
   ja: {
@@ -605,7 +635,22 @@
     portal_modal_lms_desc: "ログイン権限が確認され、LMSオンライン講義室へのアクセスが許可されました。リアルタイム講義や録画授業はこちらから利用できます。",
     portal_modal_records_desc: "ログイン権限が確認され、学事情報システムへのアクセスが許可されました。履修登録、成績照会、学費管理をご利用いただけます。",
     portal_modal_library_desc: "ログイン権限が確認され、デジタル電子図書館へのアクセスが許可されました。改革派神学ジャーナルやピューリタン原典を閲覧できます。",
-    portal_modal_admin_desc: "教授陣・管理者権限が確認されました。講義管理、学生名簿、学事お知らせなどの管理機能にアクセスできます。"
+    portal_modal_admin_desc: "教授陣・管理者権限が確認されました。講義管理、学生名簿、学事お知らせなどの管理機能にアクセスできます。",
+    lms_folders_title: "科目フォルダ",
+    lms_add_folder_btn: "新規フォルダ",
+    lms_folder_name_ph: "科目名 (例: 組織神学)",
+    lms_folder_desc_ph: "簡単な説明 (任意)",
+    lms_create_folder_submit: "フォルダ作成",
+    lms_select_lecture: "左側のフォルダと下の講義リストから視聴する講義を選択してください。",
+    lms_playlist_title: "講義プレイリスト",
+    lms_add_lecture_btn: "講義追加",
+    lms_lecture_title_ph: "講義タイトル (例: 第1講)",
+    lms_lecture_url_ph: "Bunny Embed URL または <iframe> コード",
+    lms_create_lecture_submit: "講義を登録",
+    lms_no_courses: "登録された科目フォルダがありません。",
+    lms_no_lectures: "この科目に登録された講義はまだありません。",
+    lms_err_invalid_url: "有効な Bunny Embed URL (https://...) または <iframe> コードを入力してください。",
+    lms_err_setup_required: "Supabase SQL Editor で supabase_lms_setup.sql を先に実行してください。"
   },
 
   es: {
@@ -808,7 +853,22 @@
     portal_modal_lms_desc: "Su acceso al Aula Virtual LMS ha sido verificado. Las clases en vivo, grabaciones y tareas se gestionan desde este portal.",
     portal_modal_records_desc: "Su acceso al Sistema Académico ha sido verificado. Puede consultar inscripciones, calificaciones y registros.",
     portal_modal_library_desc: "Su acceso a la Biblioteca Digital Teológica ha sido verificado. Explore revistas reformadas y clásicos puritanos.",
-    portal_modal_admin_desc: "Permisos de Facultad/Administrador verificados. Tiene acceso a la gestión de cursos, alumnos y avisos académicos."
+    portal_modal_admin_desc: "Permisos de Facultad/Administrador verificados. Tiene acceso a la gestión de cursos, alumnos y avisos académicos.",
+    lms_folders_title: "Carpetas de Cursos",
+    lms_add_folder_btn: "Nueva Carpeta",
+    lms_folder_name_ph: "Nombre del curso (ej. Teología Sistemática)",
+    lms_folder_desc_ph: "Descripción breve (opcional)",
+    lms_create_folder_submit: "Crear Carpeta",
+    lms_select_lecture: "Seleccione una carpeta y una clase abajo para comenzar a ver.",
+    lms_playlist_title: "Lista de Clases",
+    lms_add_lecture_btn: "Agregar Clase",
+    lms_lecture_title_ph: "Título de la clase (ej. Lección 1)",
+    lms_lecture_url_ph: "Pegue la URL Embed de Bunny o código <iframe>",
+    lms_create_lecture_submit: "Guardar Clase",
+    lms_no_courses: "Aún no hay carpetas de cursos.",
+    lms_no_lectures: "Aún no hay clases en este curso.",
+    lms_err_invalid_url: "Ingrese una URL Embed válida (https://...) o código <iframe>.",
+    lms_err_setup_required: "Ejecute primero supabase_lms_setup.sql en Supabase SQL Editor."
   }
 };
 
