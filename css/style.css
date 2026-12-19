@@ -3165,6 +3165,22 @@ img {
   font-size: 0.88rem;
 }
 
+.btn-enroll-red {
+  background: #DC2626;
+  color: #FFFFFF;
+  border: 1.5px solid #DC2626;
+  font-weight: 700;
+  box-shadow: 0 5px 14px rgba(220, 38, 38, 0.28);
+  white-space: nowrap;
+}
+
+.btn-enroll-red:hover {
+  background: #B91C1C;
+  border-color: #B91C1C;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
 /* Responsive Data Tables */
 .acad-table-wrap {
   width: 100%;
