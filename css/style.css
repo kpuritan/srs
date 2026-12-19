@@ -2492,11 +2492,21 @@ img {
   line-height: 1;
 }
 
+#adminPortalModal {
+  padding: 0.75rem;
+}
+
 .admin-modal-card {
-  max-width: 1100px;
-  max-height: 92vh;
+  width: 96vw;
+  max-width: 1380px;
+  height: 92vh;
+  max-height: 94vh;
   display: flex;
   flex-direction: column;
+}
+
+.admin-modal-body {
+  flex: 1;
 }
 
 .admin-modal-header {
