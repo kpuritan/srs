@@ -441,7 +441,23 @@
     lib_read_btn: "열기",
     lib_empty: "등록된 도서가 아직 없습니다.",
     lib_saved_ok: "도서가 전자도서관에 등록되었습니다.",
-    lib_setup_err: "Supabase SQL Editor에서 supabase_library_setup.sql을 먼저 실행해 주세요."
+    lib_setup_err: "Supabase SQL Editor에서 supabase_library_setup.sql을 먼저 실행해 주세요.",
+    live_open_btn: "실시간 화상강의실",
+    live_modal_title: "실시간 화상강의실 · 전자칠판",
+    live_modal_sub: "음성 · 영상 · 화면공유 · 실시간 판서 수업",
+    live_view_split: "화상 + 칠판",
+    live_view_video: "화상 크게",
+    live_view_board: "칠판 크게",
+    live_set_url_btn: "화상방 주소 설정",
+    live_url_ph: "Daily.co 화상방 주소 (예: https://srs.daily.co/room1)",
+    live_no_url_title: "화상강의실 주소가 아직 연결되지 않았습니다",
+    live_no_url_desc: "교수·관리자가 상단 [화상방 주소 설정]에서 Daily.co 방 주소를 입력하면 바로 입장됩니다. 오른쪽 실시간 전자칠판은 지금도 바로 사용하실 수 있습니다!",
+    live_board_eraser: "지우개",
+    live_board_clear: "전체 지우기",
+    live_board_save: "판서 저장",
+    live_sync_ready: "실시간 동기화",
+    live_url_saved: "화상강의실 주소가 저장되었습니다.",
+    live_url_invalid: "올바른 화상방 주소(https://...)를 입력해 주세요."
   },
 
   en: {
@@ -886,7 +902,23 @@
     lib_read_btn: "Read",
     lib_empty: "No books in the library yet.",
     lib_saved_ok: "Book added to the Digital Library.",
-    lib_setup_err: "Please run supabase_library_setup.sql in Supabase SQL Editor first."
+    lib_setup_err: "Please run supabase_library_setup.sql in Supabase SQL Editor first.",
+    live_open_btn: "Live Classroom",
+    live_modal_title: "Live Video Classroom & Whiteboard",
+    live_modal_sub: "Audio · Video · Screen Share · Realtime Whiteboard",
+    live_view_split: "Video + Board",
+    live_view_video: "Full Video",
+    live_view_board: "Full Board",
+    live_set_url_btn: "Set Room URL",
+    live_url_ph: "Daily.co room URL (e.g. https://srs.daily.co/room1)",
+    live_no_url_title: "No Live Room URL Configured Yet",
+    live_no_url_desc: "Faculty or Admin can click [Set Room URL] above to paste a Daily.co room URL. The realtime whiteboard on the right is ready to use now!",
+    live_board_eraser: "Eraser",
+    live_board_clear: "Clear All",
+    live_board_save: "Save Board",
+    live_sync_ready: "Realtime Sync",
+    live_url_saved: "Live room URL saved.",
+    live_url_invalid: "Please enter a valid HTTPS room URL (https://...)."
   },
 
   ja: {
@@ -1331,7 +1363,23 @@
     lib_read_btn: "読む",
     lib_empty: "登録された書籍がまだありません。",
     lib_saved_ok: "電子図書館に書籍を登録しました。",
-    lib_setup_err: "Supabase SQL Editor で supabase_library_setup.sql を先に実行してください。"
+    lib_setup_err: "Supabase SQL Editor で supabase_library_setup.sql を先に実行してください。",
+    live_open_btn: "ライブ講義室",
+    live_modal_title: "リアルタイム映像講義室・電子黒板",
+    live_modal_sub: "音声・映像・画面共有・リアルタイム板書授業",
+    live_view_split: "映像＋黒板",
+    live_view_video: "映像のみ",
+    live_view_board: "黒板のみ",
+    live_set_url_btn: "ルームURL設定",
+    live_url_ph: "Daily.co ルームURL (例: https://srs.daily.co/room1)",
+    live_no_url_title: "ライブ講義室URLがまだ設定されていません",
+    live_no_url_desc: "教授・管理者が上部の [ルームURL設定] から Daily.co URLを登録すると入室できます。右側のリアルタイム電子黒板は今すぐ利用できます！",
+    live_board_eraser: "消しゴム",
+    live_board_clear: "全消去",
+    live_board_save: "板書保存",
+    live_sync_ready: "リアルタイム同期",
+    live_url_saved: "ライブ講義室URLを保存しました。",
+    live_url_invalid: "有効なURL (https://...) を入力してください。"
   },
 
   es: {
@@ -1776,7 +1824,23 @@
     lib_read_btn: "Leer",
     lib_empty: "Aún no hay libros en la biblioteca.",
     lib_saved_ok: "Libro agregado a la Biblioteca Digital.",
-    lib_setup_err: "Ejecute primero supabase_library_setup.sql en Supabase SQL Editor."
+    lib_setup_err: "Ejecute primero supabase_library_setup.sql en Supabase SQL Editor.",
+    live_open_btn: "Aula en Vivo",
+    live_modal_title: "Aula de Video en Vivo y Pizarra",
+    live_modal_sub: "Audio · Video · Pantalla Compartida · Pizarra en Tiempo Real",
+    live_view_split: "Video + Pizarra",
+    live_view_video: "Solo Video",
+    live_view_board: "Solo Pizarra",
+    live_set_url_btn: "Configurar URL",
+    live_url_ph: "URL de sala Daily.co (ej. https://srs.daily.co/room1)",
+    live_no_url_title: "Aún no se configuró la URL de la sala",
+    live_no_url_desc: "Facultad o Admin puede ingresar la URL de Daily.co arriba en [Configurar URL]. ¡La pizarra interactiva de la derecha ya está lista!",
+    live_board_eraser: "Borrador",
+    live_board_clear: "Borrar Todo",
+    live_board_save: "Guardar Pizarra",
+    live_sync_ready: "Sincronizado",
+    live_url_saved: "URL de la sala en vivo guardada.",
+    live_url_invalid: "Ingrese una URL válida (https://...)."
   }
 };
 

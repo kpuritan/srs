@@ -172,6 +172,34 @@ document.addEventListener('DOMContentLoaded', () => {
   let libBooks = [];
   let activeLibCategory = 'ALL';
 
+  // Elements: Live Video Classroom & Realtime Whiteboard Modal
+  const openLiveRoomBtn = document.getElementById('openLiveRoomBtn');
+  const liveModal = document.getElementById('liveClassroomModal');
+  const closeLiveModalBtn = document.getElementById('closeLiveModalBtn');
+  const liveModalTitle = document.getElementById('liveModalTitle');
+  const liveMessage = document.getElementById('liveMessage');
+  const liveLayoutBtns = document.querySelectorAll('#liveLayoutPills [data-live-view]');
+  const toggleLiveUrlBtn = document.getElementById('toggleLiveUrlBtn');
+  const liveRoomUrlForm = document.getElementById('liveRoomUrlForm');
+  const liveRoomUrlInput = document.getElementById('liveRoomUrlInput');
+  const liveSplitLayout = document.getElementById('liveSplitLayout');
+  const liveRoomEmpty = document.getElementById('liveRoomEmpty');
+  const liveVideoFrame = document.getElementById('liveVideoFrame');
+  const liveColorDots = document.querySelectorAll('#liveColorGroup [data-color]');
+  const livePenSize = document.getElementById('livePenSize');
+  const liveEraserBtn = document.getElementById('liveEraserBtn');
+  const liveClearBoardBtn = document.getElementById('liveClearBoardBtn');
+  const liveSaveBoardBtn = document.getElementById('liveSaveBoardBtn');
+  const liveCanvasWrap = document.getElementById('liveCanvasWrap');
+  const liveCanvas = document.getElementById('liveWhiteboardCanvas');
+
+  let liveBoardChannel = null;
+  let livePenColor = '#0F172A';
+  let liveIsEraser = false;
+  let liveIsDrawing = false;
+  let liveLastPoint = null;
+  let liveActiveCourseId = null;
+
   const VALID_SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   const savedSpeedRaw = Number(localStorage.getItem('srs_playback_rate'));
   let currentPlaybackRate = VALID_SPEEDS.includes(savedSpeedRaw) ? savedSpeedRaw : 1;
@@ -565,6 +593,7 @@ document.addEventListener('DOMContentLoaded', () => {
       (acadModal && acadModal.classList.contains('active')) ||
       (adminModal && adminModal.classList.contains('active')) ||
       (libModal && libModal.classList.contains('active')) ||
+      (liveModal && liveModal.classList.contains('active')) ||
       (quizModal && quizModal.classList.contains('active')) ||
       (pdfModal && pdfModal.classList.contains('active')) ||
       (infoModal && infoModal.classList.contains('active'));
@@ -1475,6 +1504,185 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!libModal) return;
     libModal.classList.remove('active');
     if (libUploadForm) libUploadForm.classList.add('hidden');
+    syncBodyScrollLock();
+  }
+
+  // =========================================================================
+  // Live Video Classroom (Daily.co) + Supabase Realtime Interactive Whiteboard
+  // =========================================================================
+  function showLiveMessage(message, type = 'info') {
+    if (!liveMessage) return;
+    if (!message) {
+      liveMessage.classList.add('hidden');
+      liveMessage.textContent = '';
+      liveMessage.classList.remove('success', 'error', 'info');
+      return;
+    }
+    liveMessage.textContent = message;
+    liveMessage.classList.remove('hidden', 'success', 'error', 'info');
+    liveMessage.classList.add(type);
+  }
+
+  function resizeLiveCanvas(preserveDrawing = true) {
+    if (!liveCanvas || !liveCanvasWrap) return;
+    const rect = liveCanvasWrap.getBoundingClientRect();
+    const newW = Math.max(1, Math.floor(rect.width));
+    const newH = Math.max(1, Math.floor(rect.height));
+    if (liveCanvas.width === newW && liveCanvas.height === newH) return;
+
+    let snapshot = null;
+    if (preserveDrawing && liveCanvas.width > 0 && liveCanvas.height > 0) {
+      snapshot = document.createElement('canvas');
+      snapshot.width = liveCanvas.width;
+      snapshot.height = liveCanvas.height;
+      const sCtx = snapshot.getContext('2d');
+      if (sCtx) sCtx.drawImage(liveCanvas, 0, 0);
+    }
+
+    liveCanvas.width = newW;
+    liveCanvas.height = newH;
+
+    if (snapshot) {
+      const ctx = liveCanvas.getContext('2d');
+      if (ctx) ctx.drawImage(snapshot, 0, 0, newW, newH);
+    }
+  }
+
+  function drawNormalizedStroke(seg) {
+    if (!liveCanvas || !seg) return;
+    const ctx = liveCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = liveCanvas.width || 1;
+    const h = liveCanvas.height || 1;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(seg.x0 * w, seg.y0 * h);
+    ctx.lineTo(seg.x1 * w, seg.y1 * h);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(1, Number(seg.size) || 4);
+    ctx.strokeStyle = seg.erase ? '#FFFFFF' : (seg.color || '#0F172A');
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function clearLocalWhiteboard() {
+    if (!liveCanvas) return;
+    const ctx = liveCanvas.getContext('2d');
+    if (ctx) ctx.clearRect(0, 0, liveCanvas.width, liveCanvas.height);
+  }
+
+  function getNormalizedCanvasPoint(evt) {
+    const rect = liveCanvas.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (evt.clientX - rect.left) / (rect.width || 1)));
+    const y = Math.min(1, Math.max(0, (evt.clientY - rect.top) / (rect.height || 1)));
+    return { x, y };
+  }
+
+  function subscribeLiveBoardChannel(courseId) {
+    if (!supabaseClient) return;
+    if (liveBoardChannel) {
+      try {
+        supabaseClient.removeChannel(liveBoardChannel);
+      } catch (_) {}
+      liveBoardChannel = null;
+    }
+
+    const roomKey = `srs-live-board-${courseId || 'general'}`;
+    liveBoardChannel = supabaseClient
+      .channel(roomKey, { config: { broadcast: { self: false } } })
+      .on('broadcast', { event: 'stroke' }, ({ payload }) => {
+        drawNormalizedStroke(payload);
+      })
+      .on('broadcast', { event: 'clear' }, () => {
+        clearLocalWhiteboard();
+      })
+      .subscribe();
+  }
+
+  function buildDailyEmbedUrl(rawUrl) {
+    const safe = sanitizeHttpUrl(rawUrl);
+    if (!safe) return '';
+    try {
+      const u = new URL(safe);
+      if (u.hostname.includes('daily.co') && !u.searchParams.has('userName')) {
+        const displayName = currentDisplayName || (currentSession && currentSession.user ? currentSession.user.email : 'SRS Student');
+        u.searchParams.set('userName', displayName);
+      }
+      return u.toString();
+    } catch (_) {
+      return safe;
+    }
+  }
+
+  function renderLiveVideoPane(course) {
+    const rawUrl = course && course.live_room_url ? String(course.live_room_url).trim() : '';
+    const embedUrl = buildDailyEmbedUrl(rawUrl);
+    if (liveRoomUrlInput) liveRoomUrlInput.value = rawUrl;
+
+    if (embedUrl) {
+      if (liveRoomEmpty) liveRoomEmpty.classList.add('hidden');
+      if (liveVideoFrame) {
+        if (liveVideoFrame.getAttribute('src') !== embedUrl) {
+          liveVideoFrame.src = embedUrl;
+        }
+        liveVideoFrame.classList.remove('hidden');
+      }
+    } else {
+      if (liveVideoFrame) {
+        liveVideoFrame.src = '';
+        liveVideoFrame.classList.add('hidden');
+      }
+      if (liveRoomEmpty) liveRoomEmpty.classList.remove('hidden');
+    }
+  }
+
+  async function recordLiveAttendance(courseId) {
+    if (!supabaseClient || !currentSession || !currentSession.user || !courseId) return;
+    try {
+      await supabaseClient.from('live_attendance').insert([{
+        user_id: currentSession.user.id,
+        course_id: courseId
+      }]);
+    } catch (_) {}
+  }
+
+  function openLiveClassroom() {
+    if (!liveModal) return;
+    const course = lmsCourses.find((c) => c.id === activeCourseId) || null;
+    liveActiveCourseId = course ? course.id : 'general';
+    showLiveMessage('');
+    if (liveModalTitle) {
+      liveModalTitle.textContent = course
+        ? `${course.title} · ${t('live_open_btn')}`
+        : t('live_modal_title');
+    }
+    if (liveRoomUrlForm) liveRoomUrlForm.classList.add('hidden');
+    renderLiveVideoPane(course);
+    liveModal.classList.add('active');
+    syncBodyScrollLock();
+
+    requestAnimationFrame(() => {
+      resizeLiveCanvas(false);
+    });
+    subscribeLiveBoardChannel(liveActiveCourseId);
+    if (course) recordLiveAttendance(course.id);
+  }
+
+  function closeLiveClassroom() {
+    if (!liveModal) return;
+    if (liveBoardChannel && supabaseClient) {
+      try {
+        supabaseClient.removeChannel(liveBoardChannel);
+      } catch (_) {}
+      liveBoardChannel = null;
+    }
+    if (liveVideoFrame) {
+      liveVideoFrame.src = '';
+      liveVideoFrame.classList.add('hidden');
+    }
+    liveModal.classList.remove('active');
     syncBodyScrollLock();
   }
 
@@ -4545,6 +4753,135 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if (closePdfModalBtn) closePdfModalBtn.addEventListener('click', closePdfModal);
   if (closeLibModalBtn) closeLibModalBtn.addEventListener('click', closeLibraryModal);
+  if (openLiveRoomBtn) openLiveRoomBtn.addEventListener('click', openLiveClassroom);
+  if (closeLiveModalBtn) closeLiveModalBtn.addEventListener('click', closeLiveClassroom);
+  liveLayoutBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const view = btn.getAttribute('data-live-view') || 'split';
+      liveLayoutBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      if (liveSplitLayout) {
+        liveSplitLayout.classList.remove('view-video', 'view-board');
+        if (view === 'video') liveSplitLayout.classList.add('view-video');
+        if (view === 'board') liveSplitLayout.classList.add('view-board');
+      }
+      requestAnimationFrame(() => resizeLiveCanvas(true));
+    });
+  });
+  if (toggleLiveUrlBtn && liveRoomUrlForm) {
+    toggleLiveUrlBtn.addEventListener('click', () => {
+      liveRoomUrlForm.classList.toggle('hidden');
+    });
+  }
+  if (liveRoomUrlForm) {
+    liveRoomUrlForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient || !isLmsManager()) return;
+      const rawUrl = (liveRoomUrlInput ? liveRoomUrlInput.value : '').trim();
+      const safeUrl = sanitizeHttpUrl(rawUrl);
+      if (!safeUrl) {
+        showLiveMessage(t('live_url_invalid'), 'error');
+        return;
+      }
+      const course = lmsCourses.find((c) => c.id === activeCourseId);
+      if (!course) {
+        showLiveMessage(t('acad_select_course_first'), 'error');
+        return;
+      }
+      const { error } = await supabaseClient
+        .from('courses')
+        .update({ live_room_url: safeUrl })
+        .eq('id', course.id);
+      if (error) {
+        showLiveMessage(error.message, 'error');
+        return;
+      }
+      course.live_room_url = safeUrl;
+      renderLiveVideoPane(course);
+      liveRoomUrlForm.classList.add('hidden');
+      showLiveMessage(t('live_url_saved'), 'success');
+    });
+  }
+  liveColorDots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      livePenColor = dot.getAttribute('data-color') || '#0F172A';
+      liveIsEraser = false;
+      if (liveEraserBtn) liveEraserBtn.classList.remove('active');
+      liveColorDots.forEach((d) => d.classList.toggle('active', d === dot));
+    });
+  });
+  if (liveEraserBtn) {
+    liveEraserBtn.addEventListener('click', () => {
+      liveIsEraser = !liveIsEraser;
+      liveEraserBtn.classList.toggle('active', liveIsEraser);
+    });
+  }
+  if (liveClearBoardBtn) {
+    liveClearBoardBtn.addEventListener('click', () => {
+      clearLocalWhiteboard();
+      if (liveBoardChannel) {
+        liveBoardChannel.send({ type: 'broadcast', event: 'clear', payload: {} });
+      }
+    });
+  }
+  if (liveSaveBoardBtn && liveCanvas) {
+    liveSaveBoardBtn.addEventListener('click', () => {
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = liveCanvas.width;
+      exportCanvas.height = liveCanvas.height;
+      const eCtx = exportCanvas.getContext('2d');
+      if (!eCtx) return;
+      eCtx.fillStyle = '#FFFFFF';
+      eCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+      eCtx.drawImage(liveCanvas, 0, 0);
+      const link = document.createElement('a');
+      link.download = `srs-whiteboard-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.png`;
+      link.href = exportCanvas.toDataURL('image/png');
+      link.click();
+    });
+  }
+  if (liveCanvas) {
+    const startDraw = (e) => {
+      e.preventDefault();
+      if (liveCanvas.setPointerCapture) {
+        try { liveCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      liveIsDrawing = true;
+      liveLastPoint = getNormalizedCanvasPoint(e);
+    };
+    const moveDraw = (e) => {
+      if (!liveIsDrawing || !liveLastPoint) return;
+      e.preventDefault();
+      const nextPt = getNormalizedCanvasPoint(e);
+      const size = Number(livePenSize ? livePenSize.value : 4) || 4;
+      const seg = {
+        x0: liveLastPoint.x,
+        y0: liveLastPoint.y,
+        x1: nextPt.x,
+        y1: nextPt.y,
+        color: livePenColor,
+        size: liveIsEraser ? Math.max(16, size * 3) : size,
+        erase: liveIsEraser
+      };
+      drawNormalizedStroke(seg);
+      if (liveBoardChannel) {
+        liveBoardChannel.send({ type: 'broadcast', event: 'stroke', payload: seg });
+      }
+      liveLastPoint = nextPt;
+    };
+    const endDraw = () => {
+      liveIsDrawing = false;
+      liveLastPoint = null;
+    };
+    liveCanvas.addEventListener('pointerdown', startDraw);
+    liveCanvas.addEventListener('pointermove', moveDraw);
+    liveCanvas.addEventListener('pointerup', endDraw);
+    liveCanvas.addEventListener('pointercancel', endDraw);
+  }
+  window.addEventListener('resize', () => {
+    if (liveModal && liveModal.classList.contains('active')) {
+      resizeLiveCanvas(true);
+    }
+  });
   libCategoryPills.forEach((btn) => {
     btn.addEventListener('click', () => {
       activeLibCategory = btn.getAttribute('data-lib-cat') || 'ALL';

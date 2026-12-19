@@ -915,6 +915,10 @@
             <p class="modal-sub" data-i18n="quick_lms_desc">실시간 화상강의 및 녹화수업 수강</p>
           </div>
           <span class="role-badge role-student lms-header-role" id="lmsRoleBadge"></span>
+          <button type="button" class="btn lms-mini-btn lms-live-open-btn" id="openLiveRoomBtn">
+            <i class="fa-solid fa-video"></i>
+            <span data-i18n="live_open_btn">실시간 화상강의실</span>
+          </button>
           <button type="button" class="btn btn-gold-outline lms-mini-btn lms-fullscreen-btn" id="toggleLmsFullscreenBtn">
             <i class="fa-solid fa-expand"></i>
             <span data-i18n="lms_fullscreen_btn">꽉찬 화면</span>
@@ -1852,6 +1856,107 @@
 
         <!-- Bookshelf Grid -->
         <div class="lib-books-grid" id="libBooksGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       19. Live Video Classroom & Interactive Realtime Whiteboard Modal
+       ========================================================================= -->
+  <div class="modal-overlay" id="liveClassroomModal" role="dialog" aria-modal="true" aria-labelledby="liveModalTitle">
+    <div class="modal-card modal-card-wide live-modal-card">
+      <div class="modal-header live-modal-header">
+        <button class="modal-close-btn" id="closeLiveModalBtn" type="button" aria-label="Close Modal">&times;</button>
+        <div class="portal-modal-title-row">
+          <span class="portal-modal-icon live-modal-icon"><i class="fa-solid fa-video"></i></span>
+          <div>
+            <h3 class="modal-title" id="liveModalTitle" data-i18n="live_modal_title">실시간 화상강의실 · 전자칠판</h3>
+            <p class="modal-sub" id="liveModalSub" data-i18n="live_modal_sub">음성 · 영상 · 화면공유 · 실시간 판서 수업</p>
+          </div>
+          <div class="live-header-controls">
+            <div class="live-layout-pills" id="liveLayoutPills">
+              <button type="button" class="live-layout-btn active" data-live-view="split" data-i18n="live_view_split">화상 + 칠판</button>
+              <button type="button" class="live-layout-btn" data-live-view="video" data-i18n="live_view_video">화상 크게</button>
+              <button type="button" class="live-layout-btn" data-live-view="board" data-i18n="live_view_board">칠판 크게</button>
+            </div>
+            <button type="button" class="btn btn-gold-outline lms-mini-btn hidden" id="toggleLiveUrlBtn" data-min-role="faculty">
+              <i class="fa-solid fa-link"></i>
+              <span data-i18n="live_set_url_btn">화상방 주소 설정</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-body live-modal-body">
+        <div class="auth-alert hidden" id="liveMessage" role="alert"></div>
+
+        <!-- Staff Daily.co Room URL Form -->
+        <form id="liveRoomUrlForm" class="live-url-form hidden">
+          <input type="url" id="liveRoomUrlInput" class="form-input" placeholder="Daily.co 화상방 주소 (예: https://srs.daily.co/room1)" data-i18n-placeholder="live_url_ph" required>
+          <button type="submit" class="btn btn-primary lms-mini-btn" data-i18n="acad_save_btn">저장</button>
+        </form>
+
+        <div class="live-split-layout" id="liveSplitLayout">
+          <!-- Left Pane: Daily.co Video & Screen Share -->
+          <section class="live-video-pane" id="liveVideoPane">
+            <div class="live-room-empty" id="liveRoomEmpty">
+              <i class="fa-solid fa-video-slash"></i>
+              <h4 data-i18n="live_no_url_title">화상강의실 주소가 아직 연결되지 않았습니다</h4>
+              <p data-i18n="live_no_url_desc">교수·관리자가 상단 [화상방 주소 설정]에서 Daily.co 방 주소를 입력하면 바로 입장됩니다. 오른쪽 실시간 전자칠판은 지금도 바로 사용하실 수 있습니다!</p>
+            </div>
+            <iframe
+              id="liveVideoFrame"
+              class="live-video-frame hidden"
+              allow="camera; microphone; display-capture; fullscreen; autoplay; clipboard-write"
+              allowfullscreen="true"
+              title="SRS Live Video Classroom">
+            </iframe>
+          </section>
+
+          <!-- Right Pane: Supabase Realtime Interactive Whiteboard -->
+          <section class="live-board-pane" id="liveBoardPane">
+            <div class="live-board-toolbar">
+              <div class="live-board-colors" id="liveColorGroup">
+                <button type="button" class="live-color-dot active" data-color="#0F172A" style="background:#0F172A;" title="Black"></button>
+                <button type="button" class="live-color-dot" data-color="#DC2626" style="background:#DC2626;" title="Red"></button>
+                <button type="button" class="live-color-dot" data-color="#2563EB" style="background:#2563EB;" title="Blue"></button>
+                <button type="button" class="live-color-dot" data-color="#059669" style="background:#059669;" title="Green"></button>
+                <button type="button" class="live-color-dot" data-color="#D97706" style="background:#D97706;" title="Gold"></button>
+              </div>
+
+              <select id="livePenSize" class="form-input live-size-select" aria-label="Pen Size">
+                <option value="2">얇게</option>
+                <option value="4" selected>보통</option>
+                <option value="8">굵게</option>
+                <option value="18">형광/지우개</option>
+              </select>
+
+              <button type="button" class="btn btn-outline lms-mini-btn" id="liveEraserBtn">
+                <i class="fa-solid fa-eraser"></i>
+                <span data-i18n="live_board_eraser">지우개</span>
+              </button>
+
+              <button type="button" class="btn btn-outline lms-mini-btn" id="liveClearBoardBtn">
+                <i class="fa-solid fa-trash-can"></i>
+                <span data-i18n="live_board_clear">전체 지우기</span>
+              </button>
+
+              <button type="button" class="btn btn-primary lms-mini-btn" id="liveSaveBoardBtn">
+                <i class="fa-solid fa-download"></i>
+                <span data-i18n="live_board_save">판서 저장</span>
+              </button>
+
+              <span class="live-sync-badge" id="liveSyncBadge">
+                <i class="fa-solid fa-wifi"></i>
+                <span data-i18n="live_sync_ready">실시간 동기화</span>
+              </span>
+            </div>
+
+            <div class="live-canvas-wrap" id="liveCanvasWrap">
+              <canvas id="liveWhiteboardCanvas"></canvas>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   </div>
