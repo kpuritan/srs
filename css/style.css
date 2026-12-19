@@ -2059,10 +2059,17 @@ img {
   border-bottom-color: var(--accent-gold);
 }
 
+#academicSystemModal .modal-card-wide {
+  max-width: 980px;
+  height: 84vh;
+  max-height: 92vh;
+}
+
 .acad-modal-body {
   padding: 1.5rem;
   overflow-y: auto;
   background: #FFFFFF;
+  flex: 1;
 }
 
 .acad-toolbar {
