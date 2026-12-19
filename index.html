@@ -972,9 +972,24 @@
           <!-- Column 2: Center Cinema Video Stage -->
           <main class="lms-main">
             <div class="lms-course-banner">
-              <span class="lms-course-cat-badge hidden" id="lmsActiveCourseCat"></span>
-              <h4 id="lmsActiveCourseTitle">-</h4>
-              <p id="lmsActiveCourseDesc"></p>
+              <div class="lms-course-banner-info">
+                <span class="lms-course-cat-badge hidden" id="lmsActiveCourseCat"></span>
+                <h4 id="lmsActiveCourseTitle">-</h4>
+                <p id="lmsActiveCourseDesc"></p>
+              </div>
+              <div class="lms-study-actions-bar">
+                <div class="lms-study-btn-row">
+                  <button type="button" class="btn lms-study-btn lms-pdf-btn" id="lmsPdfBtn" disabled>
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span data-i18n="lms_summary_pdf_btn">핵심 요약 PDF</span>
+                  </button>
+                  <button type="button" class="btn lms-study-btn lms-quiz-btn locked" id="lmsQuizBtn">
+                    <i class="fa-solid fa-lock" id="lmsQuizBtnIcon"></i>
+                    <span id="lmsQuizBtnText" data-i18n="lms_quiz_btn">강의 퀴즈 (10문항)</span>
+                  </button>
+                </div>
+                <span class="lms-quiz-status-hint" id="lmsQuizStatusHint"></span>
+              </div>
             </div>
 
             <div class="lms-player-wrap" id="lmsPlayerWrap">
@@ -1032,17 +1047,6 @@
                     <i class="fa-solid fa-chevron-right"></i>
                   </button>
                 </div>
-              </div>
-              <div class="lms-study-actions-bar">
-                <button type="button" class="btn lms-study-btn lms-pdf-btn" id="lmsPdfBtn" disabled>
-                  <i class="fa-solid fa-file-pdf"></i>
-                  <span data-i18n="lms_summary_pdf_btn">핵심 요약 PDF</span>
-                </button>
-                <button type="button" class="btn lms-study-btn lms-quiz-btn locked" id="lmsQuizBtn">
-                  <i class="fa-solid fa-lock" id="lmsQuizBtnIcon"></i>
-                  <span id="lmsQuizBtnText" data-i18n="lms_quiz_btn">강의 퀴즈 (10문항)</span>
-                </button>
-                <span class="lms-quiz-status-hint" id="lmsQuizStatusHint"></span>
               </div>
             </div>
           </main>

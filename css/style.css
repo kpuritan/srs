@@ -1819,7 +1819,17 @@ img {
 }
 
 .lms-course-banner {
-  margin-bottom: 1rem;
+  margin-bottom: 0.9rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.lms-course-banner-info {
+  min-width: 180px;
+  flex: 1;
 }
 
 .lms-course-cat-badge {
@@ -2059,20 +2069,25 @@ img {
   font-weight: 800;
 }
 
-/* Study Actions Row (Summary PDF + 10Q Quiz unlocked at 100%) */
+/* Study Actions Bar (Summary PDF + 10Q Quiz positioned above video) */
 .lms-study-actions-bar {
-  padding: 0.65rem 1.05rem 0.78rem 1.05rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(9, 23, 42, 0.35);
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.lms-study-btn-row {
+  display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .lms-study-btn {
-  padding: 0.48rem 0.95rem;
-  font-size: 0.82rem;
+  padding: 0.52rem 1rem;
+  font-size: 0.84rem;
   font-weight: 700;
   border-radius: 8px;
   gap: 0.42rem;
@@ -2080,15 +2095,17 @@ img {
 }
 
 .lms-pdf-btn {
-  background: rgba(231, 201, 134, 0.16);
-  color: var(--gold-light);
-  border: 1.5px solid rgba(231, 201, 134, 0.55);
+  background: var(--accent-gold);
+  color: var(--deep-blue);
+  border: 1.5px solid var(--accent-gold);
+  box-shadow: 0 4px 12px rgba(197, 160, 89, 0.32);
 }
 
 .lms-pdf-btn:hover:not(:disabled) {
-  background: var(--accent-gold);
+  background: #E7C986;
   color: var(--deep-blue);
-  border-color: var(--accent-gold);
+  border-color: #E7C986;
+  transform: translateY(-1px);
 }
 
 .lms-pdf-btn:disabled {
@@ -2476,6 +2493,9 @@ img {
   }
   .lms-main {
     padding: 1rem;
+  }
+  .lms-study-actions-bar {
+    align-items: flex-start;
   }
 }
 
