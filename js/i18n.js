@@ -2,7 +2,7 @@
   ko: {
     // Top Bar
     top_notice: "사우스웨스턴 리폼드 신학대학원 신입생 및 편입생 모집 중",
-    top_portal: "학생 포털",
+    top_portal: "SRS 포털",
     top_library: "도서관",
     top_calendar: "학사 일정",
     top_giving: "후원하기",
@@ -26,7 +26,7 @@
     nav_mission: "선교 & 청교도",
     nav_mission_puritan: "청교도 신학 연구",
     nav_mission_global: "글로벌 선교 현장",
-    nav_login_btn: "학생 로그인",
+    nav_login_btn: "로그인",
     nav_apply_btn: "입학 지원",
 
     // Hero Section
@@ -39,7 +39,7 @@
     hero_student_quick: "학생 빠른 로그인",
 
     // Quick Portal Bar (Main Hero Overlay)
-    quick_title: "학생 및 교직원 빠른 접속",
+    quick_title: "SRS 온라인 캠퍼스",
     quick_lms: "LMS 온라인 강의실",
     quick_lms_desc: "실시간 화상강의 및 녹화수업 수강",
     quick_records: "학사정보 시스템",
@@ -109,7 +109,7 @@
     stat_online: "하이브리드 & 온라인 접근성",
 
     // Student Login Modal
-    modal_title: "SRS 학생 포털 로그인",
+    modal_title: "SRS 포털 로그인",
     modal_sub: "수강 신청, 온라인 강의실(LMS), 성적 및 전자도서관 접속",
     modal_id_label: "학번 또는 학교 이메일",
     modal_id_placeholder: "student@srs.education 또는 학번",
@@ -117,7 +117,7 @@
     modal_pw_placeholder: "비밀번호를 입력하세요",
     modal_remember: "로그인 상태 유지",
     modal_forgot: "비밀번호 찾기",
-    modal_submit: "학생 포털 로그인",
+    modal_submit: "로그인",
     modal_help: "로그인 문의: admin@srs.education | 학생지원처",
     modal_close: "닫기",
 
@@ -287,7 +287,7 @@
   en: {
     // Top Bar
     top_notice: "Now Enrolling for Upcoming Academic Semesters at SRS",
-    top_portal: "Student Portal",
+    top_portal: "SRS Portal",
     top_library: "Library",
     top_calendar: "Academic Calendar",
     top_giving: "Give to SRS",
@@ -311,7 +311,7 @@
     nav_mission: "Mission & Heritage",
     nav_mission_puritan: "Puritan Studies",
     nav_mission_global: "Global Mission Fields",
-    nav_login_btn: "Student Login",
+    nav_login_btn: "Sign In",
     nav_apply_btn: "Apply Now",
 
     // Hero Section
@@ -324,7 +324,7 @@
     hero_student_quick: "Quick Student Portal",
 
     // Quick Portal Bar
-    quick_title: "Quick Access for Students & Faculty",
+    quick_title: "SRS Online Campus",
     quick_lms: "LMS Online Classroom",
     quick_lms_desc: "Live Zoom classes, lectures, and assignments",
     quick_records: "Student Information System",
@@ -394,7 +394,7 @@
     stat_online: "Worldwide Hybrid Accessibility",
 
     // Student Login Modal
-    modal_title: "SRS Student Portal Login",
+    modal_title: "SRS Portal Sign In",
     modal_sub: "Access your online LMS classrooms, grades, course registration & digital library",
     modal_id_label: "Student ID or Institutional Email",
     modal_id_placeholder: "student@srs.education or Student ID",
@@ -402,7 +402,7 @@
     modal_pw_placeholder: "Enter your password",
     modal_remember: "Remember my login",
     modal_forgot: "Forgot Password?",
-    modal_submit: "Sign In to Portal",
+    modal_submit: "Sign In",
     modal_help: "Need assistance? Contact admin@srs.education | Office of Academic Affairs",
     modal_close: "Close",
 
@@ -572,7 +572,7 @@
   ja: {
     // Top Bar
     top_notice: "サウスウェ스タン・リフォームド神学大学院 新入生・編入生募集中",
-    top_portal: "学生ポータル",
+    top_portal: "SRS ポータル",
     top_library: "図書館",
     top_calendar: "学事日程",
     top_giving: "献金・支援",
@@ -596,7 +596,7 @@
     nav_mission: "宣教と遺産",
     nav_mission_puritan: "ピューリタン神学研究",
     nav_mission_global: "世界宣教の現場",
-    nav_login_btn: "学生ログイン",
+    nav_login_btn: "ログイン",
     nav_apply_btn: "入学出願",
 
     // Hero Section
@@ -609,7 +609,7 @@
     hero_student_quick: "学生クイックログイン",
 
     // Quick Portal Bar
-    quick_title: "学生および教職員向けクイックアクセス",
+    quick_title: "SRS オンラインキャンパス",
     quick_lms: "LMS オンライン講義室",
     quick_lms_desc: "リアルタイム講義および録画授業の受講",
     quick_records: "学事情報システム",
@@ -679,7 +679,7 @@
     stat_online: "世界中からアクセス可能な学習環境",
 
     // Student Login Modal
-    modal_title: "SRS 学生ポータルログイン",
+    modal_title: "SRS ポータルログイン",
     modal_sub: "オンライン講義室(LMS)、成績照会、履修登録、電子図書館へのアクセス",
     modal_id_label: "学籍番号または学校メールアドレス",
     modal_id_placeholder: "student@srs.education または 学番",
@@ -687,7 +687,7 @@
     modal_pw_placeholder: "パスワードを入力してください",
     modal_remember: "ログイン状態を保持する",
     modal_forgot: "パスワードをお忘れですか？",
-    modal_submit: "ポータルにログイン",
+    modal_submit: "ログイン",
     modal_help: "ログインに関するお問い合わせ: admin@srs.education | 学務処",
     modal_close: "閉じる",
 
@@ -857,7 +857,7 @@
   es: {
     // Top Bar
     top_notice: "Inscripciones Abiertas para Próximos Semestres en SRS",
-    top_portal: "Portal Estudiantil",
+    top_portal: "Portal SRS",
     top_library: "Biblioteca",
     top_calendar: "Calendario Académico",
     top_giving: "Ofrendar a SRS",
@@ -881,7 +881,7 @@
     nav_mission: "Misión y Herencia",
     nav_mission_puritan: "Estudios Puritanos",
     nav_mission_global: "Campos Misioneros Globales",
-    nav_login_btn: "Acceso Alumnos",
+    nav_login_btn: "Iniciar Sesión",
     nav_apply_btn: "Aplicar Ahora",
 
     // Hero Section
@@ -894,7 +894,7 @@
     hero_student_quick: "Acceso Rápido Estudiantes",
 
     // Quick Portal Bar
-    quick_title: "Acceso Rápido para Estudiantes y Facultad",
+    quick_title: "Campus Online SRS",
     quick_lms: "Aula Virtual LMS",
     quick_lms_desc: "Clases en vivo por videoconferencia y grabaciones",
     quick_records: "Sistema Académico",
@@ -964,7 +964,7 @@
     stat_online: "Accesibilidad Híbrida Mundial",
 
     // Student Login Modal
-    modal_title: "Portal de Acceso Estudiantil SRS",
+    modal_title: "Acceso al Portal SRS",
     modal_sub: "Acceda a sus aulas virtuales LMS, calificaciones, registro y biblioteca digital",
     modal_id_label: "Número de Matrícula o Correo Institucional",
     modal_id_placeholder: "student@srs.education o ID de alumno",
