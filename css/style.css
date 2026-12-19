@@ -1629,6 +1629,22 @@ img {
   flex-direction: column;
 }
 
+#lmsClassroomModal.lms-fullscreen-mode {
+  padding: 0;
+}
+
+#lmsClassroomModal.lms-fullscreen-mode .lms-modal-card {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  border-radius: 0;
+}
+
+#lmsClassroomModal.lms-fullscreen-mode .modal-header {
+  padding: 0.72rem 1.35rem;
+}
+
 .lms-modal-body {
   padding: 0;
   flex: 1;
@@ -2636,6 +2652,21 @@ img {
   .lms-study-actions-bar {
     align-items: flex-start;
   }
+}
+
+.lms-fullscreen-btn {
+  padding: 0.6rem 1.05rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+  margin-right: 0.5rem;
+}
+
+.lms-fullscreen-btn.active {
+  background: var(--accent-gold);
+  color: var(--deep-blue);
+  border-color: var(--accent-gold);
 }
 
 /* LMS Curriculum Mind Map View */

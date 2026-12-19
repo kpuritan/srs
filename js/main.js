@@ -101,6 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const lmsClassroomLayout = document.getElementById('lmsClassroomLayout');
   const lmsMindmapView = document.getElementById('lmsMindmapView');
   const lmsMindmapBranches = document.getElementById('lmsMindmapBranches');
+  const toggleLmsFullscreenBtn = document.getElementById('toggleLmsFullscreenBtn');
   const toggleLmsMindmapBtn = document.getElementById('toggleLmsMindmapBtn');
   const lmsCourseList = document.getElementById('lmsCourseList');
   const lmsCourseSearch = document.getElementById('lmsCourseSearch');
@@ -300,6 +301,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentPlaybackState = { seconds: 0, duration: 0, dirty: false };
   let lastProgressSaveTs = 0;
   let isMindmapOpen = false;
+  let isLmsFullscreen = false;
   let isPdfSplitOpen = false;
   let currentSplitPdfSrc = '';
 
@@ -1652,6 +1654,18 @@ document.addEventListener('DOMContentLoaded', () => {
     renderLmsPlayer();
   }
 
+  function setLmsFullscreen(full) {
+    isLmsFullscreen = Boolean(full);
+    if (lmsModal) lmsModal.classList.toggle('lms-fullscreen-mode', isLmsFullscreen);
+    if (toggleLmsFullscreenBtn) {
+      toggleLmsFullscreenBtn.classList.toggle('active', isLmsFullscreen);
+      const icon = toggleLmsFullscreenBtn.querySelector('i');
+      const span = toggleLmsFullscreenBtn.querySelector('span');
+      if (icon) icon.className = isLmsFullscreen ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
+      if (span) span.textContent = isLmsFullscreen ? t('lms_exit_fullscreen_btn') : t('lms_fullscreen_btn');
+    }
+  }
+
   function setMindmapMode(open) {
     isMindmapOpen = Boolean(open);
     if (isMindmapOpen && isPdfSplitOpen) {
@@ -1955,6 +1969,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function closeLmsModal() {
     if (!lmsModal) return;
+    setLmsFullscreen(false);
     setPdfSplitMode(false);
     teardownLmsPlayer();
     lmsModal.classList.remove('active');
@@ -3989,6 +4004,7 @@ document.addEventListener('DOMContentLoaded', () => {
       renderPortalModalContent(currentPortalAction);
     }
     if (lmsModal && lmsModal.classList.contains('active')) {
+      setLmsFullscreen(isLmsFullscreen);
       renderLmsLectures();
     }
     if (acadModal && acadModal.classList.contains('active')) {
@@ -4625,6 +4641,11 @@ document.addEventListener('DOMContentLoaded', () => {
       showAcadMessage(t('acad_enrolled_ok'), 'success', 'acad_enrolled_ok');
       renderAcadEnrollment();
       renderAcadGrades();
+    });
+  }
+  if (toggleLmsFullscreenBtn) {
+    toggleLmsFullscreenBtn.addEventListener('click', () => {
+      setLmsFullscreen(!isLmsFullscreen);
     });
   }
   if (toggleLmsMindmapBtn) {
