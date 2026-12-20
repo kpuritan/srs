@@ -5211,3 +5211,57 @@ button.admin-kpi-card:hover {
     padding: 1.25rem;
   }
 }
+
+/* Account Withdrawal / Delete Actions */
+.btn-danger-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.78rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 7px;
+  border: 1.5px solid #DC2626;
+  background: #FEF2F2;
+  color: #B91C1C;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+
+.btn-danger-mini:hover:not(:disabled) {
+  background: #DC2626;
+  color: #FFFFFF;
+}
+
+.btn-danger-mini:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.acad-danger-zone {
+  margin-top: 1.5rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid #FECACA;
+  background: #FEF2F2;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.acad-danger-zone h5 {
+  margin: 0 0 0.2rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #991B1B;
+}
+
+.acad-danger-zone p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #7F1D1D;
+}

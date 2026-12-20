@@ -3030,6 +3030,8 @@ document.addEventListener('DOMContentLoaded', () => {
           tdAcadStatus.appendChild(acadStSel);
 
           const tdSave = document.createElement('td');
+          const actWrap = document.createElement('div');
+          actWrap.className = 'acad-action-group';
           const saveBtn = document.createElement('button');
           saveBtn.type = 'button';
           saveBtn.className = 'btn btn-primary lms-mini-btn';
@@ -3061,7 +3063,21 @@ document.addEventListener('DOMContentLoaded', () => {
             showAcadMessage(t('acad_saved_ok'), 'success', 'acad_saved_ok');
             renderAcadRecord();
           });
-          tdSave.appendChild(saveBtn);
+          actWrap.appendChild(saveBtn);
+
+          const isSelfRow = Boolean(currentSession && currentSession.user && prof.id === currentSession.user.id);
+          if (!isSelfRow) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-danger-mini';
+            delBtn.textContent = t('account_delete_btn');
+            delBtn.addEventListener('click', () => {
+              deleteUserAccount(prof.id, prof.full_name || prof.email || prof.id, false, showAcadMessage);
+            });
+            actWrap.appendChild(delBtn);
+          }
+
+          tdSave.appendChild(actWrap);
 
           tr.append(tdUser, tdApproval, tdRole, tdStuId, tdProg, tdAcadStatus, tdSave);
           acadAdminUsersBody.appendChild(tr);
@@ -3401,6 +3417,18 @@ document.addEventListener('DOMContentLoaded', () => {
           renderAdminUsers();
         });
         group.appendChild(saveBtn);
+
+        const isSelfAdminRow = Boolean(currentSession && currentSession.user && prof.id === currentSession.user.id);
+        if (!isSelfAdminRow) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-danger-mini';
+          delBtn.textContent = t('account_delete_btn');
+          delBtn.addEventListener('click', () => {
+            deleteUserAccount(prof.id, prof.full_name || prof.email || prof.id, false, showAdminMessage);
+          });
+          group.appendChild(delBtn);
+        }
       } else {
         const ro = document.createElement('span');
         ro.style.color = '#94A3B8';
@@ -4679,6 +4707,51 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
   if (adminUserSearch) adminUserSearch.addEventListener('input', renderAdminUsers);
+
+  async function deleteUserAccount(targetUserId, displayName, isSelf, notifyFn) {
+    if (!supabaseClient || !currentSession) return;
+    const label = displayName || targetUserId;
+    const confirmMsg = isSelf
+      ? t('self_delete_confirm')
+      : t('admin_delete_confirm').replace('{name}', label);
+    if (!window.confirm(confirmMsg)) return;
+
+    const { data, error } = await supabaseClient.functions.invoke('delete-user-account', {
+      body: { targetUserId: isSelf ? currentSession.user.id : targetUserId }
+    });
+
+    if (error || (data && data.error)) {
+      const msg = (data && data.error) || (error && error.message) || t('account_delete_fail');
+      if (typeof notifyFn === 'function') notifyFn(msg, 'error');
+      else window.alert(msg);
+      return;
+    }
+
+    if (isSelf) {
+      window.alert(t('self_delete_done'));
+      await supabaseClient.auth.signOut();
+      if (academicSystemModal) closeModal(academicSystemModal);
+      if (adminPortalModal) closeModal(adminPortalModal);
+      return;
+    }
+
+    acadProfiles = acadProfiles.filter((p) => p.id !== targetUserId);
+    if (typeof notifyFn === 'function') {
+      notifyFn(t('admin_delete_done'), 'success');
+    }
+    updateAdminKpis();
+    renderAdminUsers();
+    renderAcadRecord();
+  }
+
+  const selfDeleteAccountBtn = document.getElementById('selfDeleteAccountBtn');
+  if (selfDeleteAccountBtn) {
+    selfDeleteAccountBtn.addEventListener('click', () => {
+      if (!currentSession || !currentSession.user) return;
+      const myName = (myAcadProfile && (myAcadProfile.full_name || myAcadProfile.email)) || currentSession.user.email || '';
+      deleteUserAccount(currentSession.user.id, myName, true, showAcadMessage);
+    });
+  }
   if (adminGradeSearch) adminGradeSearch.addEventListener('input', renderAdminGrades);
   adminAttendFilterPills.forEach((btn) => {
     btn.addEventListener('click', () => {
