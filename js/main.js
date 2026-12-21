@@ -1493,8 +1493,25 @@ document.addEventListener('DOMContentLoaded', () => {
     renderLibraryBooks();
   }
 
+  function setPortalHash(hashName) {
+    try {
+      if (window.location.hash !== '#' + hashName) {
+        history.replaceState(null, '', '#' + hashName);
+      }
+    } catch (_) {}
+  }
+
+  function clearPortalHash(hashName) {
+    try {
+      if (window.location.hash === '#' + hashName) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    } catch (_) {}
+  }
+
   function openLibraryModal() {
     if (!libModal) return;
+    setPortalHash('library');
     libModal.classList.add('active');
     syncBodyScrollLock();
     loadLibraryBooks();
@@ -1502,6 +1519,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function closeLibraryModal() {
     if (!libModal) return;
+    clearPortalHash('library');
     libModal.classList.remove('active');
     if (libUploadForm) libUploadForm.classList.add('hidden');
     syncBodyScrollLock();
@@ -2442,6 +2460,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function openLmsModal() {
     if (!lmsModal) return;
+    setPortalHash('lms');
     if (lmsRoleBadge) {
       lmsRoleBadge.textContent = getRoleLabel(currentRole);
       applyRoleBadgeClass(lmsRoleBadge, currentRole);
@@ -2453,6 +2472,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function closeLmsModal() {
     if (!lmsModal) return;
+    clearPortalHash('lms');
     setLmsFullscreen(false);
     setPdfSplitMode(false);
     teardownLmsPlayer();
@@ -3164,6 +3184,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function openAcademicModal(initialTab = 'notice') {
     if (!acadModal) return;
+    setPortalHash('academic');
     if (acadRoleBadge) {
       acadRoleBadge.textContent = getRoleLabel(currentRole);
       applyRoleBadgeClass(acadRoleBadge, currentRole);
@@ -3176,6 +3197,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function closeAcademicModal() {
     if (!acadModal) return;
+    clearPortalHash('academic');
     acadModal.classList.remove('active');
     syncBodyScrollLock();
   }
@@ -4024,6 +4046,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function openAdminModal(initialTab = 'users') {
     if (!adminModal || !isLmsManager()) return;
+    setPortalHash('admin');
     if (adminDashRoleBadge) {
       adminDashRoleBadge.textContent = getRoleLabel(currentRole);
       applyRoleBadgeClass(adminDashRoleBadge, currentRole);
@@ -4036,6 +4059,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function closeAdminModal() {
     if (!adminModal) return;
+    clearPortalHash('admin');
     adminModal.classList.remove('active');
     syncBodyScrollLock();
   }
@@ -6104,13 +6128,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     supabaseClient.auth
       .getSession()
-      .then(({ data, error }) => {
+      .then(async ({ data, error }) => {
         if (error) {
           console.error('[SRS Auth] Session error:', error);
-          applyAuthState(null);
+          await applyAuthState(null);
           return;
         }
-        applyAuthState(data && data.session ? data.session : null);
+        const session = data && data.session ? data.session : null;
+        await applyAuthState(session);
         if (
           !isRecoveryMode &&
           window.location.hash &&
@@ -6118,6 +6143,14 @@ document.addEventListener('DOMContentLoaded', () => {
         ) {
           isRecoveryMode = true;
           openAuthModal('updatePassword', t('auth_recovery_prompt'), 'info', 'auth_recovery_prompt');
+          return;
+        }
+        if (session) {
+          const h = window.location.hash;
+          if (h === '#lms') openLmsModal();
+          else if (h === '#academic') openAcademicModal();
+          else if (h === '#admin' && isLmsManager()) openAdminModal();
+          else if (h === '#library') openLibraryModal();
         }
       })
       .catch((err) => {
